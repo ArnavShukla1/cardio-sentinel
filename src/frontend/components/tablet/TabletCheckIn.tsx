@@ -1,11 +1,11 @@
 "use client";
 
 // Language picker, voice check-in, body map, translated confirmation. No queue position.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BodyRegionId } from "@/shared/bodyMap";
 import { BodyMap, type Side } from "./BodyMap";
 import { COPY, LANGUAGES, type Lang } from "./i18n";
-import { canSpeak, REPORT_AUDIO_MIME } from "@/shared/voice";
+import { canSpeak, REPORT_AUDIO_MIME, type TranscribeResponse } from "@/shared/voice";
 import { blobToBase64, buildReport } from "./report";
 import { useRecorder } from "./useRecorder";
 import { toWav } from "./wav";
@@ -28,10 +28,45 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
   const [regions, setRegions] = useState<BodyRegionId[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const rec = useRecorder(60);
+  // After each recording the tablet asks what Cohere heard and shows it to the patient to confirm or correct
+  const [heard, setHeard] = useState<"idle" | "checking" | "ok" | "unclear">("idle");
+  const wav = useRef<string | null>(null); // the converted recording, reused when sending
+  const check = useRef(0); // ignore a transcript that arrives after the patient recorded again
+  async function checkRecording(blob: Blob) {
+    const id = ++check.current;
+    setHeard("checking");
+    setText("");
+    try {
+      const audioBase64 = await blobToBase64(await toWav(blob));
+      if (id !== check.current) return;
+      wav.current = audioBase64;
+      const res = await fetch("/api/transcribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: lang, audioBase64 }),
+      });
+      const json = res.ok ? ((await res.json()) as TranscribeResponse) : null;
+      if (id !== check.current) return;
+      if (json && !json.unclear && json.text) {
+        setText(json.text);
+        setHeard("ok");
+      } else setHeard("unclear");
+    } catch {
+      if (id === check.current) setHeard("unclear");
+    }
+  }
+  const rec = useRecorder(60, (r) => void checkRecording(r.blob));
   const t = COPY[lang];
   const voice = canSpeak(lang); // the transcriber only handles some languages (shared/voice.ts); the rest type
   const typing = typingChosen || !voice || rec.state === "blocked"; // or no microphone
+
+  const redo = () => {
+    check.current++;
+    wav.current = null;
+    rec.reset();
+    setText("");
+    setHeard("idle");
+  };
 
   useEffect(() => {
     fetch(`/api/patients/${encodeURIComponent(patientId)}`)
@@ -48,8 +83,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
     setStep(s);
   };
   const restart = () => {
-    rec.reset();
-    setText("");
+    redo();
     setRegions([]);
     setTyping(false);
     setSide("front");
@@ -60,9 +94,11 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
     setSending(true);
     setError(null);
     try {
-      const recording = !typing && rec.recording ? rec.recording.blob : null;
-      const audio = recording ? { base64: await blobToBase64(await toWav(recording)), mimeType: REPORT_AUDIO_MIME } : null;
-      const body = buildReport({ language: lang, text: typing ? text : undefined, audio, bodyMap: regions });
+      // Voice: text is the transcript the patient confirmed; the recording goes along for the record.
+      // An unclear recording is not sent at all.
+      const recording = !typing && heard === "ok" && rec.recording ? rec.recording.blob : null;
+      const audio = recording ? { base64: wav.current ?? (await blobToBase64(await toWav(recording))), mimeType: REPORT_AUDIO_MIME } : null;
+      const body = buildReport({ language: lang, text, audio, bodyMap: regions });
       if (!body) return setError(t.emptyReport);
       const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/updates`, {
         method: "POST",
@@ -78,7 +114,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
     }
   }
 
-  const hasWords = typing ? text.trim() : rec.recording;
+  const hasWords = text.trim() || (!typing && heard === "checking");
   const stepIndex = STEPS.indexOf(step);
 
   return (
@@ -124,6 +160,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                   <button
                     key={l.code}
                     onClick={() => {
+                      if (l.code !== lang) redo(); // a transcript in the old language would be wrong
                       setLang(l.code);
                       go("feel");
                     }}
@@ -168,27 +205,54 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                       </div>
                     ) : (
                       <div className="flex flex-col items-center py-4">
-                        <button
-                          onClick={() => (rec.state === "recording" ? rec.stop() : rec.state === "done" ? undefined : rec.start())}
-                          aria-label={rec.state === "recording" ? t.listening : t.tapToSpeak}
-                          className={`relative flex h-40 w-40 items-center justify-center rounded-full transition active:scale-[0.97] ${
-                            rec.state === "done" ? "bg-[#E3F1E7] text-[#2F7A4A]" : "bg-[#E07A5F] text-white shadow-[0_10px_30px_rgba(224,122,95,0.35)]"
-                          }`}
-                        >
-                          {rec.state === "recording" && (
-                            <span className="absolute inset-0 animate-ping rounded-full bg-[#E07A5F]/40" aria-hidden />
-                          )}
-                          {rec.state === "done" ? <CheckIcon size={56} /> : rec.state === "recording" ? <StopIcon /> : <MicIcon />}
-                        </button>
-                        <p className="mt-5 text-[20px] font-medium" aria-live="polite">
-                          {rec.state === "recording" ? `${t.listening} · ${fmt(rec.seconds)}` : rec.state === "done" ? t.recorded : t.tapToSpeak}
-                        </p>
-                        {rec.state === "done" && rec.recording && (
-                          <div className="mt-4 flex w-full flex-col items-center gap-3">
-                            <audio controls src={rec.recording.url} className="w-full max-w-[380px]" />
-                            <button onClick={rec.reset} className="h-11 rounded-full px-4 text-[17px] font-medium text-[#B24A32] underline-offset-4 hover:underline">
-                              {t.redo}
+                        {rec.state !== "done" ? (
+                          <>
+                            <button
+                              onClick={() => (rec.state === "recording" ? rec.stop() : rec.start())}
+                              aria-label={rec.state === "recording" ? t.listening : t.tapToSpeak}
+                              className="relative flex h-40 w-40 items-center justify-center rounded-full bg-[#E07A5F] text-white shadow-[0_10px_30px_rgba(224,122,95,0.35)] transition active:scale-[0.97]"
+                            >
+                              {rec.state === "recording" && (
+                                <span className="absolute inset-0 animate-ping rounded-full bg-[#E07A5F]/40" aria-hidden />
+                              )}
+                              {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
                             </button>
+                            <p className="mt-5 text-[20px] font-medium" aria-live="polite">
+                              {rec.state === "recording" ? `${t.listening} · ${fmt(rec.seconds)}` : t.tapToSpeak}
+                            </p>
+                          </>
+                        ) : (
+                          <div className="w-full space-y-4" aria-live="polite">
+                            {heard === "checking" && (
+                              <p className="flex items-center justify-center gap-3 py-8 text-[20px] font-medium">
+                                <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-[#EADFD3] border-t-[#E07A5F]" aria-hidden />
+                                {t.checking}
+                              </p>
+                            )}
+                            {heard === "unclear" && (
+                              <p className="rounded-2xl bg-[#FBE3DC] p-4 text-[18px] leading-relaxed text-[#9A3A24]">{t.unclear}</p>
+                            )}
+                            {heard === "ok" && (
+                              <div>
+                                <label htmlFor="heard" className="mb-2 block text-[21px] font-semibold">
+                                  {t.heardTitle}
+                                </label>
+                                <textarea
+                                  id="heard"
+                                  value={text}
+                                  onChange={(e) => setText(e.target.value)}
+                                  rows={4}
+                                  className="w-full resize-none rounded-2xl bg-[#FBF7F2] p-4 text-[20px] leading-relaxed outline-none ring-1 ring-[#EADFD3] focus:ring-2 focus:ring-[#E07A5F]"
+                                />
+                                <p className={`mt-2 text-[16px] ${muted}`}>{t.heardHint}</p>
+                              </div>
+                            )}
+                            <div className="flex flex-wrap items-center justify-center gap-3">
+                              {rec.recording && <audio controls src={rec.recording.url} className="w-full max-w-[320px]" />}
+                              <button onClick={redo} className="h-12 rounded-full px-4 text-[17px] font-medium text-[#B24A32] underline-offset-4 hover:underline">
+                                {t.redo}
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -255,11 +319,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                       <div className="rounded-2xl bg-[#FBF7F2] p-4 ring-1 ring-[#EADFD3]">
                         <dt className={`mb-1 text-[15px] font-medium ${muted}`}>{t.yourWords}</dt>
                         <dd className="text-[19px] leading-relaxed">
-                          {typing
-                            ? text.trim() || t.none
-                            : rec.recording
-                              ? `${t.recording} · ${fmt(rec.recording.seconds)}`
-                              : t.none}
+                          {text.trim() || t.none}
                         </dd>
                       </div>
                       <div className="rounded-2xl bg-[#FBF7F2] p-4 ring-1 ring-[#EADFD3]">

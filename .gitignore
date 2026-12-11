@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local vector store
 .chroma_db/
+
+# voice lab recordings (dev only)
+/voice-tests/
