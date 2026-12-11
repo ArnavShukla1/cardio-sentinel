@@ -12,8 +12,12 @@ const NAMES: Record<string, string> = {
   p5: "Harjit Gill", p6: "Sunita Sharma", p7: "Michel Tremblay",
 };
 
+// Michel Tremblay speaks French: voice notes to him are translated into French.
+const LANGUAGES: Record<string, string> = { p7: "fr" };
+
 const seed = (id: string, bed: string, admissionReason: string, note: string, features: PatientFeatures): Patient => ({
   id, bed, name: NAMES[id], admissionReason, note, features,
+  ...(LANGUAGES[id] && { language: LANGUAGES[id] }),
   age: features.age, sex: features.sex,
   events: [], reports: [], riskHistory: [], model: null, alerts: [],
   // Panels generated once by scripts/seed-panels.ts and pruned by hand: no Cohere calls for seeded patients.
