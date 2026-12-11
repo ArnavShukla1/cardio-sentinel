@@ -50,7 +50,8 @@ export function acceptPatientReport(patientId: string, update: PatientReportUpda
     bodyMap: [...new Set(update.bodyMap.filter(isBodyRegion))],
     submittedAt: new Date().toISOString(),
   };
-  const patient = { ...current, reports: [...current.reports, report] };
+  // The latest check-in's language is the one the care team's messages are translated into (D4)
+  const patient = { ...current, language: report.language, reports: [...current.reports, report] };
   savePatient(patient);
   return { patient, report };
 }
