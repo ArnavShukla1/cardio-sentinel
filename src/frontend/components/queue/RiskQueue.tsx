@@ -117,7 +117,7 @@ export function RiskQueue({
             {manual && (
               <>
                 Your order ·{" "}
-                <button type="button" onClick={() => saveOrder(null)} className="font-medium text-[#8e4a36] hover:underline">
+                <button type="button" onClick={() => saveOrder(null)} className="font-medium text-[#3c241c] hover:underline">
                   Reset to auto
                 </button>
               </>
@@ -128,7 +128,7 @@ export function RiskQueue({
               type="button"
               onClick={() => setFilter("all")}
               className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
-                filter === "all" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
+                filter === "all" ? "bg-[#fffbf9] text-[#241a17] shadow-sm" : "text-[#6b5852] hover:text-[#241a17]"
               }`}
             >
               All ({sorted.length})
@@ -137,7 +137,7 @@ export function RiskQueue({
               type="button"
               onClick={() => setFilter("urgent")}
               className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
-                filter === "urgent" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
+                filter === "urgent" ? "bg-[#fffbf9] text-[#241a17] shadow-sm" : "text-[#6b5852] hover:text-[#241a17]"
               }`}
             >
               Needs attention ({urgentCount})
@@ -175,7 +175,7 @@ export function RiskQueue({
                   }}
                   className={`flex min-w-0 cursor-grab items-center gap-2 rounded-lg transition active:cursor-grabbing ${
                     dragId === p.id ? "opacity-40" : ""
-                  } ${overId === p.id && dragId !== p.id ? "ring-2 ring-[#8e4a36] ring-offset-2 ring-offset-[#fdf5f1]" : ""}`}
+                  } ${overId === p.id && dragId !== p.id ? "ring-2 ring-[#3c241c] ring-offset-2 ring-offset-[#fdf5f1]" : ""}`}
                 >
                   <div className="flex shrink-0 flex-col items-center text-[#6b5852]">
                     <button

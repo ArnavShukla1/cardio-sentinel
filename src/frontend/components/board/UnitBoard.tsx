@@ -191,7 +191,7 @@ export function PasteNoteModal({
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
             placeholder="e.g. Anita Desai"
-            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-sm text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
+            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-sm text-[#241a17] focus:border-[#3c241c] focus:outline-none"
           />
         </div>
 
@@ -205,7 +205,7 @@ export function PasteNoteModal({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Paste a free-text admission note to extract features and score MI risk…"
-            className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-3 font-mono text-[11px] text-[#241a17] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
+            className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-3 font-mono text-[11px] text-[#241a17] focus:border-[#3c241c] focus:bg-[#fffbf9] focus:outline-none"
           />
         </div>
 
@@ -226,7 +226,7 @@ export function PasteNoteModal({
           <button
             type="submit"
             disabled={!note.trim() || !bed || submitting}
-            className="h-10 rounded-lg bg-[#8e4a36] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#783c2a] disabled:opacity-45"
+            className="h-10 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#24140f] disabled:opacity-45"
           >
             {submitting ? "Extracting & scoring…" : "Admit & score"}
           </button>
@@ -266,7 +266,7 @@ export function BedTile({
       type="button"
       onClick={() => onSelect?.(p.id)}
       aria-label={`Bed ${p.bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
-      className={`cs-room cs-room--${side} flex w-full flex-col justify-between rounded-md border-[1.5px] px-3 py-2 text-left transition hover:border-[#8e4a36] hover:shadow-sm ${surface} ${
+      className={`cs-room cs-room--${side} flex w-full flex-col justify-between rounded-md border-[1.5px] px-3 py-2 text-left transition hover:border-[#3c241c] hover:shadow-sm ${surface} ${
         alerting ? "tile-flash" : ""
       } ${
         selected ? "ring-2 ring-[#3c241c] ring-offset-0" : ""
@@ -350,7 +350,7 @@ export function UnitBoard({
           type="button"
           onClick={() => onAdmitClick?.(bed)}
           aria-label={`Bed ${bed}, open, click to admit from note`}
-          className={`group cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border border-dashed border-[#d8c3bb] bg-[#fffbf9]/65 px-3 py-2.5 text-left text-[#7b6760] transition hover:border-[#8e4a36] hover:bg-[#fffbf9] hover:text-[#3e1d13] @[460px]:min-h-[112px]`}
+          className={`group cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border border-dashed border-[#d8c3bb] bg-[#fffbf9]/65 px-3 py-2.5 text-left text-[#7b6760] transition hover:border-[#3c241c] hover:bg-[#fffbf9] hover:text-[#3e1d13] @[460px]:min-h-[112px]`}
         >
           <div className="flex min-w-0 items-center justify-between gap-1.5">
             <span className="font-mono text-[11px] font-semibold text-[#6b5852]">{bed}</span>
@@ -362,7 +362,7 @@ export function UnitBoard({
             }`}
           >
             <BedSvg side={side} tier={null} empty />
-            <span className="shrink-0 text-[11px] font-medium text-[#6b5852] transition group-hover:text-[#8e4a36]">
+            <span className="shrink-0 text-[11px] font-medium text-[#6b5852] transition group-hover:text-[#3c241c]">
               + Admit
             </span>
           </div>
