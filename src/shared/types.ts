@@ -105,7 +105,7 @@ export type UpdateRequest =
       language: string; // BCP 47 code from the tablet: en, fr, hi, pa
       text?: string; // typed words, in the patient's language
       audioBase64?: string; // recorded voice, base64 without the data: prefix
-      audioMimeType?: string; // REPORT_AUDIO_MIME (audio/wav) from shared/voice.ts; only for VOICE_LANGUAGES
+      audioMimeType?: string; // REPORT_AUDIO_MIME (audio/wav) from shared/voice.ts. With voice, text is the transcript the patient confirmed
       bodyMap: string[]; // BodyRegionId values from shared/bodyMap.ts
     };
 

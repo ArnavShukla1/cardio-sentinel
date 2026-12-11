@@ -15,7 +15,7 @@ const LANGS = [
   { code: "pa", name: "ਪੰਜਾਬੀ", speech: "pa-IN" },
 ];
 
-type Heard = { heard: string; english: string; transcribeMs: number; translateMs: number };
+type Heard = { heard: string; english: string; unclear: boolean; transcribeMs: number; translateMs: number };
 
 async function call(body: object) {
   const res = await fetch("/api/dev/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -79,6 +79,7 @@ export default function VoiceLab() {
           <p className="text-sm font-medium uppercase tracking-wide text-[#B24A32]">Dev only</p>
           <h1 className="text-3xl font-semibold">Voice lab</h1>
           <p className="mt-1 text-[#7D7168]">Cohere transcribe-03-2026 and north-small-translate-1.0, with the tablet&apos;s own recorder.</p>
+          <p className="mt-1 text-sm text-[#7D7168]">Every attempt is saved to voice-tests/ in the project (not committed) so it can be reviewed and re-run.</p>
         </header>
 
         <div className="flex gap-2">
@@ -124,6 +125,12 @@ export default function VoiceLab() {
               <div>
                 <dt className="text-sm text-[#7D7168]">Cohere heard ({(result.transcribeMs / 1000).toFixed(1)} s)</dt>
                 <dd className="max-h-40 overflow-auto text-lg">{result.heard || "(nothing)"}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-[#7D7168]">Tablet check</dt>
+                <dd className={`text-lg font-medium ${result.unclear ? "text-[#9A3A24]" : "text-[#2F7A4A]"}`}>
+                  {result.unclear ? "Unclear: the tablet would ask the patient to record again or type" : "Looks right: the tablet would ask \"Is this what you said?\""}
+                </dd>
               </div>
               <div>
                 <dt className="text-sm text-[#7D7168]">In English ({(result.translateMs / 1000).toFixed(1)} s)</dt>

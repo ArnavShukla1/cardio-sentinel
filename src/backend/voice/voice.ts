@@ -35,7 +35,11 @@ export async function transcribe(
   // The SDK only uploads correctly from a File: a Buffer, a path or {data, filename} all get "'file' is not supported".
   const file = new File([data], `report.${ext}`, { type });
   const res = await withBackoff(() =>
-    co.audio.transcriptions.create(file, { model: config.transcribeModel, language: isoLanguage(language), temperature: 0 }),
+    co.audio.transcriptions.create(
+      file,
+      { model: config.transcribeModel, language: isoLanguage(language), temperature: 0 },
+      { timeoutInSeconds: 30, maxRetries: 0 }, // a failed transcription can loop for over a minute
+    ),
   );
   return res.text.trim();
 }
@@ -65,7 +69,28 @@ export async function patientWords(
   input: { text?: string; audioBase64?: string; audioMimeType?: string },
   language: string,
 ): Promise<{ originalText: string; englishText: string }> {
-  const spoken = input.audioBase64 ? await transcribe(input.audioBase64, language, input.audioMimeType) : "";
-  const originalText = [input.text?.trim(), spoken].filter(Boolean).join("\n");
+  // With voice, the tablet sends the transcript the patient confirmed as text: transcribe only when there is none
+  const typed = input.text?.trim() ?? "";
+  const spoken = !typed && input.audioBase64 ? await transcribe(input.audioBase64, language, input.audioMimeType) : "";
+  const originalText = typed || spoken;
   return { originalText, englishText: originalText ? await translate(originalText, language, "en") : "" };
+}
+
+const SCRIPTS: Record<string, RegExp> = { hi: /[\u0900-\u097F]/u, pa: /[\u0A00-\u0A7F]/u };
+const LATIN = /[A-Za-z\u00C0-\u024F]/u;
+
+/**
+ * True when a transcript is plainly not what the patient said: mostly letters from another script (Hindi came
+ * back as Chinese characters in testing), or one word repeating (the same failure loops). Romanized Hindi or
+ * Punjabi counts as fine.
+ */
+export function looksUnclear(text: string, language: string): boolean {
+  const letters = [...text].filter((c) => /\p{L}/u.test(c));
+  if (letters.length === 0) return true;
+  const script = SCRIPTS[isoLanguage(language)];
+  const expected = letters.filter((c) => LATIN.test(c) || (script?.test(c) ?? false)).length;
+  if (expected / letters.length < 0.6) return true;
+  // A loop repeats a word or phrase, so very few of its words are distinct
+  const words = text.toLowerCase().replace(/[^\p{L}\p{M}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  return words.length >= 8 && new Set(words).size / words.length < 0.35;
 }

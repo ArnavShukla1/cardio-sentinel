@@ -13,13 +13,17 @@ export interface Recording {
 const MIME_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 
 /** Microphone recording with MediaRecorder. Stops by itself at maxSeconds. "blocked" = no mic or permission denied. */
-export function useRecorder(maxSeconds = 60) {
+export function useRecorder(maxSeconds = 60, onDone?: (recording: Recording) => void) {
   const [state, setState] = useState<RecorderState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [recording, setRecording] = useState<Recording | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const elapsed = useRef(0);
+  const onDoneRef = useRef(onDone);
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  });
 
   const clearTimer = () => {
     if (timer.current) clearInterval(timer.current);
@@ -46,11 +50,13 @@ export function useRecorder(maxSeconds = 60) {
         stream.getTracks().forEach((t) => t.stop());
         const type = rec.mimeType || mimeType || "audio/webm";
         const blob = new Blob(chunks, { type });
+        const done = { blob, url: URL.createObjectURL(blob), mimeType: type, seconds: elapsed.current };
         setRecording((old) => {
           if (old) URL.revokeObjectURL(old.url);
-          return { blob, url: URL.createObjectURL(blob), mimeType: type, seconds: elapsed.current };
+          return done;
         });
         setState("done");
+        onDoneRef.current?.(done);
       };
       recorder.current = rec;
       elapsed.current = 0;

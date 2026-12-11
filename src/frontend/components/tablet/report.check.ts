@@ -12,9 +12,10 @@ assert.deepEqual(buildReport({ language: "pa", text: " ਛਾਤੀ ਵਿੱਚ
 assert.deepEqual(buildReport({ language: "fr", audio: { base64: "AAA=", mimeType: "audio/wav" }, bodyMap: [] }), {
   type: "patient_report", language: "fr", audioBase64: "AAA=", audioMimeType: "audio/wav", bodyMap: [],
 });
-// Voice in a language the transcriber can't read is dropped, never sent
-assert.equal(buildReport({ language: "hi", audio: { base64: "AAA=", mimeType: "audio/wav" }, bodyMap: [] }), null);
-assert.equal(buildReport({ language: "pa", text: "ਦਰਦ", audio: { base64: "AAA=", mimeType: "audio/wav" }, bodyMap: [] })?.audioBase64, undefined);
+// Hindi voice is sent along with the transcript the patient confirmed
+assert.equal(buildReport({ language: "hi", text: "सीने में दर्द", audio: { base64: "AAA=", mimeType: "audio/wav" }, bodyMap: [] })?.audioBase64, "AAA=");
+// Voice in a language the tablet doesn't offer is dropped, never sent
+assert.equal(buildReport({ language: "de", audio: { base64: "AAA=", mimeType: "audio/wav" }, bodyMap: [] }), null);
 // WAV header: RIFF/WAVE, PCM mono 16 kHz 16-bit, clipped samples
 const wav = new DataView(encodeWav(new Float32Array([0, 1, -1, 2])));
 const tag = (at: number) => String.fromCharCode(...[0, 1, 2, 3].map((i) => wav.getUint8(at + i)));

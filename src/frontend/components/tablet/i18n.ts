@@ -26,6 +26,10 @@ type Copy = {
   speakInstead: string;
   typePlaceholder: string;
   micBlocked: string;
+  checking: string;
+  heardTitle: string;
+  heardHint: string;
+  unclear: string;
   next: string;
   back: string;
   skip: string;
@@ -65,6 +69,10 @@ export const COPY: Record<Lang, Copy> = {
     speakInstead: "Speak instead",
     typePlaceholder: "Describe how you feel",
     micBlocked: "The microphone isn't available. You can type instead.",
+    checking: "Listening back to your recording…",
+    heardTitle: "Is this what you said?",
+    heardHint: "Change anything that's wrong, then press Next.",
+    unclear: "We couldn't make that out. Please record again, or type instead.",
     next: "Next",
     back: "Back",
     skip: "Skip",
@@ -118,6 +126,10 @@ export const COPY: Record<Lang, Copy> = {
     speakInstead: "Parler plutôt",
     typePlaceholder: "Décrivez ce que vous ressentez",
     micBlocked: "Le micro n'est pas disponible. Vous pouvez écrire.",
+    checking: "Vérification de votre enregistrement…",
+    heardTitle: "Est-ce bien ce que vous avez dit ?",
+    heardHint: "Corrigez ce qui ne va pas, puis appuyez sur Suivant.",
+    unclear: "Nous n'avons pas bien compris. Réenregistrez ou écrivez plutôt.",
     next: "Suivant",
     back: "Retour",
     skip: "Passer",
@@ -171,6 +183,10 @@ export const COPY: Record<Lang, Copy> = {
     speakInstead: "इसके बजाय बोलें",
     typePlaceholder: "बताइए आप कैसा महसूस कर रहे हैं",
     micBlocked: "माइक्रोफ़ोन उपलब्ध नहीं है। आप लिखकर बता सकते हैं।",
+    checking: "आपकी रिकॉर्डिंग सुनी जा रही है…",
+    heardTitle: "क्या आपने यही कहा?",
+    heardHint: "जो गलत है उसे ठीक करें, फिर आगे दबाएँ।",
+    unclear: "हम ठीक से समझ नहीं पाए। कृपया फिर से रिकॉर्ड करें या लिखकर बताएँ।",
     next: "आगे",
     back: "पीछे",
     skip: "छोड़ें",
@@ -224,6 +240,10 @@ export const COPY: Record<Lang, Copy> = {
     speakInstead: "ਇਸ ਦੀ ਬਜਾਏ ਬੋਲੋ",
     typePlaceholder: "ਦੱਸੋ ਤੁਸੀਂ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰ ਰਹੇ ਹੋ",
     micBlocked: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਤੁਸੀਂ ਲਿਖ ਕੇ ਦੱਸ ਸਕਦੇ ਹੋ।",
+    checking: "ਤੁਹਾਡੀ ਰਿਕਾਰਡਿੰਗ ਸੁਣੀ ਜਾ ਰਹੀ ਹੈ…",
+    heardTitle: "ਕੀ ਤੁਸੀਂ ਇਹੀ ਕਿਹਾ?",
+    heardHint: "ਜੋ ਗਲਤ ਹੈ ਉਸਨੂੰ ਠੀਕ ਕਰੋ, ਫਿਰ ਅੱਗੇ ਦਬਾਓ।",
+    unclear: "ਅਸੀਂ ਠੀਕ ਤਰ੍ਹਾਂ ਸਮਝ ਨਹੀਂ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰੋ ਜਾਂ ਲਿਖ ਕੇ ਦੱਸੋ।",
     next: "ਅੱਗੇ",
     back: "ਪਿੱਛੇ",
     skip: "ਛੱਡੋ",
