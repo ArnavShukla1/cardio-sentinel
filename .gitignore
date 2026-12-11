@@ -46,3 +46,8 @@ next-env.d.ts
 
 # voice lab recordings (dev only)
 /voice-tests/
+
+# model service: venv and model files (the export is shared out of band, never committed)
+model_service/.venv/
+__pycache__/
+models/*.joblib

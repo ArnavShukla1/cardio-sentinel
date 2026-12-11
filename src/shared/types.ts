@@ -1,5 +1,5 @@
 // The contract between frontend and backend. Change it in its own small PR so nobody is surprised.
-import type { PatientFeatures } from "./features";
+import type { Ecg, ImagingOrder, LabResult, PatientFeatures, Vital } from "./features";
 
 export type RiskLevel = "low" | "elevated" | "high";
 
@@ -44,12 +44,20 @@ export interface Analysis {
 
 export type EventKind = "lab" | "vital" | "ecg" | "imaging" | "patient_report" | "note";
 
+/** A new result for the model, in the record's own shape (see shared/features.ts). */
+export type ClinicalUpdate =
+  | { kind: "lab"; lab: LabResult }
+  | { kind: "vital"; vital: Vital }
+  | { kind: "ecg"; ecg: Ecg }
+  | { kind: "imaging"; imaging: ImagingOrder };
+
 export interface TimelineEvent {
   id: string;
   kind: EventKind;
   label: string;
   value: string;
   availableAt: string; // ISO. Only events available at the current time are scored.
+  update?: ClinicalUpdate; // lab/vital/ECG/imaging posted after admission; scored together with the note's record
 }
 
 export interface PatientReport {
@@ -99,7 +107,7 @@ export interface AdmitRequest {
 
 // POST /api/patients/[id]/updates
 export type UpdateRequest =
-  | { type: "event"; event: Omit<TimelineEvent, "id"> }
+  | { type: "event"; event: ClinicalUpdate }
   | {
       type: "patient_report";
       language: string; // BCP 47 code from the tablet: en, fr, hi, pa
