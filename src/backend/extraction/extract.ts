@@ -19,9 +19,9 @@ const stripUnsupported = (node: unknown): unknown =>
       : node;
 const JSON_SCHEMA = stripUnsupported(z.toJSONSchema(Extraction)) as Record<string, unknown>;
 
-const SYSTEM = `You extract structured data from hospital admission notes for a heart attack risk model.
+const SYSTEM = `You extract structured data from hospital admission notes for a heart attack risk model. The note may be free text, a PDF copy, a table, JSON or any other format.
 Only use values stated in the note. Use null for anything not stated. Never guess or infer a number.
-Labs: list EVERY measurement as its own entry, including every repeat troponin, in the unit below. Never merge repeats.
+Labs: list EVERY measurement as its own entry, including every repeat troponin, in the unit below. Never merge repeats. Leave out tests that are pending, ordered or not yet resulted: never record them as 0.
 ${Object.entries(LAB_UNITS).map(([k, u]) => `- ${k}: ${u}`).join("\n")}
 Vitals: list every measurement. Blood pressure 148/92 is sbp 148 and dbp 92.
 ${Object.entries(VITAL_UNITS).map(([k, u]) => `- ${k}: ${u}`).join("\n")}
