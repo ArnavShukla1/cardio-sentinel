@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { AdmitRequest, Alert, Patient, RiskLevel } from "@/shared/types";
+import type { AdmitRequest, Alert, ChatResponse, Patient, RiskLevel } from "@/shared/types";
 import { ALERT_THRESHOLD, riskLevel } from "@/shared/risk";
 
 /** Matches src/backend/store/seed.ts without importing backend code on the client. */
@@ -36,10 +36,24 @@ export async function admitPatient(req: AdmitRequest): Promise<Patient> {
   return data as Patient;
 }
 
-export async function acknowledgeAlertApi(alertId: string): Promise<Alert> {
-  const res = await fetch(`/api/alerts/${encodeURIComponent(alertId)}/ack`, { method: "POST" });
+export async function acknowledgeAlertApi(alertId: string): Promise<Alert> {  const res = await fetch(`/api/alerts/${encodeURIComponent(alertId)}/ack`, { method: "POST" });
   if (!res.ok) throw new Error(`Ack failed (${res.status})`);
   return (await res.json()) as Alert;
+}
+
+/** Grounded chat about one patient: the reply carries guideline citations and model what-ifs. */
+export async function chatWithPatient(
+  patientId: string,
+  messages: { role: "user" | "assistant"; content: string }[],
+): Promise<ChatResponse> {
+  const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error ?? `Chat failed (${res.status})`);
+  return data as ChatResponse;
 }
 
 /**

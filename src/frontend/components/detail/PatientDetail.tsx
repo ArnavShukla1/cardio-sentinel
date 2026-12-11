@@ -9,6 +9,7 @@ import { bodyRegionLabel } from "@/shared/bodyMap";
 import {
   TIER_LABEL,
   acknowledgePatientAlerts,
+  chatWithPatient,
   formatClock,
   formatPct,
   isNearThreshold,
@@ -119,6 +120,90 @@ function TreatmentPlan({ items, onCite }: { items: TreatmentItem[] | undefined; 
         ))}
       </ul>
     </div>
+  );
+}
+
+/** One chat turn: the clinician's question or the assistant's cited reply. */
+function ChatTurn({ turn, onCite }: { turn: { role: "user" | "assistant"; content: string; citations?: Citation[] }; onCite: (c: Citation) => void }) {
+  if (turn.role === "user") {
+    return <p className="rounded-lg bg-stone-100 px-3 py-1.5 text-sm text-stone-800">{turn.content}</p>;
+  }
+  return (
+    <div className="text-sm leading-relaxed text-stone-800">
+      {turn.content.split("\n").map((line, i) => (
+        <p key={i}>{line}</p>
+      ))}
+      <InlineCitations citations={turn.citations ?? []} onOpen={onCite} />
+    </div>
+  );
+}
+
+/** Grounded chat about this patient: guideline-cited answers, what-ifs through the model. */
+function PatientChat({ patient, onCite }: { patient: Patient; onCite: (c: Citation) => void }) {
+  const [turns, setTurns] = useState<{ role: "user" | "assistant"; content: string; citations?: Citation[] }[]>([]);
+  const [input, setInput] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const send = async () => {
+    const question = input.trim();
+    if (!question || pending) return;
+    setInput("");
+    setError(null);
+    const history = [...turns, { role: "user" as const, content: question }];
+    setTurns(history);
+    setPending(true);
+    try {
+      const reply = await chatWithPatient(
+        patient.id,
+        history.map((t) => ({ role: t.role, content: t.content })),
+      );
+      setTurns([...history, { role: "assistant", content: reply.reply.text || "(no answer)", citations: reply.reply.citations }]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Chat failed");
+      setInput(question); // let the clinician retry or reword
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-stone-200 bg-white p-4">
+      <h2 className="mb-1 text-sm font-semibold text-stone-900">Ask about this patient</h2>
+      <p className="mb-2.5 text-xs text-stone-500">
+        Guideline-cited answers. What-ifs (&ldquo;if the troponin were 500&rdquo;) are re-run through the Stage 1 model, not estimated.
+      </p>
+      {turns.length > 0 && (
+        <div className="mb-3 space-y-2">
+          {turns.map((t, i) => (
+            <ChatTurn key={i} turn={t} onCite={onCite} />
+          ))}
+          {pending && <p className="text-xs italic text-stone-500">Thinking…</p>}
+        </div>
+      )}
+      {error && <p className="mb-2 text-xs text-red-700">{error}</p>}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") void send();
+          }}
+          placeholder={patient.model ? "e.g. What speaks against MI right now?" : "Admission is not scored yet"}
+          disabled={pending || !patient.model}
+          className="h-9 flex-1 rounded-lg border border-stone-300 px-3 text-sm text-stone-900 focus:border-stone-400 focus:outline-none disabled:bg-stone-50 disabled:text-stone-400"
+        />
+        <button
+          type="button"
+          onClick={() => void send()}
+          disabled={pending || !patient.model || !input.trim()}
+          className="h-9 rounded-lg bg-stone-900 px-3.5 text-xs font-semibold text-white hover:bg-stone-700 disabled:opacity-40"
+        >
+          Ask
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -381,6 +466,9 @@ function DetailBody({
                 </div>
               </section>
             </div>
+
+            {/* Grounded chat (B5) */}
+            <PatientChat patient={p} onCite={setCite} />
           </>
         )}
 

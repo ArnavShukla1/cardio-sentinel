@@ -5,7 +5,7 @@ import { co, responseText, withBackoff } from "@/backend/cohere/client";
 import { retrieve, type GuidelineChunk } from "./retrieve";
 import { findSpan, locateQuote, summaryFits } from "./verify";
 
-const driverText = (d: Driver) => `${d.feature.replace(/_/g, " ")}: ${d.value ?? "not measured"}`;
+export const driverText = (d: Driver) => `${d.feature.replace(/_/g, " ")}: ${d.value ?? "not measured"}`;
 
 /** The patient record every section sees. Built generically so the feature schema can change. */
 export function patientFacts(p: Patient): string {
