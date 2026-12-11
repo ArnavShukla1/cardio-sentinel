@@ -108,7 +108,14 @@ export interface AdmitRequest {
 // POST /api/patients/[id]/updates
 export type UpdateRequest =
   | { type: "event"; event: ClinicalUpdate }
-  | { type: "patient_report"; language: string; text?: string; audioBase64?: string; bodyMap: string[] };
+  | {
+      type: "patient_report";
+      language: string; // BCP 47 code from the tablet: en, fr, hi, pa
+      text?: string; // typed words, in the patient's language
+      audioBase64?: string; // recorded voice, base64 without the data: prefix
+      audioMimeType?: string; // REPORT_AUDIO_MIME (audio/wav) from shared/voice.ts. With voice, text is the transcript the patient confirmed
+      bodyMap: string[]; // BodyRegionId values from shared/bodyMap.ts
+    };
 
 // POST /api/patients/[id]/chat
 export interface ChatRequest {

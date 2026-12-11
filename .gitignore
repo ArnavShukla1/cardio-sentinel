@@ -44,6 +44,9 @@ next-env.d.ts
 # local vector store
 .chroma_db/
 
+# voice lab recordings (dev only)
+/voice-tests/
+
 # model service: venv and model files (the export is shared out of band, never committed)
 model_service/.venv/
 __pycache__/
