@@ -6,7 +6,7 @@ import { patientWords } from "@/backend/voice/voice";
 import { alertsFor, raise } from "@/backend/alerts/alert";
 import { co, responseText, withBackoff } from "@/backend/cohere/client";
 import { config } from "@/backend/config";
-import { rescore } from "./run";
+import { requestAnalysis, rescore } from "./run";
 
 /** The patient_report branch of UpdateRequest (shared/types.ts), validated. */
 export const PatientReportUpdate = z
@@ -108,9 +108,10 @@ export async function reportedSymptoms(report: PatientReport): Promise<string> {
 
 /**
  * After a report: add the symptoms it reports to the record and re-score, then raise a threshold alert if risk
- * crossed upward. Only complaint_text changes. The note is not re-extracted: a tablet report only ever adds
- * symptoms, and re-extracting the whole note let Cohere drop lab times (in testing a troponin lost its time and
- * the score fell from 96% to 31%). Symptoms only, never denials: the model's symptom words ignore negation.
+ * crossed upward, and re-run the LLM sections in the background when they are stale. Only complaint_text
+ * changes. The note is not re-extracted: a tablet report only ever adds symptoms, and re-extracting the
+ * whole note let Cohere drop lab times (in testing a troponin lost its time and the score fell from 96% to 31%).
+ * Symptoms only, never denials: the model's symptom words ignore negation.
  */
 async function rescoreAfterReport(patientId: string, report: PatientReport, before: Patient): Promise<void> {
   const symptoms = await reportedSymptoms(report);
@@ -122,4 +123,5 @@ async function rescoreAfterReport(patientId: string, report: PatientReport, befo
   }
   const after = await rescore(patientId);
   raise(patientId, alertsFor(before, after).filter((a) => a.reason === "threshold"));
+  requestAnalysis(patientId, before, after);
 }

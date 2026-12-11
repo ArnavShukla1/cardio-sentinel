@@ -50,6 +50,7 @@ export interface Analysis {
   whyMi: CitedText[];
   whyNotMi: CitedText[];
   nextTest: NextTest | null;
+  treatment: TreatmentItem[]; // guideline options if MI/ACS is confirmed (B6); [] below the alert threshold
   actions: CitedText[];
   generatedAt: string;
 }

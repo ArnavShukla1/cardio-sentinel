@@ -60,9 +60,10 @@ export function verifyPoints(raw: unknown[], docs: GuidelineChunk[], record: str
  * Builds whyMi, whyNotMi and actions (next steps only; drugs are the treatment plan's): one retrieval and one
  * JSON answer per section, in parallel. A failed section is retried once, then left empty; if all three fail
  * this throws, so patient.analysis keeps its previous value rather than showing three empty panels.
- * An empty section otherwise means nothing verified. nextTest is left for the counterfactual step.
+ * An empty section otherwise means nothing verified. nextTest and treatment are left to the pipeline
+ * step that calls this (run.ts: counterfactuals from the model, the treatment plan from B6).
  */
-export async function analyze(p: Patient): Promise<Analysis> {
+export async function analyze(p: Patient): Promise<Omit<Analysis, "nextTest" | "treatment">> {
   let failed = 0;
   const record = patientFacts(p);
   const findings = (p.model?.topDrivers ?? []).map(driverText).join("; ");
@@ -119,5 +120,5 @@ ${docs.map((d) => `<document id="${d.id}" title="${d.source}, p. ${d.page}">\n${
     ),
   ]);
   if (failed === 3) throw new Error(`analyze ${p.id}: every section failed`);
-  return { whyMi, whyNotMi, nextTest: null, actions, generatedAt: new Date().toISOString() };
+  return { whyMi, whyNotMi, actions, generatedAt: new Date().toISOString() };
 }

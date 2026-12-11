@@ -48,7 +48,7 @@ const after: Patient = {
     { feature: "Age", value: 64, shap: -0.1 },
     { feature: "Troponin", value: "185 → 342 ng/L", shap: 1.2 },
   ] },
-  analysis: { whyMi: [], whyNotMi: [], actions: [], generatedAt: "", nextTest: { test: "Repeat ECG", ifHigh: 0.5, ifNormal: 0.2 } },
+  analysis: { whyMi: [], whyNotMi: [], actions: [], generatedAt: "", treatment: [], nextTest: { test: "Repeat ECG", ifHigh: 0.5, ifNormal: 0.2 } },
 };
 
 const a = createAlert(after, "threshold");
