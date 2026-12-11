@@ -44,10 +44,10 @@ next-env.d.ts
 # local vector store
 .chroma_db/
 
-# guideline sources and index: copyrighted text, built locally (scripts/index-guidelines.ts)
+# guideline sources and parsed pages: copyrighted text, kept local. The built index is committed
+# (the repo is private); rebuild it with scripts/index-guidelines.ts only when the sources change.
 /data/guidelines/raw/
 /data/guidelines/text/
-/data/guidelines/index.json
 
 # voice lab recordings (dev only)
 /voice-tests/

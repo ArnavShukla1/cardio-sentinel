@@ -1,6 +1,9 @@
 # Guidelines for RAG
 
-Guideline text is copyrighted and this repo is public, so the PDFs, parsed text and index stay local (gitignored).
+`index.json` is committed: the app works from a fresh clone with no rebuild. It contains copyrighted
+guideline text, so it must stay in a private repo. The source PDFs and parsed pages stay local (gitignored).
+
+To change the sources and rebuild:
 
 1. Put the PDFs in `data/guidelines/raw/` with the file names in `GUIDELINES` (`src/backend/rag/guidelines.ts`).
    Download links are there too. The two onlinecjc.ca articles block scripts: download them in a browser
