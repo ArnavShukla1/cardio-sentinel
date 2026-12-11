@@ -102,21 +102,19 @@ function DetailBody({
   const events = [...p.events].sort((a, b) => (a.availableAt < b.availableAt ? 1 : -1));
   const reports = [...p.reports].reverse();
 
-  const topBorder =
-    tier === "high" ? "border-t-[#c83322]" : tier === "elevated" ? "border-t-[#b86e00]" : "border-t-[#4f8c66]";
   const pctTone =
-    tier === "high" ? "text-[#a22417]" : tier === "elevated" ? "text-[#864f00]" : "text-stone-900";
+    tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-stone-900";
   const pillTone =
     tier === "high"
-      ? "bg-[#c83322] text-white"
+      ? "border border-[#f1cac4] bg-[#fef3f2] text-[#b42318]"
       : tier === "elevated"
-      ? "bg-[#b86e00] text-white"
-      : "bg-[#eef5f0] text-[#245c39]";
+      ? "border border-[#eedcb4] bg-[#fef9ec] text-[#9a5b00]"
+      : "border border-[#cfe2d6] bg-[#f2f8f4] text-[#2d6344]";
 
   return (
     <div className="relative flex h-full min-h-0 min-w-0 flex-col bg-[#f6f5f2]">
       {/* Calm Patient Header */}
-      <header className={`flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 border-t-4 bg-white px-4 py-3 @[520px]:px-6 @[520px]:py-3.5 ${topBorder}`}>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 py-3 @[520px]:px-6 @[520px]:py-3.5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             {onBack ? (

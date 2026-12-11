@@ -260,14 +260,17 @@ export function ClinicianWorkspace() {
           onPointerCancel={onDividerPointerUp}
           onDoubleClick={() => setStoredSplitPct(DEFAULT_SPLIT_PCT)}
           onKeyDown={onDividerKeyDown}
-          className={`group hidden w-2.5 shrink-0 cursor-col-resize touch-none items-center justify-center border-x border-stone-200/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 lg:flex ${
-            dragging ? "bg-blue-500/20" : "bg-[#e7e5df] hover:bg-blue-500/15"
+          className={`group relative hidden w-2 shrink-0 cursor-col-resize touch-none items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stone-900 lg:flex ${
+            dragging ? "bg-stone-300/60" : "bg-transparent hover:bg-stone-200/70"
           }`}
         >
+          <span aria-hidden="true" className="h-full w-px bg-stone-200" />
           <span
             aria-hidden="true"
-            className={`h-11 w-1 rounded-full transition-colors ${
-              dragging ? "bg-blue-700" : "bg-stone-400 group-hover:bg-blue-600"
+            className={`pointer-events-none absolute h-8 w-1 rounded-full transition-opacity ${
+              dragging
+                ? "bg-stone-700 opacity-100"
+                : "bg-stone-400 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
             }`}
           />
         </div>

@@ -17,12 +17,10 @@ function BedSvg({
   side,
   tier,
   empty,
-  hasAlert,
 }: {
   side: "west" | "east";
   tier: RiskLevel | null;
   empty?: boolean;
-  hasAlert?: boolean;
 }) {
   const flip = side === "east" ? "scale(-1 1) translate(-116 0)" : undefined;
   const sizeClass =
@@ -60,52 +58,46 @@ function BedSvg({
 
   const headFill =
     tier === "high"
-      ? "#c83322"
+      ? "#b42318"
       : tier === "elevated"
-      ? "#c6831e"
+      ? "#b54708"
       : tier === "low"
-      ? "#4f8c66"
-      : "#8f8e88";
+      ? "#3d6b52"
+      : "#a8a29e";
   const sheetFill =
     tier === "high"
-      ? "#f6bdb5"
+      ? "#f9dcd9"
       : tier === "elevated"
-      ? "#f8d89c"
+      ? "#f9e7c8"
       : tier === "low"
-      ? "#cfe6d7"
-      : "#e8e7e2";
+      ? "#dcece2"
+      : "#eeede8";
   const sheetStroke =
     tier === "high"
-      ? "#c83322"
+      ? "#e3a9a2"
       : tier === "elevated"
-      ? "#cf8d24"
+      ? "#dfc08b"
       : tier === "low"
-      ? "#6da382"
-      : "#b8b6af";
+      ? "#a4c7b2"
+      : "#d4d2cb";
 
   return (
     <svg className={sizeClass} viewBox="0 0 116 54" aria-hidden="true">
       <g transform={flip}>
         {/* Headboard against outer wall */}
-        <rect x="2" y="4" width="8" height="46" rx="3" fill={headFill} />
+        <rect x="2" y="5" width="6" height="44" rx="2.5" fill={headFill} />
         {/* Mattress frame */}
-        <rect x="10" y="5" width="102" height="44" rx="8" fill="#ffffff" stroke="#c7c4bc" strokeWidth="1.6" />
+        <rect x="9" y="5" width="103" height="44" rx="7" fill="#ffffff" stroke="#d4d2cb" strokeWidth="1.25" />
         {/* Side safety rails */}
-        <line x1="20" y1="2.8" x2="62" y2="2.8" stroke="#96948e" strokeWidth="2.4" strokeLinecap="round" />
-        <line x1="20" y1="51.2" x2="62" y2="51.2" stroke="#96948e" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="20" y1="3" x2="60" y2="3" stroke="#a8a59e" strokeWidth="1.8" strokeLinecap="round" />
+        <line x1="20" y1="51" x2="60" y2="51" stroke="#a8a59e" strokeWidth="1.8" strokeLinecap="round" />
         {/* Pillow */}
-        <rect x="16" y="11" width="21" height="32" rx="4.5" fill="#f3f2ee" stroke="#d4d2cb" strokeWidth="1.2" />
+        <rect x="15" y="11" width="21" height="32" rx="4" fill="#f5f4f0" stroke="#dddbd5" strokeWidth="1" />
         {/* Risk-tinted blanket + folded white sheet cuff */}
-        <rect x="42" y="9" width="66" height="36" rx="6" fill={sheetFill} stroke={sheetStroke} strokeWidth="1.3" />
-        <rect x="42" y="9" width="9" height="36" rx="2.5" fill="#ffffff" opacity="0.82" />
+        <rect x="41" y="9" width="67" height="36" rx="5.5" fill={sheetFill} stroke={sheetStroke} strokeWidth="1" />
+        <rect x="41" y="9" width="8" height="36" rx="2" fill="#ffffff" opacity="0.85" />
         {/* Subtle footboard */}
-        <rect x="108.5" y="13" width="2.5" height="28" rx="1.2" fill="#d3d1cb" />
-        {hasAlert && (
-          <>
-            <circle cx="98" cy="18" r="6.5" fill="#c83322" opacity="0.22" />
-            <circle cx="98" cy="18" r="3.8" fill="#c83322" />
-          </>
-        )}
+        <rect x="108.5" y="14" width="2" height="26" rx="1" fill="#dddbd5" />
       </g>
     </svg>
   );
@@ -271,12 +263,10 @@ export function UnitBoard({
           type="button"
           onClick={() => onAdmitClick?.(bed)}
           aria-label={`Bed ${bed}, open, click to admit from note`}
-          className={`group cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border-[1.5px] border-dashed border-stone-300 bg-white/55 px-2.5 py-2 text-left text-stone-500 transition hover:border-blue-600 hover:bg-white/90 hover:text-blue-700 @[460px]:min-h-[112px] @[460px]:px-3 @[460px]:py-2.5`}
+          className={`group cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border border-dashed border-stone-300/90 bg-white/55 px-3 py-2.5 text-left text-stone-500 transition hover:border-stone-500 hover:bg-white hover:text-stone-900 @[460px]:min-h-[112px]`}
         >
           <div className="flex min-w-0 items-center justify-between gap-1.5">
-            <span className="rounded bg-stone-200/80 px-1.5 py-0.5 font-mono text-[11px] font-bold text-stone-600">
-              {bed}
-            </span>
+            <span className="font-mono text-xs font-semibold text-stone-500">{bed}</span>
             <span className="text-[11px] font-medium text-stone-400">Open</span>
           </div>
           <div
@@ -285,7 +275,7 @@ export function UnitBoard({
             }`}
           >
             <BedSvg side={side} tier={null} empty />
-            <span className="shrink-0 rounded-md border border-stone-300/80 bg-white/85 px-2 py-1 text-[11px] font-semibold text-stone-600 transition group-hover:border-blue-600 group-hover:text-blue-700">
+            <span className="shrink-0 text-xs font-medium text-stone-500 transition group-hover:text-stone-900">
               + Admit
             </span>
           </div>
@@ -303,41 +293,19 @@ export function UnitBoard({
 
     const surface =
       tier === "high"
-        ? "bg-[#fff1ef] border-[#ebb2aa]"
+        ? "bg-[#fef7f6] border-[#e6c4be]"
         : tier === "elevated"
-        ? "bg-[#fef7e8] border-[#e8c780]"
-        : "bg-white border-[#c6c3bc]";
-    const accentWall =
-      side === "west"
-        ? tier === "high"
-          ? "border-l-[4px] border-l-[#c83322]"
-          : tier === "elevated"
-          ? "border-l-[4px] border-l-[#c6831e]"
-          : tier === "low"
-          ? "border-l-[4px] border-l-[#4f8c66]"
-          : "border-l-[4px] border-l-stone-400"
-        : tier === "high"
-        ? "border-r-[4px] border-r-[#c83322]"
-        : tier === "elevated"
-        ? "border-r-[4px] border-r-[#c6831e]"
-        : tier === "low"
-        ? "border-r-[4px] border-r-[#4f8c66]"
-        : "border-r-[4px] border-r-stone-400";
-    const bedBadge =
-      tier === "high"
-        ? "bg-[#a22417] text-white"
-        : tier === "elevated"
-        ? "bg-[#8f5600] text-white"
-        : "bg-stone-900 text-white";
+        ? "bg-[#fefbf3] border-[#e7d4ab]"
+        : "bg-white border-stone-300/80";
     const pctColor =
-      tier === "high" ? "text-[#a22417]" : tier === "elevated" ? "text-[#864f00]" : "text-stone-900";
+      tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-stone-900";
     const tierTextColor =
       tier === "high"
-        ? "text-[#a22417]"
+        ? "text-[#b42318]"
         : tier === "elevated"
-        ? "text-[#864f00]"
+        ? "text-[#9a5b00]"
         : tier === "low"
-        ? "text-[#245c39]"
+        ? "text-[#2d6344]"
         : "text-stone-500";
 
     return (
@@ -346,27 +314,29 @@ export function UnitBoard({
         type="button"
         onClick={() => onSelect?.(p.id)}
         aria-label={`Bed ${bed}, ${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
-        className={`cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border-[1.5px] px-2.5 py-2 text-left transition hover:border-stone-500 hover:shadow-sm @[460px]:min-h-[112px] @[460px]:px-3 @[460px]:py-2.5 ${surface} ${accentWall} ${
-          selected ? "ring-2 ring-stone-900 ring-offset-0 shadow-sm" : ""
+        className={`cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition hover:border-stone-400 @[460px]:min-h-[112px] ${surface} ${
+          selected ? "border-stone-900 ring-1 ring-stone-900" : ""
         }`}
       >
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${bedBadge}`}>
+          <span className="shrink-0 rounded bg-stone-900/[0.06] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-stone-700">
             {bed}
           </span>
-          <span className="min-w-0 flex-1 truncate text-xs font-semibold text-stone-900 @[460px]:text-[13px]">
+          <span className="min-w-0 flex-1 truncate text-xs font-medium text-stone-900 @[460px]:text-[13px]">
             {p.age != null ? `${p.age}${p.sex ?? ""} · ` : ""}
             {p.admissionReason || "Admitted"}
           </span>
-          {isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-blue-600" title="New update" />}
+          {isNew && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" title="New update" />}
           {alerts.length > 0 && (
             <span
-              className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white ${
-                hasRed ? "bg-[#7f1408]" : "bg-[#c83322]"
+              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-tight ${
+                hasRed
+                  ? "bg-[#7f1408] text-white"
+                  : "bg-[#b42318] text-white"
               }`}
               title="Unacknowledged alert"
             >
-              !
+              ALERT
             </span>
           )}
         </div>
@@ -376,21 +346,21 @@ export function UnitBoard({
             side === "east" ? "flex-row-reverse" : ""
           }`}
         >
-          <BedSvg side={side} tier={tier} hasAlert={alerts.length > 0} />
+          <BedSvg side={side} tier={tier} />
           <div
             className={`flex shrink-0 flex-col leading-none ${
               side === "east" ? "items-start" : "items-end"
             }`}
           >
             <span
-              className={`font-mono text-xl font-bold tracking-tight @[430px]:text-2xl @[540px]:text-[28px] ${pctColor}`}
+              className={`font-mono text-xl font-semibold tracking-tight @[430px]:text-2xl @[540px]:text-[26px] ${pctColor}`}
             >
               {formatPct(p.model?.probability)}
             </span>
-            <span className={`mt-1 flex items-center gap-1 text-[10px] font-semibold @[460px]:text-[11px] ${tierTextColor}`}>
+            <span className={`mt-1 flex items-center gap-1 text-[11px] font-medium ${tierTextColor}`}>
               <span>{tier ? TIER_LABEL[tier] : "Scoring"}</span>
               {Math.abs(delta) >= 0.5 && (
-                <span className={`font-mono ${delta > 0 ? "text-[#a22417]" : "text-blue-700"}`}>
+                <span className={`font-mono ${delta > 0 ? "text-[#b42318]" : "text-blue-700"}`}>
                   {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
                 </span>
               )}
@@ -404,13 +374,22 @@ export function UnitBoard({
   return (
     <div className="flex min-w-0 flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[15px] font-semibold text-stone-900">Ward 4/5</h2>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          <span className="rounded-full bg-[#fff1ef] px-2.5 py-0.5 text-[#a22417]">{counts.high} High</span>
-          <span className="rounded-full bg-[#fef7e8] px-2.5 py-0.5 text-[#864f00]">{counts.elevated} Elevated</span>
-          <span className="rounded-full bg-[#eef5f0] px-2.5 py-0.5 text-[#245c39]">{counts.low} Low</span>
+        <h2 className="text-[15px] font-semibold tracking-tight text-stone-900">Ward 4/5</h2>
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-stone-600">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
+            <span className="font-mono font-semibold text-stone-900">{counts.high}</span> High
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#b54708]" />
+            <span className="font-mono font-semibold text-stone-900">{counts.elevated}</span> Elevated
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#3d6b52]" />
+            <span className="font-mono font-semibold text-stone-900">{counts.low}</span> Low
+          </span>
           {counts.unscored > 0 && (
-            <span className="rounded-full bg-stone-200/80 px-2.5 py-0.5 text-stone-700">{counts.unscored} Scoring…</span>
+            <span className="text-stone-500">{counts.unscored} Scoring…</span>
           )}
         </div>
       </div>
@@ -419,16 +398,16 @@ export function UnitBoard({
       <div
         role="region"
         aria-label="Ward 4/5 floorplan"
-        className="grid min-w-0 grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] rounded-xl border-2 border-[#c6c3bc] bg-[#e9e7e1] p-2 @[480px]:grid-cols-[minmax(0,1fr)_46px_minmax(0,1fr)]"
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] rounded-xl border border-stone-300/90 bg-[#eae8e2] p-2 @[480px]:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)]"
       >
         <div className="grid min-w-0 grid-rows-4 gap-2">{westBeds.map((b) => renderRoom(b, "west"))}</div>
 
         <div aria-hidden="true" className="relative flex flex-col items-center justify-between py-3">
-          <div className="z-10 flex flex-col items-center gap-1 rounded border border-[#c6c3bc] bg-[#f5f4f0] px-1 py-1.5 text-[8px] font-bold tracking-wider text-stone-600 @[480px]:text-[9px]">
-            <span className={`h-2 w-2 rounded-full ${openAlertCount > 0 ? "bg-[#c83322]" : "bg-[#4f8c66]"}`} />
+          <div className="z-10 flex flex-col items-center gap-1 rounded border border-stone-300/80 bg-[#f6f5f2] px-1 py-1.5 text-[8px] font-semibold tracking-wider text-stone-600 @[480px]:text-[9px]">
+            <span className={`h-1.5 w-1.5 rounded-full ${openAlertCount > 0 ? "bg-[#b42318]" : "bg-[#3d6b52]"}`} />
             <span>NURSES</span>
           </div>
-          <span className="select-none text-[9px] font-semibold tracking-[0.18em] text-stone-500 [writing-mode:vertical-rl] rotate-180 @[480px]:text-[10px]">
+          <span className="select-none text-[9px] font-medium tracking-[0.2em] text-stone-400 [writing-mode:vertical-rl] rotate-180 @[480px]:text-[10px]">
             HALLWAY
           </span>
           <span />
@@ -439,7 +418,7 @@ export function UnitBoard({
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
         {openAlertCount > 0 ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c83322] px-3 py-1 text-xs font-semibold text-white">
+          <span className="text-xs font-semibold text-[#b42318]">
             {openAlertCount} unacknowledged alert{openAlertCount > 1 ? "s" : ""}
           </span>
         ) : (
@@ -452,7 +431,7 @@ export function UnitBoard({
           <button
             type="button"
             onClick={() => onAdmitClick?.(firstOpen)}
-            className="h-9 rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+            className="h-9 rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 transition hover:border-stone-400 hover:bg-stone-50"
           >
             + Admit to {firstOpen}
           </button>
