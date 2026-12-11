@@ -79,6 +79,15 @@ export interface PatientReport {
   englishText: string;
   bodyMap: string[]; // body region ids
   submittedAt: string;
+  hasAudio?: boolean; // the patient's recording: GET /api/patients/[id]/reports/[reportId]/audio
+  riskBefore?: number | null; // MI probability just before this report, and after the re-score it caused
+  riskAfter?: number | null;
+}
+
+// POST /api/translate -> { text }: English text into a VOICE_LANGUAGES language, for the clinician to read
+export interface TranslateRequest {
+  text: string;
+  to: string;
 }
 
 /**

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Citation, CitedText, Patient } from "@/shared/types";
 import { riskLevel } from "@/shared/risk";
-import { bodyRegionLabel } from "@/shared/bodyMap";
 import {
   TIER_LABEL,
   acknowledgePatientAlerts,
@@ -20,6 +19,7 @@ import {
 import { RiskChart } from "./RiskChart";
 import { CareTeamVoiceComposer } from "./CareTeamVoiceComposer";
 import { OrderTests } from "./OrderTests";
+import { PatientVoiceNote } from "./PatientVoiceNote";
 
 type Tab = "patient" | "timeline";
 const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", hi: "Hindi", pa: "Punjabi" };
@@ -76,9 +76,10 @@ function DetailBody({
   const maxAbsShap = Math.max(0.01, ...drivers.map((d) => Math.abs(d.shap)));
   const events = [...p.events].sort((a, b) => (a.availableAt < b.availableAt ? 1 : -1));
   const pendingTests = openOrders(p).length;
+  const latestReport = p.reports.at(-1);
   // The conversation with the patient: their tablet reports and the care team's notes, newest first
   const conversation = [
-    ...p.reports.map((r) => ({ kind: "from" as const, at: r.submittedAt, r })),
+    ...p.reports.slice(0, -1).map((r) => ({ kind: "from" as const, at: r.submittedAt, r })), // latest is shown on top
     ...(p.messages ?? []).map((m) => ({ kind: "to" as const, at: m.sentAt, m })),
     ...(p.nurseNotes ?? []).map((n) => ({ kind: "nurse" as const, at: n.sentAt, n })),
   ].sort((a, b) => (a.at < b.at ? 1 : -1));
@@ -205,6 +206,8 @@ function DetailBody({
 
         {tab === "patient" && (
           <>
+            {latestReport && <PatientVoiceNote key={latestReport.id} patientId={p.id} report={latestReport} featured />}
+
             {/* 1. Why: the model's own top drivers for this score */}
             <section className="rounded-xl border border-stone-200 bg-white p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-stone-900">
@@ -296,18 +299,8 @@ function DetailBody({
                   <ul className="space-y-1.5">
                     {(notesOpen ? conversation : conversation.slice(0, 2)).map((c) =>
                       c.kind === "from" ? (
-                        <li key={c.r.id} className="rounded-lg bg-stone-50 px-3 py-2 text-xs">
-                          <span className="text-stone-500">
-                            <b className="text-stone-700">Patient</b> · {languageName(c.r.language)} · {formatClock(c.r.submittedAt)}
-                          </span>
-                          <p className="mt-0.5 text-sm text-stone-900">
-                            {c.r.englishText ? `“${c.r.englishText}”` : c.r.originalText}
-                            {c.r.bodyMap.length > 0 && (
-                              <span className="ml-1 text-xs font-semibold text-[#a22417]">
-                                · {c.r.bodyMap.map(bodyRegionLabel).join(", ")}
-                              </span>
-                            )}
-                          </p>
+                        <li key={c.r.id}>
+                          <PatientVoiceNote patientId={p.id} report={c.r} />
                         </li>
                       ) : c.kind === "nurse" ? (
                         <li key={c.n.id} className="rounded-lg bg-[#fffaf0] px-3 py-2 text-xs">
