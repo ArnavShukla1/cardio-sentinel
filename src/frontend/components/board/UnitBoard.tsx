@@ -252,9 +252,9 @@ export function BedTile({
 }) {
   const delta = recentDeltaPct(p);
 
-  // Tile colour by score: red from 80%, yellow from 40%, white below. An unacknowledged alert makes it pulse.
+  // Tile colour by score: red from 80%, yellow from 40%, white below. Pulses only when >80% with an unacknowledged alert.
   const band = riskBand(p.model?.probability) ?? "calm";
-  const alerting = unackedAlerts(p).length > 0;
+  const alerting = (p.model?.probability ?? 0) > 0.8 && unackedAlerts(p).length > 0;
   const surface =
     band === "urgent"
       ? "bg-[#f8d3cc] border-[#d77a6d] [--flash:#e8796a]"

@@ -292,7 +292,7 @@ export function Ward3DMap({
   const westBeds = WARD_BEDS.filter((b) => b.startsWith("4"));
   const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5"));
   const hasHighRisk = patients.some(
-    (p) => bandLevel(p.model?.probability) === "high" || unackedAlerts(p).length > 0,
+    (p) => (p.model?.probability ?? 0) > 0.8 && unackedAlerts(p).length > 0,
   );
 
   const render3DRoom = (bed: string, side: "west" | "east") => {
@@ -338,7 +338,7 @@ export function Ward3DMap({
 
     const tier = bandLevel(p.model?.probability);
     const band = riskBand(p.model?.probability) ?? "calm";
-    const alerting = unackedAlerts(p).length > 0;
+    const alerting = (p.model?.probability ?? 0) > 0.8 && unackedAlerts(p).length > 0;
     const delta = recentDeltaPct(p);
     const orders = openOrders(p);
     const selected = selectedId === p.id;

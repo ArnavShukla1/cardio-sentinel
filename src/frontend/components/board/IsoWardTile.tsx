@@ -642,7 +642,7 @@ export function IsoWardTile({
   const westBeds = WARD_BEDS.filter((b) => b.startsWith("4")); // 4A..4D
   const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5")); // 5A..5D
   const hasUrgent = patients.some(
-    (p) => bandLevel(p.model?.probability) === "high" || unackedAlerts(p).length > 0,
+    (p) => (p.model?.probability ?? 0) > 0.8 && unackedAlerts(p).length > 0,
   );
 
   const BAY_W = 122;
@@ -660,7 +660,7 @@ export function IsoWardTile({
     const p = byBed.get(bed);
     const { bx, by } = bayOrigin(wing, idx);
     const tier = p ? bandLevel(p.model?.probability) : null;
-    const alerting = p ? unackedAlerts(p).length > 0 : false;
+    const alerting = p ? (p.model?.probability ?? 0) > 0.8 && unackedAlerts(p).length > 0 : false;
     const col = tierColors(tier);
     const isHovered = hoveredBed === bed;
     const isSelected = Boolean(p && selectedId === p.id);
@@ -789,7 +789,7 @@ export function IsoWardTile({
     }
 
     const tier = bandLevel(p.model?.probability);
-    const alerting = unackedAlerts(p).length > 0;
+    const alerting = (p.model?.probability ?? 0) > 0.8 && unackedAlerts(p).length > 0;
     const col = tierColors(tier);
     const delta = recentDeltaPct(p);
     const orders = openOrders(p).length;
