@@ -17,7 +17,7 @@ export async function runPipeline(patientId: string): Promise<Patient> {
   if (!before) throw new Error(`patient ${patientId} not found`);
 
   const { features, admissionReason } = await extractFeatures(before.note);
-  const model = predict(features);
+  const model = await predict(features);
 
   const after: Patient = {
     ...before,
