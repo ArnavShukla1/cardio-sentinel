@@ -22,8 +22,6 @@ import { PatientAvatar } from "@/frontend/components/PatientAvatar";
 import { PatientVoiceNote } from "./PatientVoiceNote";
 
 type Tab = "patient" | "timeline";
-const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", hi: "Hindi", pa: "Punjabi" };
-const languageName = (code: string) => LANGUAGE_NAMES[code] ?? code;
 
 function Loading({ label }: { label: string }) {
   return (
@@ -78,8 +76,6 @@ function DetailBody({
 }) {
   const [tab, setTab] = useState<Tab>("patient");
   const [cite, setCite] = useState<Citation | null>(null);
-  const [notesOpen, setNotesOpen] = useState(false);
-  const [composerOpen, setComposerOpen] = useState(false);
 
   const prob = p.model?.probability ?? null;
   const tier = riskLevel(prob);
@@ -92,12 +88,6 @@ function DetailBody({
   const events = [...p.events].sort((a, b) => (a.availableAt < b.availableAt ? 1 : -1));
   const pendingTests = openOrders(p).length;
   const latestReport = p.reports.at(-1);
-  // The conversation with the patient: their tablet reports and the care team's notes, newest first
-  const conversation = [
-    ...p.reports.slice(0, -1).map((r) => ({ kind: "from" as const, at: r.submittedAt, r })), // latest is shown on top
-    ...(p.messages ?? []).map((m) => ({ kind: "to" as const, at: m.sentAt, m })),
-    ...(p.nurseNotes ?? []).map((n) => ({ kind: "nurse" as const, at: n.sentAt, n })),
-  ].sort((a, b) => (a.at < b.at ? 1 : -1));
 
   const colour = bandLevel(prob); // red only from 80% (riskBand)
   const topBorder =
@@ -300,73 +290,8 @@ function DetailBody({
               <OrderTests patient={p} />
 
               <section className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-3.5">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-[#241a17]">
-                    Notes{conversation.length ? ` (${conversation.length})` : ""}
-                  </h2>
-                  <div className="flex items-center gap-1.5">
-                    <Link
-                      href={`/tablet/${encodeURIComponent(p.id)}`}
-                      className="rounded-md px-2 py-1 text-[11px] font-medium text-[#6b5852] hover:bg-[#efebe3] hover:text-[#241a17]"
-                    >
-                      Tablet →
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setComposerOpen((o) => !o)}
-                      className={`h-8 rounded-lg px-3 text-[11px] font-semibold ${
-                        composerOpen ? "bg-[#3c241c] text-[#fffefb]" : "border border-[#d8d1c5] bg-[#fffefb] text-[#241a17] hover:bg-[#efebe3]"
-                      }`}
-                    >
-                      {composerOpen ? "Close" : "New note"}
-                    </button>
-                  </div>
-                </div>
-
-                {composerOpen && (
-                  <div className="mb-2.5">
-                    <CareTeamVoiceComposer patientId={p.id} bed={p.bed} patientLanguage={p.language} />
-                  </div>
-                )}
-
-                {conversation.length === 0 ? (
-                  <p className="text-[11px] text-[#6b5852]">No notes yet.</p>
-                ) : (
-                  <ul className="space-y-1.5">
-                    {(notesOpen ? conversation : conversation.slice(0, 2)).map((c) =>
-                      c.kind === "from" ? (
-                        <li key={c.r.id}>
-                          <PatientVoiceNote patientId={p.id} report={c.r} />
-                        </li>
-                      ) : c.kind === "nurse" ? (
-                        <li key={c.n.id} className="rounded-lg bg-[#fffaf0] px-3 py-2 text-[11px]">
-                          <span className="text-[#9a5b00]">
-                            <b>To nurse</b> · {formatClock(c.n.sentAt)}
-                            {c.n.seenAt ? ` · seen ${formatClock(c.n.seenAt)}` : " · not seen yet"}
-                          </span>
-                          <p className="mt-0.5 text-sm text-[#241a17]">{c.n.text}</p>
-                        </li>
-                      ) : (
-                        <li key={c.m.id} className="rounded-lg bg-[#f1f6fc] px-3 py-2 text-[11px]">
-                          <span className="text-[#4a6a90]">
-                            <b className="text-[#1d4f8a]">To patient</b> · in {languageName(c.m.language)} · {formatClock(c.m.sentAt)}
-                            {c.m.readAt ? " · read" : " · not read yet"}
-                          </span>
-                          <p className="mt-0.5 text-sm text-[#241a17]">“{c.m.originalText}”</p>
-                        </li>
-                      ),
-                    )}
-                  </ul>
-                )}
-                {conversation.length > 2 && (
-                  <button
-                    type="button"
-                    onClick={() => setNotesOpen((o) => !o)}
-                    className="mt-1.5 text-[11px] font-medium text-[#3c241c] hover:underline"
-                  >
-                    {notesOpen ? "Show fewer" : `Show all ${conversation.length}`}
-                  </button>
-                )}
+                <h2 className="mb-2 text-sm font-semibold text-[#241a17]">Voice note to patient</h2>
+                <CareTeamVoiceComposer patientId={p.id} bed={p.bed} patientLanguage={p.language} />
               </section>
             </div>
           </>

@@ -333,7 +333,8 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-stretch gap-3">
+                <div className="flex items-end gap-2 rounded-2xl border border-[#d8d1c5] bg-[#f8f5ef] p-2 focus-within:border-[#3c241c] focus-within:bg-[#fffefb]">
+                  {/* One-line field that grows with the text: mic stays top-left, Send bottom-right */}
                   {voiceSupported && (
                     <button
                       type="button"
@@ -344,10 +345,10 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                         else rec.start();
                       }}
                       aria-label={t.tapToSpeak}
-                      className={`grid min-h-[64px] shrink-0 place-items-center rounded-2xl border-2 px-4 text-base font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
+                      className={`flex h-14 shrink-0 self-start min-w-14 items-center justify-center gap-2 rounded-xl border-2 px-3 text-base font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
                         rec.state === "recording"
-                          ? "w-auto border-[#3c241c] bg-[#3c241c] text-white"
-                          : "w-[64px] border-[#d8d1c5] bg-[#fffefb] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
+                          ? "border-[#3c241c] bg-[#3c241c] text-white"
+                          : "border-[#d8d1c5] bg-[#fffefb] text-[#241a17] shadow-sm hover:bg-[#efebe3]"
                       }`}
                     >
                       {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
@@ -358,7 +359,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                   )}
 
                   <textarea
-                    rows={2}
+                    rows={1}
                     value={text}
                     onChange={(e) => {
                       setSent(false);
@@ -367,16 +368,18 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                     }}
                     placeholder={t.typePlaceholder}
                     aria-label={t.feelTitle}
-                    className="min-w-[240px] flex-1 resize-y rounded-xl border border-[#d8d1c5] bg-[#f8f5ef] p-4 text-lg leading-relaxed text-[#241a17] placeholder:text-[#9a837b] focus:border-[#3c241c] focus:bg-[#fffefb] focus:outline-none"
+                    className="field-sizing-content max-h-72 min-h-14 flex-1 resize-none bg-transparent px-1 py-3.5 text-lg leading-7 text-[#241a17] placeholder:text-[#9a837b] focus:outline-none"
                   />
 
                   <button
                     type="button"
                     disabled={!canSend}
                     onClick={() => void handleSend()}
-                    className="flex min-h-[64px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#3c241c] px-6 text-lg font-semibold text-[#fffefb] transition hover:bg-[#24140f] disabled:opacity-45"
+                    aria-label={sending ? t.sending : t.send}
+                    title={t.send}
+                    className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#3c241c] text-[#fffefb] transition hover:bg-[#24140f] disabled:opacity-45"
                   >
-                    {sending ? t.sending : t.send}
+                    <SendIcon />
                   </button>
                 </div>
               )}
@@ -574,14 +577,20 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
 
 const svg = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-const MicIcon = () => (
+export const MicIcon = () => (
   <svg width="26" height="26" viewBox="0 0 24 24" {...svg} aria-hidden>
     <rect x="9" y="3" width="6" height="11" rx="3" />
     <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
   </svg>
 );
 
-const StopIcon = () => (
+export const SendIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" {...svg} aria-hidden>
+    <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+  </svg>
+);
+
+export const StopIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
     <rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" />
   </svg>
