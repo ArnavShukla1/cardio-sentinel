@@ -40,12 +40,24 @@ export function locateQuote(quote: string, docs: GuidelineChunk[], citedId?: str
 // Terms a summary may only use if the quote has them too: numbers with their unit or comparison sign, comparison and
 // derived-figure wording, drug and intervention names.
 // ponytail: drug names are matched by suffix and a short list; extend DRUG when a guideline names one it misses.
-const NUM = /(?:[<>≤≥] ?)?(?<![\p{L}\p{N}.])\d+(?:[.,]\d+)?(?: ?(?:%|mg|mcg|µg|g|mmol\/L|mL\/min|mm|h|hours?|days?|weeks?|months?|years?)(?![\p{L}]))?/giu;
+// Any word after a number counts as its unit, so "10 seconds" never passes against "10 minutes" ("12 h" vs "12 hours" fails too).
+const NUM = /(?:[<>≤≥] ?)?(?<![\p{L}\p{N}.])\d+(?:[.,]\d+)?(?: ?(?:%|[\p{L}µ/]+))?/giu;
 const CMP = /\b(?:(?:less|more|greater|fewer|lower|higher) than|at (?:least|most)|below|above|up to|within|relative risk|absolute risk|RRR|ARR|NNT|number needed)\b/gi;
 const DRUG = /\b(?:\w+(?:grel|statin|parin|xaban|gatran|mab|pril|sartan|olol|mibe|plase|flozin|glutide|rudin)|ASA|aspirin|DAPT|P2Y12|PCSK9|PCI|CABG|fibrinolysis|angiography|warfarin|fondaparinux|nitroglycerin|beta[- ]blockers?|ACE inhibitors?)\b/gi;
+const FREQ = /\b(?:once|twice|three times|daily|weekly|STEMI|NSTEMI|NSTE-ACS)\b/gi;
+// Polarity and quantifier words: a summary may only use those its span has, and must keep every negation the span has,
+// so "not be performed routinely" can't become "is recommended routinely".
+const POLARITY = /\b(?:not|no|never|avoid\w*|without|unless|except|contraindicated|only|all|always|every|routinely|rather than|instead of)\b/gi;
+const NEGATION = /^(?:not|no|never|avoid|without|unless|except|contraindicated)$/;
+const terms = (s: string) => new Set([...s.matchAll(POLARITY)].map((m) => m[0].toLowerCase().replace(/^avoid\w*/, "avoid")));
 
-/** True if every number, comparison, derived figure and drug/intervention name in `summary` also appears in `span`. */
+/**
+ * True if every number, comparison, derived figure, frequency, ACS type and drug/intervention name in `summary` also
+ * appears in `span`, and the summary keeps the span's polarity (see POLARITY).
+ */
 export function summaryFits(summary: string, span: string): boolean {
   const s = clean(summary);
-  return [NUM, CMP, DRUG].every((re) => [...s.matchAll(re)].every((m) => findSpan(span, m[0]) !== undefined));
+  const [st, pt] = [terms(s), terms(clean(span))];
+  if ([...st].some((t) => !pt.has(t)) || [...pt].some((t) => NEGATION.test(t) && !st.has(t))) return false;
+  return [NUM, CMP, DRUG, FREQ].every((re) => [...s.matchAll(re)].every((m) => findSpan(span, m[0]) !== undefined));
 }
