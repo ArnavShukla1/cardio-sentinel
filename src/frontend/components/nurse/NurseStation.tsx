@@ -38,7 +38,7 @@ export function NurseStation() {
           <span className="text-sm text-[#6b5852]">Nurse station · Ward 4/5</span>
         </div>
         <div className="flex items-center gap-3">
-          {error && <span className="text-[11px] font-medium text-[#b42318]">{error}</span>}
+          {error && <span className="text-[11px] font-medium text-[#9a5b00]">{error}</span>}
           <Link href="/" className="text-sm font-medium text-[#6b5852] hover:text-[#241a17]">
             Clinician view →
           </Link>
@@ -56,7 +56,7 @@ export function NurseStation() {
             <ul className="divide-y divide-[#f0e2dc] overflow-hidden rounded-xl border border-[#e8d6cf] bg-[#fffbf9]">
               {tests.map(({ p, o }) => (
                 <li key={o.id} className="flex items-center gap-3 px-4 py-3">
-                  {o.priority === "stat" && <span className="rounded bg-[#b42318] px-1.5 py-0.5 font-mono font-bold text-[#fffbf9]">STAT</span>}
+                  {o.priority === "stat" && <span className="rounded bg-[#3c241c] px-1.5 py-0.5 font-mono font-bold text-[#fffbf9]">STAT</span>}
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] text-[#241a17]">
                       <b>Bed {p.bed}</b> · {o.test}

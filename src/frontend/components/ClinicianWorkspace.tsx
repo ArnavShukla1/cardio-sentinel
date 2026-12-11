@@ -81,7 +81,7 @@ export function ClinicianWorkspace() {
               </button>
             ))}
           </div>
-          {error && <span className="text-[11px] font-medium text-[#b42318]">{error}</span>}
+          {error && <span className="text-[11px] font-medium text-[#9a5b00]">{error}</span>}
           <Link
             href="/nurse"
             className="inline-flex h-10 items-center rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3.5 text-sm font-semibold text-[#3c241c] hover:bg-[#f5e5df]"

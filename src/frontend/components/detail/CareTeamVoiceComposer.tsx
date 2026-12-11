@@ -169,7 +169,7 @@ export function CareTeamVoiceComposer({
           onClick={() => (rec.state === "recording" ? rec.stop() : rec.start())}
           className={`h-10 shrink-0 rounded-lg px-3.5 text-[11px] font-semibold transition ${
             rec.state === "recording"
-              ? "bg-[#b42318] text-[#fffbf9]"
+              ? "bg-[#3c241c] text-[#fffbf9]"
               : "border border-[#dfcac2] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
           }`}
         >
@@ -192,9 +192,9 @@ export function CareTeamVoiceComposer({
       </div>
 
       {rec.state === "blocked" && (
-        <p className="mt-2 text-[11px] font-medium text-[#b42318]">Microphone unavailable or blocked. Type the update instead.</p>
+        <p className="mt-2 text-[11px] font-medium text-[#9a5b00]">Microphone unavailable or blocked. Type the update instead.</p>
       )}
-      {error && <p className="mt-2 text-[11px] font-medium text-[#b42318]">{error}</p>}
+      {error && <p className="mt-2 text-[11px] font-medium text-[#9a5b00]">{error}</p>}
 
       {sent && <div className="mt-2 rounded-lg bg-[#edf6f0] px-3 py-2 text-[11px] text-[#2d6344]">{sent}</div>}
 
