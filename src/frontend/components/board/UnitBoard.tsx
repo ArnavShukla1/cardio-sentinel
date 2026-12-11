@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { Patient, RiskLevel } from "@/shared/types";
-import { riskLevel } from "@/shared/risk";
 import {
   WARD_BEDS,
   admitPatient,
@@ -10,6 +9,8 @@ import {
   recentDeltaPct,
   openOrders,
   unackedAlerts,
+  bandLevel,
+  riskBand,
 } from "@/frontend/lib/api";
 
 function BedSvg({
@@ -209,7 +210,7 @@ export function PasteNoteModal({
         </div>
 
         {error && (
-          <p className="mb-3 rounded-lg bg-[#fdeceb] px-3 py-2 text-[11px] font-medium text-[#b42318]">
+          <p className="mb-3 rounded-lg bg-[#fdf3e0] px-3 py-2 text-[11px] font-medium text-[#9a5b00]">
             {error}
           </p>
         )}
@@ -247,12 +248,10 @@ export function BedTile({
   selected?: boolean;
   onSelect?: (id: string) => void;
 }) {
-  const tier = riskLevel(p.model?.probability);
   const delta = recentDeltaPct(p);
 
   // Tile colour by score: red from 80%, yellow from 40%, white below. An unacknowledged alert makes it pulse.
-  const prob = p.model?.probability ?? 0;
-  const band = prob >= 0.8 ? "urgent" : prob >= 0.4 ? "watch" : "calm";
+  const band = riskBand(p.model?.probability) ?? "calm";
   const alerting = unackedAlerts(p).length > 0;
   const surface =
     band === "urgent"
@@ -298,13 +297,13 @@ export function BedTile({
         {p.admissionReason || "Admitted"}
       </p>
       <div className={`mt-1 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
-        <BedSvg side={side} tier={tier} />
+        <BedSvg side={side} tier={bandLevel(p.model?.probability)} />
         <div className={`flex flex-col leading-tight ${side === "east" ? "items-start" : "items-end"}`}>
           <span className={`font-mono text-2xl font-semibold ${pctColor}`}>
             {formatPct(p.model?.probability)}
           </span>
           {Math.abs(delta) >= 0.5 && (
-            <span className={`mt-1 font-mono font-medium ${delta > 0 ? "text-[#b42318]" : "text-[#275e3e]"}`}>
+            <span className={`mt-1 font-mono font-medium ${delta > 0 ? "text-[#9a5b00]" : "text-[#275e3e]"}`}>
               {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
             </span>
           )}
@@ -336,7 +335,7 @@ export function UnitBoard({
     if (!p) {
       counts.open++;
     } else {
-      const level = riskLevel(p.model?.probability);
+      const level = bandLevel(p.model?.probability);
       if (level) counts[level]++;
       else counts.unscored++; // admitted, still being scored (or the model service is down): not "Low"
     }
@@ -389,15 +388,15 @@ export function UnitBoard({
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-[#6b5852]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
-            <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> High
+            <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> ≥80%
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#b54708]" />
-            <span className="font-mono font-semibold text-[#241a17]">{counts.elevated}</span> Elevated
+            <span className="h-1.5 w-1.5 rounded-full bg-[#d6ad57]" />
+            <span className="font-mono font-semibold text-[#241a17]">{counts.elevated}</span> 40–80%
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#275e3e]" />
-            <span className="font-mono font-semibold text-[#241a17]">{counts.low}</span> Low
+            <span className="font-mono font-semibold text-[#241a17]">{counts.low}</span> &lt;40%
           </span>
           {counts.unscored > 0 && (
             <span className="text-[#6b5852]">{counts.unscored} Scoring…</span>

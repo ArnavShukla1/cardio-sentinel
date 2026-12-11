@@ -349,7 +349,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                       aria-label={t.tapToSpeak}
                       className={`grid min-h-[64px] shrink-0 place-items-center rounded-2xl border-2 px-4 text-base font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
                         rec.state === "recording"
-                          ? "w-auto border-[#b42318] bg-[#b42318] text-white"
+                          ? "w-auto border-[#3c241c] bg-[#3c241c] text-white"
                           : "w-[64px] border-[#d8a797] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
                       }`}
                     >
@@ -400,7 +400,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
 
               {error && (
                 <p
-                  className="rounded-xl border border-[#e5b3ae] bg-[#fef3f2] px-4 py-3 text-base font-medium text-[#b42318]"
+                  className="rounded-xl border border-[#ecd39b] bg-[#fdf3e0] px-4 py-3 text-base font-medium text-[#9a5b00]"
                   role="alert"
                 >
                   {error}
@@ -555,7 +555,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                             {r.bodyMap.map((regionId) => (
                               <span
                                 key={regionId}
-                                className="rounded-full border border-[#e5b3ae] bg-[#fef3f2] px-3 py-1 text-sm font-medium text-[#b42318]"
+                                className="rounded-full border border-[#dfc1b6] bg-[#f5e5df] px-3 py-1 text-sm font-medium text-[#8e4a36]"
                               >
                                 {t.regions[regionId as BodyRegionId] ?? regionId}
                               </span>

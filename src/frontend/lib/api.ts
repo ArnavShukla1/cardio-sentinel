@@ -258,6 +258,21 @@ export function isNearThreshold(probability: number | null | undefined): boolean
   return ratio >= 0.5 && ratio < 1.5;
 }
 
+/**
+ * Colour band for the UI. Red is reserved for a patient who may be dying: 80% and up. Yellow from 40%. This is
+ * display only; the model's own tiers (shared/risk.ts) still decide alerts.
+ */
+export type RiskBand = "urgent" | "watch" | "calm";
+export function riskBand(probability: number | null | undefined): RiskBand | null {
+  if (probability == null) return null;
+  return probability >= 0.8 ? "urgent" : probability >= 0.4 ? "watch" : "calm";
+}
+/** The band as the RiskLevel the older colour code takes (urgent = high, watch = elevated, calm = low). */
+export function bandLevel(probability: number | null | undefined): RiskLevel | null {
+  const b = riskBand(probability);
+  return b === "urgent" ? "high" : b === "watch" ? "elevated" : b === "calm" ? "low" : null;
+}
+
 export const TIER_LABEL: Record<RiskLevel, string> = {
   high: "High",
   elevated: "Elevated",

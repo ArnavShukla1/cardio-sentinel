@@ -13,6 +13,7 @@ import {
   patientTitle,
   recentDeltaPct,
   usePatient,
+  bandLevel,
 } from "@/frontend/lib/api";
 import { RiskChart } from "./RiskChart";
 import { CareTeamVoiceComposer } from "./CareTeamVoiceComposer";
@@ -97,14 +98,15 @@ function DetailBody({
     ...(p.nurseNotes ?? []).map((n) => ({ kind: "nurse" as const, at: n.sentAt, n })),
   ].sort((a, b) => (a.at < b.at ? 1 : -1));
 
+  const colour = bandLevel(prob); // red only from 80% (riskBand)
   const topBorder =
-    tier === "high" ? "border-t-[#c83322]" : tier === "elevated" ? "border-t-[#b86e00]" : "border-t-[#4f8c66]";
+    colour === "high" ? "border-t-[#c83322]" : colour === "elevated" ? "border-t-[#b86e00]" : "border-t-[#4f8c66]";
   const pctTone =
-    tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
+    colour === "high" ? "text-[#b42318]" : colour === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
   const pillTone =
-    tier === "high"
+    colour === "high"
       ? "bg-[#b42318] text-[#fffbf9]"
-      : tier === "elevated"
+      : colour === "elevated"
       ? "bg-[#b86e00] text-[#fffbf9]"
       : "bg-[#edf6f0] text-[#2d6344]";
 
@@ -138,7 +140,7 @@ function DetailBody({
           </div>
           {mismatch && (
             <div className="mt-1.5">
-              <span className="inline-flex items-center rounded-full border border-[#e6c4be] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#b42318]">
+              <span className="inline-flex items-center rounded-full border border-[#ecd39b] bg-[#fdf3e0] px-2.5 py-0.5 text-[11px] font-semibold text-[#9a5b00]">
                 Non-cardiac admission · High MI risk
               </span>
             </div>
@@ -158,7 +160,7 @@ function DetailBody({
               </span>
             )}
             {Math.abs(delta) >= 0.5 && (
-              <span className={`font-mono text-[11px] ${delta > 0 ? "text-[#b42318]" : "text-[#8e4a36]"}`}>
+              <span className={`font-mono text-[11px] ${delta > 0 ? "text-[#9a5b00]" : "text-[#275e3e]"}`}>
                 {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`} pts
               </span>
             )}
@@ -222,7 +224,7 @@ function DetailBody({
                           <span className="relative h-2 rounded bg-[#f5e5df]">
                             <span className="absolute -bottom-0.5 -top-0.5 left-1/2 w-px bg-[#b89a90]" />
                             <span
-                              className={`absolute bottom-0 top-0 rounded ${positive ? "bg-[#b42318]" : "bg-[#2d66a3]"}`}
+                              className={`absolute bottom-0 top-0 rounded ${positive ? "bg-[#8e4a36]" : "bg-[#2d66a3]"}`}
                               style={{
                                 width: `${widthPct}%`,
                                 ...(positive ? { left: "50%" } : { right: "50%" }),
@@ -231,7 +233,7 @@ function DetailBody({
                           </span>
                           <span
                             className={`text-right font-mono font-medium ${
-                              positive ? "text-[#b42318]" : "text-[#2d66a3]"
+                              positive ? "text-[#8e4a36]" : "text-[#2d66a3]"
                             }`}
                           >
                             {positive ? "+" : "−"}
@@ -244,7 +246,7 @@ function DetailBody({
               )}
               <div className="mt-3 grid gap-3 border-t border-[#f0e2dc] pt-3 md:grid-cols-2">
                 <div>
-                  <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#b42318]">Why it may be MI</h3>
+                  <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#8e4a36]">Why it may be MI</h3>
                   <CitedBullets items={panel("whyMi")} onCite={setCite} />
                 </div>
                 <div>

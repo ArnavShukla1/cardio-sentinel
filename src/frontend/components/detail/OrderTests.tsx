@@ -84,7 +84,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
             onClick={() => setPriority((v) => (v === "stat" ? "routine" : "stat"))}
             title="Toggle STAT"
             className={`h-9 shrink-0 rounded-lg px-2.5 text-[11px] font-bold ${
-              priority === "stat" ? "bg-[#b42318] text-[#fffbf9]" : "border border-[#dfcac2] bg-[#fffbf9] text-[#6b5852] hover:bg-[#f5e5df]"
+              priority === "stat" ? "bg-[#3c241c] text-[#fffbf9]" : "border border-[#dfcac2] bg-[#fffbf9] text-[#6b5852] hover:bg-[#f5e5df]"
             }`}
           >
             STAT
@@ -122,14 +122,14 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
       </form>
 
       {justOrdered && <p className="mt-1.5 text-[11px] font-medium text-[#2d6344]">{justOrdered}</p>}
-      {error && <p className="mt-2 text-[11px] font-medium text-[#b42318]">{error}</p>}
+      {error && <p className="mt-2 text-[11px] font-medium text-[#9a5b00]">{error}</p>}
 
       {orders.length > 0 && (
         <ul className="mt-2.5 divide-y divide-[#f0e2dc] border-t border-[#f0e2dc]">
           {orders.map((o) => (
             <li key={o.id} className="flex items-center gap-2 py-1.5 text-[11px]">
               {o.priority === "stat" && (
-                <span className="rounded bg-[#b42318] px-1.5 py-0.5 text-[10px] font-bold text-[#fffbf9]">STAT</span>
+                <span className="rounded bg-[#3c241c] px-1.5 py-0.5 text-[10px] font-bold text-[#fffbf9]">STAT</span>
               )}
               <span className="min-w-0 flex-1">
                 <b className="text-[#241a17]">{o.test}</b>

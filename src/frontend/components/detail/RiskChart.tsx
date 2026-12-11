@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import type { RiskPoint } from "@/shared/types";
-import { ALERT_THRESHOLD, riskLevel } from "@/shared/risk";
+import { ALERT_THRESHOLD } from "@/shared/risk";
+import { bandLevel } from "@/frontend/lib/api";
 import { formatClock, formatPct } from "@/frontend/lib/api";
 
 export function RiskChart({ history }: { history: RiskPoint[] }) {
@@ -65,8 +66,8 @@ export function RiskChart({ history }: { history: RiskPoint[] }) {
           );
         })}
 
-        <line x1={L} x2={L + plotW} y1={threshY} y2={threshY} stroke="#c83322" strokeDasharray="4 4" />
-        <text x={L + 5} y={Math.max(T + 9, threshY - 4)} className="fill-[#a22417] font-mono text-[10px]">
+        <line x1={L} x2={L + plotW} y1={threshY} y2={threshY} stroke="#9b847c" strokeDasharray="4 4" />
+        <text x={L + 5} y={Math.max(T + 9, threshY - 4)} className="fill-[#6b5852] font-mono text-[10px]">
           Alert {formatPct(ALERT_THRESHOLD)}
         </text>
 
@@ -75,7 +76,7 @@ export function RiskChart({ history }: { history: RiskPoint[] }) {
         )}
 
         {pts.map(([x, y], i) => {
-          const level = riskLevel(history[i].probability);
+          const level = bandLevel(history[i].probability);
           const fill = level === "high" ? "#c83322" : level === "elevated" ? "#b86e00" : "#4f8c66";
           return (
             <g key={history[i].at + i}>
