@@ -402,17 +402,17 @@ export function UnitBoard({
 
   const riskSummary = (
     <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#6b5852]">
-      <span className="inline-flex items-center gap-1.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
-        <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> ≥80%
+      <span className="inline-flex items-center gap-1.5" title="Hospital Code L1 Critical: MI risk 80% or higher">
+        <span className="h-2 w-2 rounded-full bg-[#b42318]" />
+        <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> L1 ≥80%
       </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#d6ad57]" />
-        <span className="font-mono font-semibold text-[#241a17]">{counts.elevated}</span> 40–80%
+      <span className="inline-flex items-center gap-1.5" title="Hospital Code L2 Watch: MI risk 40% to 80%">
+        <span className="h-2 w-2 rounded-full bg-[#c87d14]" />
+        <span className="font-mono font-semibold text-[#241a17]">{counts.elevated}</span> L2 40–80%
       </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#275e3e]" />
-        <span className="font-mono font-semibold text-[#241a17]">{counts.low}</span> &lt;40%
+      <span className="inline-flex items-center gap-1.5" title="Hospital Code L3 Stable: MI risk below 40%">
+        <span className="h-2 w-2 rounded-full bg-[#194d30]" />
+        <span className="font-mono font-semibold text-[#241a17]">{counts.low}</span> L3 &lt;40%
       </span>
       {counts.unscored > 0 && <span className="text-[#6b5852]">{counts.unscored} Scoring…</span>}
     </div>

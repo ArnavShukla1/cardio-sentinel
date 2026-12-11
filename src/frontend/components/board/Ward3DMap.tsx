@@ -11,6 +11,7 @@ import {
   unackedAlerts,
 } from "@/frontend/lib/api";
 import { PatientAvatar } from "@/frontend/components/PatientAvatar";
+import { hospitalTriageCode, usePriorityOrder } from "@/frontend/lib/priority";
 
 /**
  * Sculpted 3/4-perspective 3D hospital bed SVG (true axonometric extrusion).
@@ -289,6 +290,8 @@ export function Ward3DMap({
   onAdmitClick?: (bed: string) => void;
 }) {
   const byBed = new Map(patients.map((p) => [p.bed, p]));
+  const { topPatient, rankById } = usePriorityOrder(patients);
+  const topTriage = topPatient ? hospitalTriageCode(topPatient.model?.probability) : null;
   const westBeds = WARD_BEDS.filter((b) => b.startsWith("4"));
   const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5"));
   const hasHighRisk = patients.some(
@@ -339,6 +342,9 @@ export function Ward3DMap({
     const tier = bandLevel(p.model?.probability);
     const band = riskBand(p.model?.probability) ?? "calm";
     const alerting = (p.model?.probability ?? 0) > 0.8 && unackedAlerts(p).length > 0;
+    const rank = rankById.get(p.id) ?? null;
+    const isTopPriority = rank === 1;
+    const triage = hospitalTriageCode(p.model?.probability);
     const delta = recentDeltaPct(p);
     const orders = openOrders(p);
     const selected = selectedId === p.id;
@@ -358,11 +364,11 @@ export function Ward3DMap({
         key={bed}
         type="button"
         onClick={() => onSelect?.(p.id)}
-        aria-label={`Bed ${p.bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
+        aria-label={`${rank ? `Priority #${rank}, ` : ""}Bed ${p.bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, ${triage.code} ${triage.label}, MI risk ${formatPct(p.model?.probability)}`}
         className={`group relative flex min-h-[144px] min-w-0 flex-col justify-between rounded-xl border px-3.5 py-3 text-left transition-all duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${cardSurface} ${
           alerting ? "tile-flash" : ""
         } ${
-          selected ? "-translate-y-1 ring-2 ring-[#3c241c]" : ""
+          selected ? "-translate-y-1 ring-2 ring-[#3c241c]" : isTopPriority ? "ring-1 ring-[#3c241c]/35" : ""
         }`}
       >
         {/* Architectural doorway opening onto the central corridor */}
@@ -373,9 +379,21 @@ export function Ward3DMap({
           }`}
         />
 
-        {/* Room Header: Crisp horizontal typography + patient face */}
+        {/* Room Header: Priority rank + hospital code + patient face */}
         <div className="flex min-w-0 items-center gap-2">
           <PatientAvatar name={p.name} sex={p.sex} age={p.age} size={34} />
+          {rank != null && (
+            <span
+              className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold ${
+                isTopPriority
+                  ? `${triage.rank1Bg} ${triage.rank1Text}`
+                  : "border border-[#d8d1c5] bg-[#fffefb]/90 text-[#4a322a]"
+              }`}
+              title={isTopPriority ? "See first (#1 priority)" : `Priority #${rank}`}
+            >
+              #{rank}
+            </span>
+          )}
           <span className="shrink-0 rounded-md bg-[#3c241c] px-2 py-0.5 font-mono text-xs font-semibold text-[#fffefb]">
             {p.bed}
           </span>
@@ -395,6 +413,11 @@ export function Ward3DMap({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {isTopPriority && (
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${triage.badgeCls}`}>
+                See 1st · {triage.code}
+              </span>
+            )}
             {orders.length > 0 && (
               <span
                 className="rounded-full border border-[#e5ce98] bg-[#fffefb] px-2 py-0.5 text-[10px] font-semibold text-[#9a5b00]"
@@ -438,7 +461,59 @@ export function Ward3DMap({
   };
 
   return (
-    <div className="pb-2">
+    <div className="space-y-3 pb-2">
+      {/* Hospital-Code "See First" Clinical Banner */}
+      {topPatient && topTriage && (
+        <button
+          type="button"
+          onClick={() => onSelect?.(topPatient.id)}
+          aria-label={`See first: Priority #1, Bed ${topPatient.bed}, ${topPatient.name ?? "patient"}, ${topTriage.code} ${topTriage.label}, MI risk ${formatPct(topPatient.model?.probability)}`}
+          className={`group flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d8d1c5] bg-[#fffefb] px-4 py-2.5 text-left transition hover:border-[#3c241c] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
+            (topPatient.model?.probability ?? 0) > 0.8 && unackedAlerts(topPatient).length > 0
+              ? "[--flash:#f8d3cc] tile-flash"
+              : ""
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-xs font-bold ${topTriage.rank1Bg} ${topTriage.rank1Text}`}
+            >
+              <span>SEE FIRST</span>
+              <span>#1</span>
+            </span>
+            <PatientAvatar name={topPatient.name} sex={topPatient.sex} age={topPatient.age} size={32} />
+            <span className="shrink-0 rounded bg-[#3c241c] px-2 py-0.5 font-mono text-xs font-semibold text-[#fffefb]">
+              Bed {topPatient.bed}
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="truncate text-sm font-semibold text-[#241a17]">
+                  {topPatient.name ?? `Bed ${topPatient.bed}`}
+                </span>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${topTriage.badgeCls}`}>
+                  {topTriage.code} · {topTriage.label}
+                </span>
+              </div>
+              <p className="truncate text-xs text-[#6b5852]">
+                {topPatient.admissionReason || "Inpatient"}
+                {topPatient.model?.topDrivers?.[0]
+                  ? ` · Top driver: ${topPatient.model.topDrivers[0].feature}`
+                  : ""}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <span className={`font-mono text-xl font-bold tracking-tight ${topTriage.pctText}`}>
+              {formatPct(topPatient.model?.probability)}
+            </span>
+            <span className="text-xs font-semibold text-[#3c241c] transition-transform group-hover:translate-x-0.5">
+              Open chart →
+            </span>
+          </div>
+        </button>
+      )}
+
       {/* Clean Flat 2-Wing Architectural Floorplan */}
       <div
         role="region"
