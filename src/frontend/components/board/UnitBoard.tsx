@@ -11,7 +11,6 @@ import {
   latestActivityIso,
   recentDeltaPct,
   openOrders,
-  unackedAlerts,
 } from "@/frontend/lib/api";
 
 function BedSvg({
@@ -237,6 +236,92 @@ export function PasteNoteModal({
   );
 }
 
+/** An occupied bed: name, reason, risk and badges. Used on the ward map and in the queue. */
+export function BedTile({
+  patient: p,
+  side = "west",
+  selected = false,
+  isNew = false,
+  onSelect,
+}: {
+  patient: Patient;
+  side?: "west" | "east";
+  selected?: boolean;
+  isNew?: boolean;
+  onSelect?: (id: string) => void;
+}) {
+  const tier = riskLevel(p.model?.probability);
+  const delta = recentDeltaPct(p);
+
+  const surface =
+    tier === "high"
+      ? "bg-[#fff8f7] border-[#e5b3ae]"
+      : tier === "elevated"
+      ? "bg-[#fffbf2] border-[#e5ce98]"
+      : "bg-[#fffbf9] border-[#e4d2ca]";
+  const pctColor =
+    tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
+  const tierTextColor =
+    tier === "high"
+      ? "text-[#b42318]"
+      : tier === "elevated"
+      ? "text-[#9a5b00]"
+      : tier === "low"
+      ? "text-[#275e3e]"
+      : "text-[#6b5852]";
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect?.(p.id)}
+      aria-label={`Bed ${p.bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
+      className={`cs-room cs-room--${side} flex w-full flex-col justify-between rounded-md border-[1.5px] px-3 py-2 text-left transition hover:border-[#8e4a36] hover:shadow-sm ${surface} ${
+        selected ? "ring-2 ring-[#3c241c] ring-offset-0" : ""
+      }`}
+    >
+      <div className="flex min-w-0 items-center gap-1.5">
+        <span className="font-mono text-[11px] font-semibold text-[#6b5852]">{p.bed}</span>
+        {p.age != null && (
+          <span className="text-[11px] text-[#6b5852]">
+            {p.age}
+            {p.sex ?? ""}
+          </span>
+        )}
+        <span className="flex-1" />
+        {isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-[#8e4a36]" title="New update" />}
+        {openOrders(p).length > 0 && (
+          <span
+            className="shrink-0 rounded-full border border-[#e5ce98] bg-white px-1.5 text-[10px] font-bold text-[#9a5b00]"
+            title="Tests waiting for the nurse"
+          >
+            {openOrders(p).length} test{openOrders(p).length > 1 ? "s" : ""}
+          </span>
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-[15px] font-semibold leading-tight text-[#241a17]">{p.name ?? `Bed ${p.bed} patient`}</p>
+        <p className="truncate text-[13px] leading-tight text-[#4a322a]">{p.admissionReason || "Admitted"}</p>
+      </div>
+      <div className={`mt-1 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
+        <BedSvg side={side} tier={tier} />
+        <div className={`flex flex-col leading-tight ${side === "east" ? "items-start" : "items-end"}`}>
+          <span className={`font-mono text-2xl font-semibold ${pctColor}`}>
+            {formatPct(p.model?.probability)}
+          </span>
+          <span className={`mt-1 flex items-center gap-1 font-mono font-medium ${tierTextColor}`}>
+            <span>{tier ? TIER_LABEL[tier] : "Scoring"}</span>
+            {Math.abs(delta) >= 0.5 && (
+              <span className={`font-mono ${delta > 0 ? "text-[#b42318]" : "text-[#275e3e]"}`}>
+                {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
+              </span>
+            )}
+          </span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
 /** Compact, realistic flat 8-bed architectural ward floorplan (4A–4D | Hallway | 5A–5D). */
 export function UnitBoard({
   patients = [],
@@ -296,93 +381,16 @@ export function UnitBoard({
       );
     }
 
-    const tier = riskLevel(p.model?.probability);
-    const alerts = unackedAlerts(p);
-    const hasRed = alerts.some((a) => a.reason === "red_flag");
     const lastIso = latestActivityIso(p);
-    const isNew = !!lastIso && (!lastSeen[p.id] || lastIso > lastSeen[p.id]);
-    const delta = recentDeltaPct(p);
-    const selected = selectedId === p.id;
-
-    const surface =
-      tier === "high"
-        ? "bg-[#fff8f7] border-[#e5b3ae]"
-        : tier === "elevated"
-        ? "bg-[#fffbf2] border-[#e5ce98]"
-        : "bg-[#fffbf9] border-[#e4d2ca]";
-    const pctColor =
-      tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
-    const tierTextColor =
-      tier === "high"
-        ? "text-[#b42318]"
-        : tier === "elevated"
-        ? "text-[#9a5b00]"
-        : tier === "low"
-        ? "text-[#275e3e]"
-        : "text-[#6b5852]";
-
     return (
-      <button
+      <BedTile
         key={bed}
-        type="button"
-        onClick={() => onSelect?.(p.id)}
-        aria-label={`Bed ${bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
-        className={`cs-room cs-room--${side} flex flex-col justify-between rounded-md border-[1.5px] px-3 py-2 text-left transition hover:border-[#8e4a36] hover:shadow-sm ${surface} ${
-          selected ? "ring-2 ring-[#3c241c] ring-offset-0" : ""
-        }`}
-      >
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="font-mono text-[11px] font-semibold text-[#6b5852]">{bed}</span>
-          {p.age != null && (
-            <span className="text-[11px] text-[#6b5852]">
-              {p.age}
-              {p.sex ?? ""}
-            </span>
-          )}
-          <span className="flex-1" />
-          {isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-[#8e4a36]" title="New update" />}
-          {openOrders(p).length > 0 && (
-            <span
-              className="shrink-0 rounded-full border border-[#e5ce98] bg-white px-1.5 text-[10px] font-bold text-[#9a5b00]"
-              title="Tests waiting for the nurse"
-            >
-              {openOrders(p).length} test{openOrders(p).length > 1 ? "s" : ""}
-            </span>
-          )}
-          {alerts.length > 0 && (
-            <span
-              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-tight ${
-                hasRed
-                  ? "bg-[#7f1408] text-[#fffbf9]"
-                  : "bg-[#b42318] text-[#fffbf9]"
-              }`}
-              title="Unacknowledged alert"
-            >
-              ALERT
-            </span>
-          )}
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold leading-tight text-[#241a17]">{p.name ?? `Bed ${bed} patient`}</p>
-          <p className="truncate text-[13px] leading-tight text-[#4a322a]">{p.admissionReason || "Admitted"}</p>
-        </div>
-        <div className={`mt-1 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
-          <BedSvg side={side} tier={tier} />
-          <div className={`flex flex-col leading-tight ${side === "east" ? "items-start" : "items-end"}`}>
-            <span className={`font-mono text-2xl font-semibold ${pctColor}`}>
-              {formatPct(p.model?.probability)}
-            </span>
-            <span className={`mt-1 flex items-center gap-1 font-mono font-medium ${tierTextColor}`}>
-              <span>{tier ? TIER_LABEL[tier] : "Scoring"}</span>
-              {Math.abs(delta) >= 0.5 && (
-                <span className={`font-mono ${delta > 0 ? "text-[#b42318]" : "text-[#275e3e]"}`}>
-                  {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
-                </span>
-              )}
-            </span>
-          </div>
-        </div>
-      </button>
+        patient={p}
+        side={side}
+        selected={selectedId === p.id}
+        isNew={!!lastIso && (!lastSeen[p.id] || lastIso > lastSeen[p.id])}
+        onSelect={onSelect}
+      />
     );
   };
 
