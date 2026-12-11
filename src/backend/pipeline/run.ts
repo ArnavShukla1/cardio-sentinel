@@ -7,7 +7,6 @@ import { config } from "@/backend/config";
 import { analyze } from "@/backend/rag/analyze";
 import { proposeTreatment } from "@/backend/rag/treatment";
 import { nextTest } from "@/backend/model/nextTest";
-import { FIXED_ANALYSIS } from "@/backend/store/seed";
 import { withUpdates } from "./updates";
 
 /**
@@ -67,7 +66,7 @@ export async function rescore(patientId: string, prev?: Patient): Promise<Patien
   savePatient(after);
   dispatch(alerts); // phone push, not awaited
 
-  if (shouldRerunLlm(prev ?? before, after) && !FIXED_ANALYSIS.has(patientId)) {
+  if (shouldRerunLlm(prev ?? before, after)) {
     void refresh(after, "analysis", async () => {
       const [analysis, test] = await Promise.all([analyze(after), nextTest(after)]);
       return { analysis: { ...analysis, nextTest: test } };
