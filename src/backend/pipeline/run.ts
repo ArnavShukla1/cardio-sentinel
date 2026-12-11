@@ -67,8 +67,8 @@ export async function rescore(patientId: string, prev?: Patient): Promise<Patien
   savePatient(after);
   dispatch(alerts); // phone push, not awaited
 
-  // Seeded patients get no LLM panels, so Cohere is free for live admissions (the demo paste).
-  if (!SEEDED.has(patientId) && shouldRerunLlm(prev ?? before, after)) {
+  // Seeded patients start with hand-checked panels (seed-panels.json): skip their first scoring, re-run on new data.
+  if (!(SEEDED.has(patientId) && !before.model) && shouldRerunLlm(prev ?? before, after)) {
     void refresh(after, "analysis", async () => {
       const [analysis, test] = await Promise.all([analyze(after), nextTest(after)]);
       return { analysis: { ...analysis, nextTest: test }, analysisError: null };

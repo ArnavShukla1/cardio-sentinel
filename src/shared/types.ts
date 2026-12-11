@@ -105,7 +105,7 @@ export interface RiskPoint {
 export interface Alert {
   id: string;
   patientId: string;
-  reason: "threshold" | "red_flag";
+  reason: "threshold" | "red_flag" | "clinical_concern"; // clinical_concern: the LLM judge of a patient report
   message: string;
   sentAt: string;
   acknowledgedAt: string | null;

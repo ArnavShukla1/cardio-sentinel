@@ -218,7 +218,7 @@ function DetailBody({
               {openAlerts.map((a) => (
                 <div key={a.id}>
                   <b>
-                    {a.reason === "red_flag" ? "Red flag" : "Threshold alert"} ({formatClock(a.sentAt)}):
+                    {a.reason === "red_flag" ? "Red flag" : a.reason === "clinical_concern" ? "Clinical concern" : "Threshold alert"} ({formatClock(a.sentAt)}):
                   </b>{" "}
                   {a.message}
                 </div>

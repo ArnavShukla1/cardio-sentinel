@@ -322,7 +322,7 @@ export function ClinicianWorkspace() {
             >
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">
-                  {t.reason === "red_flag" ? "Red flag" : "Alert"} · Bed {t.bed}
+                  {t.reason === "red_flag" ? "Red flag" : t.reason === "clinical_concern" ? "Clinical concern" : "Alert"} · Bed {t.bed}
                 </div>
                 <div className="truncate text-xs text-stone-200">{t.message}</div>
               </div>
