@@ -55,17 +55,27 @@ function InlineCitations({
   );
 }
 
+function Loading({ label }: { label: string }) {
+  return (
+    <p className="flex items-center gap-2 text-sm text-stone-500" role="status">
+      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-stone-300 border-t-stone-600" aria-hidden />
+      {label}
+    </p>
+  );
+}
+
+/** undefined = still loading (spinner), null = failed, [] = nothing found in the guidelines. */
 function CitedBulletList({
   items,
-  empty,
   onCite,
 }: {
-  items: CitedText[] | undefined;
-  empty: string;
+  items: CitedText[] | null | undefined;
   onCite: (c: Citation) => void;
 }) {
-  if (!items || items.length === 0) {
-    return <p className="text-sm text-stone-500">{empty}</p>;
+  if (items === undefined) return <Loading label="Checking the guidelines…" />;
+  if (items === null) return <p className="text-sm text-stone-500">Guideline reasoning unavailable.</p>;
+  if (items.length === 0) {
+    return <p className="text-sm text-stone-500">None found in the guidelines.</p>;
   }
   return (
     <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-stone-800">
@@ -94,6 +104,8 @@ function DetailBody({
 
   const prob = p.model?.probability ?? null;
   const tier = riskLevel(prob);
+  // A section: its items, null if the analysis failed, undefined while it is still running.
+  const panel = (k: "whyMi" | "whyNotMi" | "actions") => (p.analysis ? p.analysis[k] : p.analysisError ? null : undefined);
   const delta = recentDeltaPct(p);
   const mismatch = isNonCardiacMismatch(p);
   const nearThresh = isNearThreshold(prob);
@@ -228,8 +240,7 @@ function DetailBody({
             <section className="rounded-xl border border-stone-200 bg-white p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Recommended plan</h2>
               <CitedBulletList
-                items={p.analysis?.actions}
-                empty="Guideline-backed recommendations will appear once the reasoning pipeline runs."
+                items={panel("actions")}
                 onCite={setCite}
               />
 
@@ -244,6 +255,11 @@ function DetailBody({
                 </div>
               )}
 
+              {p.model && riskLevel(p.model.probability) !== "low" && p.treatmentPlan == null && (
+                <div className="mt-3 border-t border-dashed border-stone-200 pt-3">
+                  <Loading label="Finding guideline treatment options…" />
+                </div>
+              )}
               {!!p.treatmentPlan?.length && (
                 <div className="mt-3 border-t border-dashed border-stone-200 pt-3">
                   <h3 className="text-sm font-semibold text-stone-900">Treatment options</h3>
@@ -292,8 +308,7 @@ function DetailBody({
                       Why it may be MI
                     </div>
                     <CitedBulletList
-                      items={p.analysis?.whyMi}
-                      empty="Awaiting guideline reasoning."
+                      items={panel("whyMi")}
                       onCite={setCite}
                     />
                   </div>
@@ -302,8 +317,7 @@ function DetailBody({
                       Why it may not be MI
                     </div>
                     <CitedBulletList
-                      items={p.analysis?.whyNotMi}
-                      empty="Awaiting alternative-cause review."
+                      items={panel("whyNotMi")}
                       onCite={setCite}
                     />
                   </div>
