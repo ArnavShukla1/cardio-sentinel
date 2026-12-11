@@ -6,6 +6,7 @@ import { rescore } from "@/backend/pipeline/run";
 import { describeUpdate } from "@/backend/pipeline/updates";
 import { acceptPatientReport, PatientReportUpdate, processPatientReport } from "@/backend/pipeline/patientReport";
 import { after } from "next/server";
+import { reportCause, watchRisk } from "@/backend/alerts/watch";
 
 const EventUpdate = z.object({
   type: z.literal("event"),
@@ -38,7 +39,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/patients/[id]/u
   savePatient({ ...patient, events: [...patient.events, event] });
 
   try {
-    return Response.json(await rescore(id, patient));
+    // One iMessage if the result raised the risk or an alert
+    return Response.json(await watchRisk(id, () => `New ${event.label === "ECG" ? "ECG" : `${event.label.toLowerCase()} result`}`, () => rescore(id, patient)));
   } catch (e) {
     console.error("rescore failed", e);
     return Response.json({ error: "result saved, but scoring failed; is the model service running?" }, { status: 502 });
@@ -55,6 +57,11 @@ function patientReport(id: string, raw: unknown) {
   if (!body.success) return Response.json({ error: "invalid patient report", issues: body.error.issues }, { status: 400 });
   if (!getPatient(id)) return Response.json({ error: "patient not found" }, { status: 404 });
   const { patient, report } = acceptPatientReport(id, body.data);
-  after(() => processPatientReport(id, report.id, body.data).catch((e) => console.error("patient report processing failed", e)));
+  // One iMessage once it is processed, if what the patient said raised the risk or an alert
+  after(() =>
+    watchRisk(id, reportCause, () => processPatientReport(id, report.id, body.data)).catch((e) =>
+      console.error("patient report processing failed", e),
+    ),
+  );
   return Response.json(patient, { status: 202 });
 }

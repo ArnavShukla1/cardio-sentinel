@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Patient, TestOrder, TimelineEvent } from "@/shared/types";
 import { isOrderableTest } from "@/shared/tests";
 import { getPatient, savePatient } from "@/backend/store/store";
-import { pushToPhone } from "@/backend/alerts/notify";
+import { pushToPhone, sendIMessage, who } from "@/backend/alerts/notify";
 
 // A test the clinician orders from the patient's page. The nurse sees it on the board ("Tests to collect")
 // and gets a phone push; marking it done or cancelled updates the patient's page.
@@ -40,6 +40,14 @@ export function createOrder(patientId: string, input: z.input<typeof OrderReques
     priority: order.priority === "stat" ? "urgent" : "default",
     tags: "test_tube",
     path: "/nurse",
+    imessage: [
+      `OneWard · Nurse task · ${who(patient)}`,
+      `Collect: ${order.test}${order.priority === "stat" ? " (STAT)" : ""}`,
+      order.note && `Note: ${order.note}`,
+      `Ordered by ${order.orderedBy}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
   });
   return order;
 }
@@ -56,6 +64,12 @@ export function updateOrder(patientId: string, orderId: string, input: unknown):
     orders: patient.orders!.map((o) => (o.id === orderId ? updated : o)),
     events: [...patient.events, timelineEvent(updated, status === "done" ? "collected by nurse" : "cancelled")],
   } satisfies Patient);
+  // The clinician hears the nurse did it; the nurse hears a test was called off
+  void sendIMessage(
+    status === "done"
+      ? `OneWard · ${who(patient)}\n✓ Nurse collected: ${order.test}`
+      : `OneWard · Nurse task cancelled · ${who(patient)}\nNo longer needed: ${order.test}`,
+  );
   return updated;
 }
 

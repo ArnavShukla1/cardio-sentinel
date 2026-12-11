@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { NurseNote } from "@/shared/types";
 import { getPatient, savePatient } from "@/backend/store/store";
-import { pushToPhone } from "@/backend/alerts/notify";
+import { pushToPhone, who } from "@/backend/alerts/notify";
 import { OrderError } from "./orders";
 
 // A clinician's note to the nurse about a patient. English only (staff to staff), shown in the nurse's queue
@@ -26,6 +26,7 @@ export function sendNurseNote(patientId: string, input: unknown): NurseNote {
     priority: "default",
     tags: "memo",
     path: "/nurse",
+    imessage: `OneWard · Note for nurse · ${who(patient)}\n"${note.text}"\n— ${note.from}`,
   });
   return note;
 }
