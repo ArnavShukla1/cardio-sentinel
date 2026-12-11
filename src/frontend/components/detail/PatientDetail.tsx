@@ -7,7 +7,7 @@ import { ALERT_THRESHOLD, riskLevel } from "@/shared/risk";
 import { bodyRegionLabel } from "@/shared/bodyMap";
 import {
   TIER_LABEL,
-  acknowledgeAlertApi,
+  acknowledgePatientAlerts,
   formatClock,
   formatPct,
   isNearThreshold,
@@ -18,7 +18,7 @@ import {
   usePatient,
 } from "@/frontend/lib/api";
 import { RiskChart } from "./RiskChart";
-import { CareTeamVoiceComposer, type SentCareTeamMessage } from "./CareTeamVoiceComposer";
+import { CareTeamVoiceComposer } from "./CareTeamVoiceComposer";
 
 type Tab = "plan" | "reports" | "timeline";
 
@@ -90,7 +90,6 @@ function DetailBody({
   const [tab, setTab] = useState<Tab>("plan");
   const [cite, setCite] = useState<Citation | null>(null);
   const [voiceOpen, setVoiceOpen] = useState(false);
-  const [sentLocal, setSentLocal] = useState<SentCareTeamMessage[]>([]);
 
   const prob = p.model?.probability ?? null;
   const tier = riskLevel(prob);
@@ -257,7 +256,7 @@ function DetailBody({
                 <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Clinical reasoning</h2>
                 {nearThresh && (
                   <p className="mb-3 rounded-lg bg-[#fef7e8] px-3 py-1.5 text-xs font-medium text-[#864f00]">
-                    Within 10 points of the {formatPct(ALERT_THRESHOLD)} alert threshold — weigh alternative causes.
+                    Close to the {formatPct(ALERT_THRESHOLD)} alert threshold — weigh alternative causes.
                   </p>
                 )}
 
@@ -380,18 +379,19 @@ function DetailBody({
 
             <section className="rounded-xl border border-stone-200 bg-white p-4">
               <h2 className="mb-3 text-sm font-semibold text-stone-900">
-                Sent to patient ({sentLocal.length})
+                Sent to patient ({(p.messages ?? []).length})
               </h2>
-              {sentLocal.length === 0 ? (
+              {!p.messages?.length ? (
                 <p className="text-sm text-stone-500">
                   Use “Voice note to patient” below to record a translated bedside update.
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {[...sentLocal].reverse().map((m) => (
+                  {[...p.messages].reverse().map((m) => (
                     <div key={m.id} className="rounded-lg border border-stone-200 bg-stone-50 p-3.5 text-sm">
                       <div className="mb-1 text-xs text-stone-500">
                         <b>{m.from}</b> · {m.language} · {formatClock(m.sentAt)}
+                        {m.readAt ? ` · read ${formatClock(m.readAt)}` : " · not read yet"}
                       </div>
                       <p className="font-medium text-stone-900">“{m.originalText}”</p>
                       {m.translatedText !== m.originalText && (
@@ -452,7 +452,6 @@ function DetailBody({
         <CareTeamVoiceComposer
           patientId={p.id}
           bed={p.bed}
-          onSent={(m) => setSentLocal((prev) => [...prev, m])}
           onClose={() => setVoiceOpen(false)}
         />
       )}
@@ -525,7 +524,7 @@ export function PatientDetail({
       onAckAlert(alertId);
       return;
     }
-    await acknowledgeAlertApi(alertId);
+    await acknowledgePatientAlerts(active ? [active] : [], alertId);
     await refresh();
   }
 

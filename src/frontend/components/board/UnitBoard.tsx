@@ -189,7 +189,7 @@ export function UnitBoard({
   const westBeds = WARD_BEDS.filter((b) => b.startsWith("4"));
   const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5"));
 
-  const counts = { high: 0, elevated: 0, low: 0, open: 0 };
+  const counts = { high: 0, elevated: 0, low: 0, unscored: 0, open: 0 };
   let openAlertCount = 0;
   for (const bed of WARD_BEDS) {
     const p = byBed.get(bed);
@@ -198,7 +198,7 @@ export function UnitBoard({
     } else {
       const level = riskLevel(p.model?.probability);
       if (level) counts[level]++;
-      else counts.low++;
+      else counts.unscored++; // admitted, still being scored (or the model service is down): not "Low"
       openAlertCount += unackedAlerts(p).length;
     }
   }
@@ -298,6 +298,9 @@ export function UnitBoard({
           <span className="rounded-full bg-[#fff1ef] px-2.5 py-0.5 text-[#a22417]">{counts.high} High</span>
           <span className="rounded-full bg-[#fef7e8] px-2.5 py-0.5 text-[#864f00]">{counts.elevated} Elevated</span>
           <span className="rounded-full bg-[#eef5f0] px-2.5 py-0.5 text-[#245c39]">{counts.low} Low</span>
+          {counts.unscored > 0 && (
+            <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-stone-600">{counts.unscored} Scoring…</span>
+          )}
         </div>
       </div>
 

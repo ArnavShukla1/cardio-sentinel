@@ -6,7 +6,7 @@ import type { Alert, Patient } from "@/shared/types";
 import { ALERT_THRESHOLD } from "@/shared/risk";
 import {
   WARD_BEDS,
-  acknowledgeAlertApi,
+  acknowledgePatientAlerts,
   formatPct,
   latestActivityIso,
   readLastSeen,
@@ -79,8 +79,8 @@ export function ClinicianWorkspace() {
   }
 
   async function handleAck(alertId: string) {
-    await acknowledgeAlertApi(alertId);
-    setToasts((prev) => prev.filter((t) => t.id !== alertId));
+    const ids = await acknowledgePatientAlerts(patients, alertId);
+    setToasts((prev) => prev.filter((t) => !ids.includes(t.id)));
     await refresh();
   }
 

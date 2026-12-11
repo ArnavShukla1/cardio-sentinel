@@ -1,22 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import type { CareTeamMessage, MessageRequest } from "@/shared/types";
 import { REPORT_AUDIO_MIME, type TranscribeResponse } from "@/shared/voice";
 import { blobToBase64 } from "@/frontend/components/tablet/report";
 import { useRecorder } from "@/frontend/components/tablet/useRecorder";
 import { toWav } from "@/frontend/components/tablet/wav";
-
-/** Matches CareTeamMessage in PR #16 (lane-d/messages-contract). */
-export interface SentCareTeamMessage {
-  id: string;
-  from: string;
-  originalText: string;
-  language: string;
-  translatedText: string;
-  hasAudio: boolean;
-  sentAt: string;
-  readAt: string | null;
-}
 
 /**
  * C10: Clinician voice-note composer.
@@ -31,7 +20,7 @@ export function CareTeamVoiceComposer({
 }: {
   patientId: string;
   bed: string;
-  onSent?: (msg: SentCareTeamMessage) => void;
+  onSent?: (msg: CareTeamMessage) => void;
   onClose?: () => void;
 }) {
   const [from, setFrom] = useState("Your doctor");
@@ -40,7 +29,7 @@ export function CareTeamVoiceComposer({
   const [transcribing, setTranscribing] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sentMsg, setSentMsg] = useState<SentCareTeamMessage | null>(null);
+  const [sentMsg, setSentMsg] = useState<CareTeamMessage | null>(null);
 
   async function handleRecorded(blob: Blob) {
     setTranscribing(true);
@@ -55,7 +44,7 @@ export function CareTeamVoiceComposer({
       });
       const data = res.ok ? ((await res.json()) as TranscribeResponse) : null;
       if (data && !data.unclear && data.text) {
-        setText(data.text);
+        setText((typed) => typed.trim() || data.text); // never overwrite what the clinician typed meanwhile
       } else {
         setError("Could not clearly transcribe recording — edit below or record again.");
       }
@@ -82,17 +71,13 @@ export function CareTeamVoiceComposer({
           text: text.trim() || undefined,
           audioBase64: wavBase64 ?? undefined,
           audioMimeType: wavBase64 ? REPORT_AUDIO_MIME : undefined,
-        }),
+        } satisfies MessageRequest),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(
-          res.status === 404
-            ? "Messages backend (PR #17) is not merged yet."
-            : data?.error ?? `Send failed (${res.status})`,
-        );
+        throw new Error(data?.error ?? `Send failed (${res.status})`);
       }
-      const msg = data as SentCareTeamMessage;
+      const msg = data as CareTeamMessage;
       setSentMsg(msg);
       setText("");
       setWavBase64(null);
@@ -162,6 +147,9 @@ export function CareTeamVoiceComposer({
         />
       </div>
 
+      {rec.state === "blocked" && (
+        <p className="mt-2 text-xs font-medium text-red-700">Microphone unavailable or blocked. Type the update instead.</p>
+      )}
       {error && <p className="mt-2 text-xs font-medium text-red-700">{error}</p>}
 
       {sentMsg && (
