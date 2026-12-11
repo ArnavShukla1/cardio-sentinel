@@ -205,7 +205,7 @@ export function RiskQueue({
                       ▼
                     </button>
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 [&>button]:cursor-grab [&>button]:active:cursor-grabbing">
                     <BedTile patient={p} isNew={isNew} onSelect={onSelect} />
                   </div>
                 </li>
