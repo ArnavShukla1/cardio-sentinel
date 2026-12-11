@@ -55,22 +55,6 @@ WCC 12.1, CRP 64. No ECG changes. Plan: IV cefazolin, elevate.`,
       imaging: [{ modality: "Ultrasound", ordered_h: 2 }],
     }),
 
-  seed("p3", "4C", "Shortness of breath",
-    `64M, type 2 diabetes, CKD stage 3, hypertension, ex-smoker. Father died of MI.
-Acute shortness of breath and profuse sweating while walking, with nausea and lightheadedness. No chest pain.
-HR 98, BP 148/92, RR 24. ECG: sinus tachycardia, T-wave inversion laterally.
-Troponin 185 ng/L at presentation, creatinine 172. Repeat troponin pending.`,
-    {
-      age: 64, sex: "M",
-      complaint_text: "acute shortness of breath and profuse sweating while walking, with nausea and lightheadedness. history of type 2 diabetes, chronic kidney disease, hypertension, dyslipidemia. former smoker. family history: father died of myocardial infarction.",
-      admission_reasons: ["Shortness of breath", "Sweating"],
-      comorbidities: ["Diabetes", "Chronic kidney disease"],
-      labs: [lab("troponin", 185, 0, 1), lab("creatinine", 172, 0, 1), lab("glucose", 11.2, 0, 1)],
-      vitals: vitals(98, 148, 92, 24, 36.9),
-      ecg: ecg("Sinus tachycardia", { t_wave: "Inverted", affected_region: "Lateral" }),
-      imaging: [{ modality: "X-ray", ordered_h: 1 }],
-    }),
-
   seed("p4", "4D", "Fractured neck of femur",
     `84F, mechanical fall at home onto right hip, no loss of consciousness.
 Shortened, externally rotated right leg. X-ray: displaced intracapsular fracture.
@@ -131,8 +115,5 @@ Troponin 410 ng/L. Aspirin given, cardiology review requested.`,
       imaging: [{ modality: "X-ray", ordered_h: 1 }, { modality: "Echocardiography", ordered_h: 2 }],
     }),
 ];
-
-/** Demo patients whose analysis and treatment plan are hand-checked below: live runs never overwrite them. */
-export const FIXED_ANALYSIS = new Set<string>([]);
 
 export const beds = ["4A", "4B", "4C", "4D", "5A", "5B", "5C", "5D"];
