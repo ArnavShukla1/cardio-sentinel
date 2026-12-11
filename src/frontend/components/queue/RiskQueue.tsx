@@ -123,12 +123,12 @@ export function RiskQueue({
               </>
             )}
           </div>
-          <div className="inline-flex rounded-lg border border-[#e8d6cf] bg-[#f5e5df] p-0.5" role="group" aria-label="Filter queue">
+          <div className="inline-flex rounded-lg border border-[#e3ddd3] bg-[#efebe3] p-0.5" role="group" aria-label="Filter queue">
             <button
               type="button"
               onClick={() => setFilter("all")}
               className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
-                filter === "all" ? "bg-[#fffbf9] text-[#241a17] shadow-sm" : "text-[#6b5852] hover:text-[#241a17]"
+                filter === "all" ? "bg-[#fffefb] text-[#241a17] shadow-sm" : "text-[#6b5852] hover:text-[#241a17]"
               }`}
             >
               All ({sorted.length})
@@ -137,7 +137,7 @@ export function RiskQueue({
               type="button"
               onClick={() => setFilter("urgent")}
               className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
-                filter === "urgent" ? "bg-[#fffbf9] text-[#241a17] shadow-sm" : "text-[#6b5852] hover:text-[#241a17]"
+                filter === "urgent" ? "bg-[#fffefb] text-[#241a17] shadow-sm" : "text-[#6b5852] hover:text-[#241a17]"
               }`}
             >
               Needs attention ({urgentCount})
@@ -145,7 +145,7 @@ export function RiskQueue({
           </div>
         </div>
         {visible.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#dfc8bf] bg-[#fffbf9] px-6 py-10 text-center text-sm text-[#6b5852]">
+          <div className="rounded-xl border border-dashed border-[#dfc8bf] bg-[#fffefb] px-6 py-10 text-center text-sm text-[#6b5852]">
             {filter === "urgent" ? "No patients currently require urgent attention." : "No patients admitted yet."}
           </div>
         ) : (
@@ -175,7 +175,7 @@ export function RiskQueue({
                   }}
                   className={`flex min-w-0 cursor-grab items-center gap-2 rounded-lg transition active:cursor-grabbing ${
                     dragId === p.id ? "opacity-40" : ""
-                  } ${overId === p.id && dragId !== p.id ? "ring-2 ring-[#3c241c] ring-offset-2 ring-offset-[#fdf5f1]" : ""}`}
+                  } ${overId === p.id && dragId !== p.id ? "ring-2 ring-[#3c241c] ring-offset-2 ring-offset-[#faf8f4]" : ""}`}
                 >
                   <div className="flex shrink-0 flex-col items-center text-[#6b5852]">
                     <button

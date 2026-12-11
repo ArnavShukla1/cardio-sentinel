@@ -236,14 +236,14 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
   return (
     <div
       lang={lang}
-      className={`${fontClass} flex min-h-dvh flex-col overflow-x-hidden bg-[#fcefea] text-[#241a17]`}
+      className={`${fontClass} flex min-h-dvh flex-col overflow-x-hidden bg-[#f7f4ee] text-[#241a17]`}
       style={{ fontFamily: "var(--font-tablet), var(--font-deva), var(--font-guru), system-ui, sans-serif" }}
     >
       {/* Top Bar: Large Bed Badge + Accessible Pixel Tonal 4-Language Switcher */}
-      <header className="border-b border-[#e8d6cf] bg-[#f5e5df] px-4 py-3.5 sm:px-6 sm:py-4">
+      <header className="border-b border-[#e3ddd3] bg-[#efebe3] px-4 py-3.5 sm:px-6 sm:py-4">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#3c241c] font-mono text-sm font-bold text-[#fffbf9]">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#3c241c] font-mono text-sm font-bold text-[#fffefb]">
               CS
             </span>
             <span className="text-xl font-semibold tracking-tight text-[#241a17]">
@@ -259,8 +259,8 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                 onClick={() => switchLanguage(l.code)}
                 className={`min-h-[48px] rounded-xl border px-4 text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] sm:px-5 ${
                   lang === l.code
-                    ? "border-[#dfcac2] bg-[#fffbf9] text-[#241a17] shadow-sm"
-                    : "border-[#e4d0c8] bg-[#fffbf9] text-[#4a322a] hover:border-[#cbb0a6] hover:bg-[#fdf5f1]"
+                    ? "border-[#d8d1c5] bg-[#fffefb] text-[#241a17] shadow-sm"
+                    : "border-[#e4d0c8] bg-[#fffefb] text-[#4a322a] hover:border-[#cbb0a6] hover:bg-[#faf8f4]"
                 }`}
               >
                 {l.name}
@@ -273,13 +273,13 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
       {/* Main Bedside Workspace */}
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-5 sm:px-6 sm:py-6">
         {missing ? (
-          <div className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-10 text-center text-xl text-[#5c433a]">
+          <div className="rounded-2xl border border-[#e3ddd3] bg-[#fffefb] p-10 text-center text-xl text-[#5c433a]">
             {t.notFound}
           </div>
         ) : (
           <>
             {/* 1. Clinical Body Map: where does it hurt (the patient's main task, so it leads the page) */}
-            <section className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6">
+            <section className="rounded-2xl border border-[#e3ddd3] bg-[#fffefb] p-5 sm:p-6">
               <div className="mb-4 text-center">
                 <h1 className="text-xl font-semibold tracking-tight text-[#241a17] sm:text-2xl">
                   {t.whereTitle}
@@ -288,7 +288,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                   <button
                     type="button"
                     onClick={() => setRegions([])}
-                    className="mt-2 min-h-[44px] rounded-xl border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
+                    className="mt-2 min-h-[44px] rounded-xl border border-[#d8d1c5] bg-[#fffefb] px-4 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#efebe3]"
                   >
                     {t.clear} ({regions.length})
                   </button>
@@ -307,7 +307,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
             {/* 2. One compact check-in row: microphone | text box | send */}
             <section
               aria-label={t.feelTitle}
-              className="space-y-4 rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6"
+              className="space-y-4 rounded-2xl border border-[#e3ddd3] bg-[#fffefb] p-5 sm:p-6"
             >
               {rec.state === "blocked" && (
                 <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-medium text-amber-900">
@@ -327,7 +327,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                   <button
                     type="button"
                     onClick={resetCheckIn}
-                    className="min-h-[48px] rounded-xl border border-[#9ec8ad] bg-[#fffbf9] px-4 text-base font-semibold text-[#1d5230] transition hover:bg-stone-50"
+                    className="min-h-[48px] rounded-xl border border-[#9ec8ad] bg-[#fffefb] px-4 text-base font-semibold text-[#1d5230] transition hover:bg-stone-50"
                   >
                     {t.another}
                   </button>
@@ -347,7 +347,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                       className={`grid min-h-[64px] shrink-0 place-items-center rounded-2xl border-2 px-4 text-base font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
                         rec.state === "recording"
                           ? "w-auto border-[#3c241c] bg-[#3c241c] text-white"
-                          : "w-[64px] border-[#dfcac2] bg-[#fffbf9] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
+                          : "w-[64px] border-[#d8d1c5] bg-[#fffefb] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
                       }`}
                     >
                       {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
@@ -367,14 +367,14 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                     }}
                     placeholder={t.typePlaceholder}
                     aria-label={t.feelTitle}
-                    className="min-w-[240px] flex-1 resize-y rounded-xl border border-[#dfcac2] bg-[#fcf4f0] p-4 text-lg leading-relaxed text-[#241a17] placeholder:text-[#9a837b] focus:border-[#3c241c] focus:bg-[#fffbf9] focus:outline-none"
+                    className="min-w-[240px] flex-1 resize-y rounded-xl border border-[#d8d1c5] bg-[#f8f5ef] p-4 text-lg leading-relaxed text-[#241a17] placeholder:text-[#9a837b] focus:border-[#3c241c] focus:bg-[#fffefb] focus:outline-none"
                   />
 
                   <button
                     type="button"
                     disabled={!canSend}
                     onClick={() => void handleSend()}
-                    className="flex min-h-[64px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#3c241c] px-6 text-lg font-semibold text-[#fffbf9] transition hover:bg-[#24140f] disabled:opacity-45"
+                    className="flex min-h-[64px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#3c241c] px-6 text-lg font-semibold text-[#fffefb] transition hover:bg-[#24140f] disabled:opacity-45"
                   >
                     {sending ? t.sending : t.send}
                   </button>
@@ -409,11 +409,11 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
             <section
               id="care-log"
               aria-label={t.historyTitle}
-              className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6"
+              className="rounded-2xl border border-[#e3ddd3] bg-[#fffefb] p-5 sm:p-6"
             >
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#f5e5df] text-[#4a322a]">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#efebe3] text-[#4a322a]">
                     <ClockIcon />
                   </span>
                   <h2 className="text-xl font-semibold tracking-tight text-[#241a17]">
@@ -422,7 +422,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                 </div>
 
                 <div
-                  className="inline-flex flex-wrap rounded-xl border border-[#e8d6cf] bg-[#f5e5df] p-1"
+                  className="inline-flex flex-wrap rounded-xl border border-[#e3ddd3] bg-[#efebe3] p-1"
                   role="group"
                   aria-label={t.historyTitle}
                 >
@@ -439,7 +439,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                       onClick={() => setAuditFilter(key)}
                       className={`min-h-[42px] rounded-lg px-3.5 text-sm font-semibold transition sm:px-4 ${
                         auditFilter === key
-                          ? "bg-[#fffbf9] text-[#241a17] shadow-sm"
+                          ? "bg-[#fffefb] text-[#241a17] shadow-sm"
                           : "text-[#6b5852] hover:text-[#241a17]"
                       }`}
                     >
@@ -450,7 +450,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
               </div>
 
               {filteredAudit.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#dfc8bf] bg-[#fcf4f0] px-5 py-7 text-center text-base text-[#6b5852]">
+                <p className="rounded-xl border border-dashed border-[#dfc8bf] bg-[#f8f5ef] px-5 py-7 text-center text-base text-[#6b5852]">
                   {t.historyEmpty}
                 </p>
               ) : (
@@ -464,18 +464,18 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                         <li
                           key={entry.id}
                           lang={m.language}
-                          className="rounded-xl border border-[#ead9d2] bg-[#fcf4f0] p-4 sm:p-5"
+                          className="rounded-xl border border-[#ead9d2] bg-[#f8f5ef] p-4 sm:p-5"
                         >
                           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2 text-sm text-[#6b5852]">
-                              <span className="rounded-md bg-[#3c241c] px-2.5 py-0.5 text-xs font-semibold text-[#fffbf9]">
+                              <span className="rounded-md bg-[#3c241c] px-2.5 py-0.5 text-xs font-semibold text-[#fffefb]">
                                 {m.from}
                               </span>
                               <span className="font-mono font-medium text-[#4a322a]">
                                 {fmtClock(m.sentAt, lang)}
                               </span>
                               {isNewestTeam && (
-                                <span className="rounded-md bg-[#fffbf9] px-2 py-0.5 text-xs font-semibold text-[#3e1d13]">
+                                <span className="rounded-md bg-[#fffefb] px-2 py-0.5 text-xs font-semibold text-[#3e1d13]">
                                   {t.latestBadge}
                                 </span>
                               )}
@@ -490,7 +490,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                               <button
                                 type="button"
                                 onClick={() => speak(m.translatedText)}
-                                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3.5 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
+                                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-3.5 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#efebe3]"
                               >
                                 <SpeakerIcon />
                                 <span>{t.readAloud}</span>
@@ -523,11 +523,11 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                     return (
                       <li
                         key={entry.id}
-                        className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4 sm:p-5"
+                        className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-4 sm:p-5"
                       >
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2 text-sm text-[#6b5852]">
-                            <span className="rounded-md bg-[#f5e5df] px-2.5 py-0.5 text-xs font-semibold text-[#4a322a]">
+                            <span className="rounded-md bg-[#efebe3] px-2.5 py-0.5 text-xs font-semibold text-[#4a322a]">
                               {t.youSent}
                             </span>
                             <span className="font-mono font-medium text-[#4a322a]">
@@ -552,7 +552,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                             {r.bodyMap.map((regionId) => (
                               <span
                                 key={regionId}
-                                className="rounded-full border border-[#dfcac2] bg-[#f5e5df] px-3 py-1 text-sm font-medium text-[#3c241c]"
+                                className="rounded-full border border-[#d8d1c5] bg-[#efebe3] px-3 py-1 text-sm font-medium text-[#3c241c]"
                               >
                                 {t.regions[regionId as BodyRegionId] ?? regionId}
                               </span>

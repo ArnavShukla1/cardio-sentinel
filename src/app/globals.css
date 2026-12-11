@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fcefea;
+  --background: #f7f4ee;
   --foreground: #241a17;
-  --surface: #fffbf9;
-  --surface-subtle: #f5e5df;
-  --border-subtle: #e8d6cf;
+  --surface: #fffefb;
+  --surface-subtle: #efebe3;
+  --border-subtle: #e3ddd3;
   --accent: #3c241c;
-  --accent-tonal: #fffbf9;
+  --accent-tonal: #fffefb;
   --accent-ink: #3e1d13;
 }
 
@@ -36,7 +36,7 @@ body {
   transform: translateY(-50%);
   width: 5px;
   height: 26px;
-  background: #f3e3dc;
+  background: #ece7de;
 }
 .cs-room--west::after {
   right: -3px;

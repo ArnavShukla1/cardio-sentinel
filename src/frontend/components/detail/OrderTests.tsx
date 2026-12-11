@@ -8,7 +8,7 @@ import { formatClock, formatPct, orderTestApi, updateOrderApi } from "@/frontend
 const STATUS: Record<TestOrder["status"], { label: string; tone: string }> = {
   ordered: { label: "With nurse", tone: "bg-white text-[#9a5b00] border-[#e5ce98]" },
   done: { label: "Collected", tone: "bg-[#edf6f0] text-[#2d6344] border-[#b9d6c3]" },
-  cancelled: { label: "Cancelled", tone: "bg-[#f5e5df] text-[#6b5852] border-[#e8d6cf]" },
+  cancelled: { label: "Cancelled", tone: "bg-[#efebe3] text-[#6b5852] border-[#e3ddd3]" },
 };
 
 /** Order a test for the nurse from the patient's page. The model's "which test next" suggestion is preselected. */
@@ -53,7 +53,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
   }
 
   return (
-    <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-3.5">
+    <section className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-3.5">
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold text-[#241a17]">Order a test</h2>
         {suggestion && suggested && (
@@ -69,7 +69,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
             aria-label="Test"
             value={test}
             onChange={(e) => setTest(e.target.value as OrderableTest)}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2 text-sm text-[#241a17] focus:border-[#3c241c] focus:outline-none"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-2 text-sm text-[#241a17] focus:border-[#3c241c] focus:outline-none"
           >
             {ORDERABLE_TESTS.map((t) => (
               <option key={t.name} value={t.name}>
@@ -84,7 +84,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
             onClick={() => setPriority((v) => (v === "stat" ? "routine" : "stat"))}
             title="Toggle STAT"
             className={`h-9 shrink-0 rounded-lg px-2.5 text-[11px] font-bold ${
-              priority === "stat" ? "bg-[#3c241c] text-[#fffbf9]" : "border border-[#dfcac2] bg-[#fffbf9] text-[#6b5852] hover:bg-[#f5e5df]"
+              priority === "stat" ? "bg-[#3c241c] text-[#fffefb]" : "border border-[#d8d1c5] bg-[#fffefb] text-[#6b5852] hover:bg-[#efebe3]"
             }`}
           >
             STAT
@@ -92,7 +92,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
           <button
             type="submit"
             disabled={busy || !orderedBy.trim()}
-            className="h-9 shrink-0 rounded-lg bg-[#3c241c] px-3 text-[11px] font-semibold text-[#fffbf9] hover:bg-[#2a1812] disabled:opacity-50"
+            className="h-9 shrink-0 rounded-lg bg-[#3c241c] px-3 text-[11px] font-semibold text-[#fffefb] hover:bg-[#2a1812] disabled:opacity-50"
           >
             {busy ? "Ordering…" : "Order"}
           </button>
@@ -104,14 +104,14 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
               onChange={(e) => setNote(e.target.value)}
               maxLength={300}
               placeholder="Note for the nurse"
-              className="h-8 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#3c241c] focus:outline-none"
+              className="h-8 min-w-0 flex-1 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-2.5 text-[11px] text-[#241a17] focus:border-[#3c241c] focus:outline-none"
             />
             <input
               aria-label="Ordered by"
               value={orderedBy}
               onChange={(e) => setOrderedBy(e.target.value)}
               maxLength={60}
-              className="h-8 w-28 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#3c241c] focus:outline-none"
+              className="h-8 w-28 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-2.5 text-[11px] text-[#241a17] focus:border-[#3c241c] focus:outline-none"
             />
           </div>
         ) : (
@@ -129,7 +129,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
           {orders.map((o) => (
             <li key={o.id} className="flex items-center gap-2 py-1.5 text-[11px]">
               {o.priority === "stat" && (
-                <span className="rounded bg-[#3c241c] px-1.5 py-0.5 text-[10px] font-bold text-[#fffbf9]">STAT</span>
+                <span className="rounded bg-[#3c241c] px-1.5 py-0.5 text-[10px] font-bold text-[#fffefb]">STAT</span>
               )}
               <span className="min-w-0 flex-1">
                 <b className="text-[#241a17]">{o.test}</b>
@@ -147,7 +147,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
                   onClick={() => void update(o, "cancelled")}
                   aria-label={`Cancel ${o.test}`}
                   title="Cancel order"
-                  className="shrink-0 rounded px-1.5 text-[#9b847c] hover:bg-[#f5e5df] hover:text-[#4a322a]"
+                  className="shrink-0 rounded px-1.5 text-[#9b847c] hover:bg-[#efebe3] hover:text-[#4a322a]"
                 >
                   ✕
                 </button>

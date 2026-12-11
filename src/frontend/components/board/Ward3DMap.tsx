@@ -170,7 +170,7 @@ function Bed3DSvg({
         {/* 3D Mattress body (top + shaded front + foot side) */}
         <polygon
           points="56,28 142,54 114,78 28,52"
-          fill="#fffbf9"
+          fill="#fffefb"
           stroke="#dbc8c1"
           strokeWidth="1.1"
           strokeLinejoin="round"
@@ -184,7 +184,7 @@ function Bed3DSvg({
         />
         <polygon
           points="114,78 142,54 142,67 114,91"
-          fill="#e4d2ca"
+          fill="#ddd7cc"
           stroke="#d1bbb2"
           strokeWidth="1"
           strokeLinejoin="round"
@@ -218,7 +218,7 @@ function Bed3DSvg({
         {/* Folded white sheet cuff along top edge of blanket */}
         <polygon
           points="85,37 94,39.7 66,63.7 57,61"
-          fill="#fffbf9"
+          fill="#fffefb"
           stroke={palette.blanketStroke}
           strokeWidth="0.9"
           strokeLinejoin="round"
@@ -264,8 +264,8 @@ function NursesDesk3DSvg({ hasHighRisk }: { hasHighRisk: boolean }) {
       {/* Warm porcelain desk top */}
       <polygon
         points="42,18 74,32 42,46 10,32"
-        fill="#fffbf9"
-        stroke="#dfcac2"
+        fill="#fffefb"
+        stroke="#d8d1c5"
         strokeWidth="1.2"
         strokeLinejoin="round"
       />
@@ -305,7 +305,7 @@ export function Ward3DMap({
           type="button"
           onClick={() => onAdmitClick?.(bed)}
           aria-label={`Bed ${bed}, open, click to admit from note`}
-          className="group relative flex min-h-[144px] min-w-0 flex-col justify-between rounded-xl border border-dashed border-[#d7bfb6] bg-[#fffbf9]/70 px-3.5 py-3 text-left text-[#7b6760] shadow-[0_4px_0_#e5d3cb] transition-all duration-200 hover:-translate-y-1 hover:border-[#3c241c] hover:bg-[#fffbf9] hover:text-[#241a17] hover:shadow-[0_7px_0_#dcc5bc,0_14px_24px_rgba(60,36,28,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c]"
+          className="group relative flex min-h-[144px] min-w-0 flex-col justify-between rounded-xl border border-dashed border-[#d7bfb6] bg-[#fffefb]/70 px-3.5 py-3 text-left text-[#7b6760] shadow-[0_4px_0_#e5d3cb] transition-all duration-200 hover:-translate-y-1 hover:border-[#3c241c] hover:bg-[#fffefb] hover:text-[#241a17] hover:shadow-[0_7px_0_#dcc5bc,0_14px_24px_rgba(60,36,28,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c]"
         >
           {/* Architectural doorway notch on hallway edge */}
           <span
@@ -316,7 +316,7 @@ export function Ward3DMap({
           />
 
           <div className="flex min-w-0 items-center justify-between gap-2">
-            <span className="rounded-md bg-[#f5e5df] px-2 py-0.5 font-mono text-xs font-semibold text-[#6b5852]">
+            <span className="rounded-md bg-[#efebe3] px-2 py-0.5 font-mono text-xs font-semibold text-[#6b5852]">
               {bed}
             </span>
             <span className="font-mono text-[11px] font-medium text-[#9a867f]">Open bay</span>
@@ -328,7 +328,7 @@ export function Ward3DMap({
             }`}
           >
             <Bed3DSvg side={side} tier={null} empty />
-            <span className="shrink-0 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 py-1.5 text-xs font-semibold text-[#6b5852] transition group-hover:border-[#3c241c] group-hover:bg-[#ede1d8] group-hover:text-[#241a17]">
+            <span className="shrink-0 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-3 py-1.5 text-xs font-semibold text-[#6b5852] transition group-hover:border-[#3c241c] group-hover:bg-[#ede1d8] group-hover:text-[#241a17]">
               + Admit
             </span>
           </div>
@@ -348,7 +348,7 @@ export function Ward3DMap({
         ? "border-[#d77a6d] bg-[#f8d3cc] [--flash:#e8796a] shadow-[0_5px_0_#d79c93,0_10px_20px_rgba(180,35,24,0.08)]"
         : band === "watch"
         ? "border-[#d6ad57] bg-[#fbe7bd] [--flash:#f19a8c] shadow-[0_5px_0_#d8b873,0_10px_20px_rgba(154,91,0,0.07)]"
-        : "border-[#e4d2ca] bg-[#fffbf9] [--flash:#f19a8c] shadow-[0_5px_0_#dfd0c9,0_10px_20px_rgba(60,36,28,0.06)]";
+        : "border-[#ddd7cc] bg-[#fffefb] [--flash:#f19a8c] shadow-[0_5px_0_#dfd0c9,0_10px_20px_rgba(60,36,28,0.06)]";
 
     const pctColor =
       band === "urgent" ? "text-[#b42318]" : band === "watch" ? "text-[#7a4600]" : "text-[#241a17]";
@@ -376,7 +376,7 @@ export function Ward3DMap({
         {/* Room Header: Crisp horizontal typography + patient face */}
         <div className="flex min-w-0 items-center gap-2">
           <PatientAvatar name={p.name} sex={p.sex} age={p.age} size={34} />
-          <span className="shrink-0 rounded-md bg-[#3c241c] px-2 py-0.5 font-mono text-xs font-semibold text-[#fffbf9]">
+          <span className="shrink-0 rounded-md bg-[#3c241c] px-2 py-0.5 font-mono text-xs font-semibold text-[#fffefb]">
             {p.bed}
           </span>
           <div className="min-w-0 flex-1">
@@ -397,7 +397,7 @@ export function Ward3DMap({
           <div className="flex shrink-0 items-center gap-1.5">
             {orders.length > 0 && (
               <span
-                className="rounded-full border border-[#e5ce98] bg-[#fffbf9] px-2 py-0.5 text-[10px] font-semibold text-[#9a5b00]"
+                className="rounded-full border border-[#e5ce98] bg-[#fffefb] px-2 py-0.5 text-[10px] font-semibold text-[#9a5b00]"
                 title="Tests waiting for the nurse"
               >
                 {orders.length} test{orders.length > 1 ? "s" : ""}
@@ -443,7 +443,7 @@ export function Ward3DMap({
       <div
         role="region"
         aria-label="Ward 4/5 floorplan"
-        className="rounded-2xl border border-[#dec8bf] bg-gradient-to-b from-[#f6e8e2] to-[#eedad2] p-3 sm:p-4"
+        className="rounded-2xl border border-[#d7d0c4] bg-gradient-to-b from-[#f2eee7] to-[#e7e1d7] p-3 sm:p-4"
       >
         <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)] md:gap-4">
           {/* West Wing (4A–4D) */}
@@ -458,7 +458,7 @@ export function Ward3DMap({
           >
             <div className="flex flex-col items-center gap-1">
               <NursesDesk3DSvg hasHighRisk={hasHighRisk} />
-              <span className="rounded-md border border-[#e4cfc7] bg-[#fffbf9] px-2 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-[#6b5852]">
+              <span className="rounded-md border border-[#ded8cd] bg-[#fffefb] px-2 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-[#6b5852]">
                 NURSES
               </span>
             </div>

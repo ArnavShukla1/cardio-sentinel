@@ -204,7 +204,7 @@ function tierColors(tier: RiskLevel | null) {
     };
   }
   return {
-    floor: "#f9efea",
+    floor: "#f6f3ec",
     floorStroke: "#e2cec6",
     headTop: "#a4847a",
     headLeft: "#8e6d63",
@@ -215,7 +215,7 @@ function tierColors(tier: RiskLevel | null) {
     monitor: "#8e6d63",
     pctText: "#6b5852",
     pillBorder: "#e2cec6",
-    pillBg: "#fffbf9",
+    pillBg: "#fffefb",
   };
 }
 
@@ -304,7 +304,7 @@ function IsoHospitalBed({
           dx={16}
           dy={15}
           dz={18}
-          top="#fffbf9"
+          top="#fffefb"
           left="#eee0d9"
           right="#dfc9c0"
         />
@@ -347,9 +347,9 @@ function IsoHospitalBed({
         dx={73}
         dy={48}
         dz={11}
-        top="#fffbf9"
+        top="#fffefb"
         left="#f2e4de"
-        right="#e4d2ca"
+        right="#ddd7cc"
       />
 
       {/* Sculpted pillow */}
@@ -373,7 +373,7 @@ function IsoHospitalBed({
         dx={8}
         dy={46}
         dz={4}
-        top="#fffbf9"
+        top="#fffefb"
         left="#f4e8e2"
         right="#e6d6ce"
       />
@@ -423,7 +423,7 @@ function IsoNursesStation({ hasUrgent }: { hasUrgent: boolean }) {
         dx={72}
         dy={44}
         dz={21}
-        top="#fffbf9"
+        top="#fffefb"
         left="#644b42"
         right="#4a362f"
         stroke="rgba(60,36,28,0.22)"
@@ -436,7 +436,7 @@ function IsoNursesStation({ hasUrgent }: { hasUrgent: boolean }) {
         dx={76}
         dy={48}
         dz={3}
-        top="#fffbf9"
+        top="#fffefb"
         left="#eddcd5"
         right="#dfc8bf"
       />
@@ -529,7 +529,7 @@ function IsoLoungeFurniture({ bx, by }: { bx: number; by: number }) {
       <IsoBox x={bx + 26} y={by + 20} z={1} dx={92} dy={28} dz={13} top="#fbdad0" left="#e4b7a8" right="#d2a293" />
       <IsoBox x={bx + 26} y={by + 20} z={14} dx={92} dy={9} dz={12} top="#f2c4b5" left="#dba999" right="#c89484" />
       {/* Low coffee table */}
-      <IsoBox x={bx + 44} y={by + 62} z={1} dx={54} dy={28} dz={9} top="#fffbf9" left="#e6d3cb" right="#d8c0b6" />
+      <IsoBox x={bx + 44} y={by + 62} z={1} dx={54} dy={28} dz={9} top="#fffefb" left="#e6d3cb" right="#d8c0b6" />
       {/* Potted indoor plant */}
       <IsoBox x={bx + 128} y={by + 22} z={1} dx={16} dy={16} dz={13} top="#b5745e" left="#8e4a36" right="#733928" />
       <IsoBox x={bx + 130} y={by + 24} z={14} dx={12} dy={12} dz={16} top="#5e9673" left="#3d7353" right="#2d5b40" />
@@ -543,10 +543,10 @@ function IsoEchoLab({ bx, by }: { bx: number; by: number }) {
     <g>
       {/* Exam table */}
       <IsoQuad x={bx + 36} y={by + 40} z={0.8} dx={96} dy={46} fill="rgba(60,36,28,0.10)" />
-      <IsoBox x={bx + 36} y={by + 38} z={1} dx={92} dy={42} dz={14} top="#fffbf9" left="#ebdcd5" right="#dcc7be" />
+      <IsoBox x={bx + 36} y={by + 38} z={1} dx={92} dy={42} dz={14} top="#fffefb" left="#ebdcd5" right="#dcc7be" />
       <IsoBox x={bx + 40} y={by + 41} z={15} dx={84} dy={36} dz={4} top="#e4eff7" left="#cfe0ec" right="#bed3e3" />
       {/* Ultrasound cart + monitor */}
-      <IsoBox x={bx + 150} y={by + 24} z={1} dx={28} dy={24} dz={22} top="#fffbf9" left="#e7d6ce" right="#d7c2b9" />
+      <IsoBox x={bx + 150} y={by + 24} z={1} dx={28} dy={24} dz={22} top="#fffefb" left="#e7d6ce" right="#d7c2b9" />
       <IsoBox x={bx + 156} y={by + 28} z={23} dx={16} dy={12} dz={14} top="#4a322a" left="#241a17" right="#3c241c" />
       {(() => {
         const [mx, my] = iso(bx + 164, by + 40, 30);
@@ -611,8 +611,7 @@ export function IsoWardTile({
     const p = byBed.get(bed);
     const { bx, by } = bayOrigin(wing, idx);
     const tier = p ? bandLevel(p.model?.probability) : null;
-    const alerting = p ? unackedAlerts(p).length > 0 : false;
-    const col = tierColors(alerting ? "high" : tier);
+    const col = tierColors(tier);
     const isHovered = hoveredBed === bed;
     const isSelected = Boolean(p && selectedId === p.id);
     const lift = isHovered || isSelected ? -5 : 0;
@@ -628,7 +627,7 @@ export function IsoWardTile({
             dx={5}
             dy={BAY_D - 6}
             dz={wing === "west" ? 30 : 20}
-            top="#fffbf9"
+            top="#fffefb"
             left="#e9d8d0"
             right="#dcc5bc"
           />
@@ -669,18 +668,18 @@ export function IsoWardTile({
           {/* Corridor half-wall with open doorway gap */}
           {wing === "west" ? (
             <>
-              <IsoBox x={bx + 4} y={by + BAY_D - 5} z={0} dx={36} dy={4} dz={12} top="#fffbf9" left="#e8d6ce" right="#dac3ba" />
-              <IsoBox x={bx + 76} y={by + BAY_D - 5} z={0} dx={40} dy={4} dz={12} top="#fffbf9" left="#e8d6ce" right="#dac3ba" />
+              <IsoBox x={bx + 4} y={by + BAY_D - 5} z={0} dx={36} dy={4} dz={12} top="#fffefb" left="#e8d6ce" right="#dac3ba" />
+              <IsoBox x={bx + 76} y={by + BAY_D - 5} z={0} dx={40} dy={4} dz={12} top="#fffefb" left="#e8d6ce" right="#dac3ba" />
             </>
           ) : (
             <>
-              <IsoBox x={bx + 4} y={by + 1} z={0} dx={36} dy={4} dz={10} top="#fffbf9" left="#e8d6ce" right="#dac3ba" />
-              <IsoBox x={bx + 76} y={by + 1} z={0} dx={40} dy={4} dz={10} top="#fffbf9" left="#e8d6ce" right="#dac3ba" />
+              <IsoBox x={bx + 4} y={by + 1} z={0} dx={36} dy={4} dz={10} top="#fffefb" left="#e8d6ce" right="#dac3ba" />
+              <IsoBox x={bx + 76} y={by + 1} z={0} dx={40} dy={4} dz={10} top="#fffefb" left="#e8d6ce" right="#dac3ba" />
             </>
           )}
 
           {/* Sculpted 3D isometric hospital bed */}
-          <IsoHospitalBed bx={bx} by={by} tier={alerting ? "high" : tier} empty={!p} />
+          <IsoHospitalBed bx={bx} by={by} tier={tier} empty={!p} />
         </g>
       </g>
     );
@@ -720,7 +719,7 @@ export function IsoWardTile({
           className={`group absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border text-left transition-all duration-300 ease-[cubic-bezier(0.34,1.38,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
             isExpanded
               ? "z-40 scale-105 rounded-2xl border-[#3c241c] bg-[#ede1d8] px-3.5 py-2 text-[#241a17] shadow-[0_12px_28px_rgba(60,36,28,0.16)]"
-              : "z-10 rounded-full border-[#dcc6bd] bg-[#fffbf9]/95 px-2.5 py-1 text-[#6b5852] shadow-[0_3px_10px_rgba(60,36,28,0.08)] hover:border-[#3c241c]"
+              : "z-10 rounded-full border-[#dcc6bd] bg-[#fffefb]/95 px-2.5 py-1 text-[#6b5852] shadow-[0_3px_10px_rgba(60,36,28,0.08)] hover:border-[#3c241c]"
           }`}
         >
           <div className="flex items-center gap-1.5 whitespace-nowrap">
@@ -740,7 +739,7 @@ export function IsoWardTile({
 
     const tier = bandLevel(p.model?.probability);
     const alerting = unackedAlerts(p).length > 0;
-    const col = tierColors(alerting ? "high" : tier);
+    const col = tierColors(tier);
     const delta = recentDeltaPct(p);
     const orders = openOrders(p).length;
     const pct = formatPct(p.model?.probability);
@@ -748,7 +747,7 @@ export function IsoWardTile({
     const nextTest = p.analysis?.nextTest;
 
     const riskDot =
-      alerting || tier === "high"
+      tier === "high"
         ? "bg-[#b42318]"
         : tier === "elevated"
         ? "bg-[#d6ad57]"
@@ -756,8 +755,10 @@ export function IsoWardTile({
         ? "bg-[#275e3e]"
         : "bg-[#8e6d63]";
     const bandBadge =
-      alerting || tier === "high"
-        ? { cls: "bg-[#fdeceb] text-[#b42318]", text: alerting ? "Alert" : "≥80%" }
+      alerting
+        ? { cls: "bg-[#fdeceb] text-[#b42318]", text: "Alert" }
+        : tier === "high"
+        ? { cls: "bg-[#fdeceb] text-[#b42318]", text: "≥80%" }
         : tier === "elevated"
         ? { cls: "bg-[#fdf6e3] text-[#7a4600]", text: "40–80%" }
         : tier === "low"
@@ -779,7 +780,7 @@ export function IsoWardTile({
           top: `${topPct}%`,
           borderColor: isExpanded || isSelected ? "#3c241c" : col.pillBorder,
         }}
-        className={`absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border bg-[#fffbf9]/96 text-left backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
+        className={`absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border bg-[#fffefb]/96 text-left backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
           alerting && !isExpanded ? "[--flash:#f8d3cc] tile-flash" : ""
         } ${
           isExpanded
@@ -795,7 +796,7 @@ export function IsoWardTile({
             )}
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-1.5">
-                <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#3c241c] px-1.5 font-mono text-[10px] font-bold text-[#fffbf9]">
+                <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#3c241c] px-1.5 font-mono text-[10px] font-bold text-[#fffefb]">
                   {bed}
                 </span>
                 <span className="truncate text-[11.5px] font-semibold text-[#241a17]">
@@ -832,7 +833,7 @@ export function IsoWardTile({
         >
           <div className="min-h-0 space-y-1.5 overflow-hidden">
             {(topDriver || nextTest || p.reports.length > 0) && (
-              <div className="space-y-0.5 rounded-xl bg-[#f9efe9] px-2.5 py-1.5 text-[10.5px] leading-snug text-[#4a322a]">
+              <div className="space-y-0.5 rounded-xl bg-[#f5f2eb] px-2.5 py-1.5 text-[10.5px] leading-snug text-[#4a322a]">
                 {topDriver && (
                   <p className="truncate">
                     <span className="font-semibold text-[#6b5852]">Driver: </span>
@@ -901,7 +902,7 @@ export function IsoWardTile({
             dx={5}
             dy={room.bd - 6}
             dz={isNorth ? 30 : 20}
-            top="#fffbf9"
+            top="#fffefb"
             left="#e9d8d0"
             right="#dcc5bc"
           />
@@ -983,7 +984,7 @@ export function IsoWardTile({
           top: `${topPct}%`,
           borderColor: isExpanded ? "#c89988" : room.empty ? "#dcc6bd" : col.pillBorder,
         }}
-        className={`absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border bg-[#fffbf9]/96 text-left backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
+        className={`absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border bg-[#fffefb]/96 text-left backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
           isExpanded
             ? "z-40 w-[268px] -translate-y-[58%] rounded-[22px] px-3.5 py-2.5 shadow-[0_18px_38px_rgba(60,36,28,0.16)]"
             : room.patientName
@@ -1000,7 +1001,7 @@ export function IsoWardTile({
               <div className="flex min-w-0 items-center gap-1.5">
                 <span
                   className={`inline-flex h-5 shrink-0 items-center rounded-full px-1.5 font-mono text-[10px] font-bold ${
-                    room.empty ? "bg-[#f5e5df] text-[#6b5852]" : "bg-[#3c241c] text-[#fffbf9]"
+                    room.empty ? "bg-[#efebe3] text-[#6b5852]" : "bg-[#3c241c] text-[#fffefb]"
                   }`}
                 >
                   {room.label}
@@ -1033,7 +1034,7 @@ export function IsoWardTile({
             {!room.patientName && (
               <p className="truncate text-[11px] font-medium text-[#241a17]">{room.detail}</p>
             )}
-            <p className="truncate rounded-xl bg-[#f9efe9] px-2.5 py-1.5 text-[10.5px] text-[#6b5852]">
+            <p className="truncate rounded-xl bg-[#f5f2eb] px-2.5 py-1.5 text-[10.5px] text-[#6b5852]">
               {room.note}
             </p>
           </div>
@@ -1048,19 +1049,19 @@ export function IsoWardTile({
   const floor3South = FLOOR_3_ROOMS.slice(4);
 
   return (
-    <div className="relative flex min-h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_46%,#fffbf9_0%,#fcefea_68%,#f6e5de_100%)] px-4 py-4 sm:px-6">
+    <div className="relative flex min-h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_46%,#fffefb_0%,#f7f4ee_68%,#efebe3_100%)] px-4 py-4 sm:px-6">
       {/* Top-Left Minimal Floating Floor HUD */}
       <div className="absolute left-4 top-4 z-30 flex items-start gap-3 sm:left-6 sm:top-5">
         <div
           role="group"
           aria-label="Hospital floor selector"
-          className="flex flex-col items-center gap-0.5 rounded-2xl border border-[#e4cfc7] bg-[#fffbf9]/92 p-1 shadow-[0_6px_20px_rgba(60,36,28,0.08)] backdrop-blur-sm"
+          className="flex flex-col items-center gap-0.5 rounded-2xl border border-[#ded8cd] bg-[#fffefb]/92 p-1 shadow-[0_6px_20px_rgba(60,36,28,0.08)] backdrop-blur-sm"
         >
           <button
             type="button"
             aria-label="Floor up"
             onClick={() => cycleFloor(1)}
-            className="grid h-6 w-9 place-items-center rounded-lg text-[10px] font-bold text-[#6b5852] transition hover:bg-[#f5e5df] hover:text-[#241a17]"
+            className="grid h-6 w-9 place-items-center rounded-lg text-[10px] font-bold text-[#6b5852] transition hover:bg-[#efebe3] hover:text-[#241a17]"
           >
             ▲
           </button>
@@ -1077,8 +1078,8 @@ export function IsoWardTile({
                 }}
                 className={`h-7 w-9 rounded-lg font-mono text-[11px] font-bold transition ${
                   active
-                    ? "bg-[#3c241c] text-[#fffbf9]"
-                    : "text-[#6b5852] hover:bg-[#f5e5df] hover:text-[#241a17]"
+                    ? "bg-[#3c241c] text-[#fffefb]"
+                    : "text-[#6b5852] hover:bg-[#efebe3] hover:text-[#241a17]"
                 }`}
               >
                 {f.short}
@@ -1089,7 +1090,7 @@ export function IsoWardTile({
             type="button"
             aria-label="Floor down"
             onClick={() => cycleFloor(-1)}
-            className="grid h-6 w-9 place-items-center rounded-lg text-[10px] font-bold text-[#6b5852] transition hover:bg-[#f5e5df] hover:text-[#241a17]"
+            className="grid h-6 w-9 place-items-center rounded-lg text-[10px] font-bold text-[#6b5852] transition hover:bg-[#efebe3] hover:text-[#241a17]"
           >
             ▼
           </button>
@@ -1144,9 +1145,9 @@ export function IsoWardTile({
               dx={500}
               dy={340}
               dz={26}
-              top={floor === 1 ? "#f5e6df" : floor === 2 ? "#f3e8df" : "#f5ebe5"}
-              left="#e2cdc4"
-              right="#d2b8ad"
+              top={floor === 1 ? "#f1ede5" : floor === 2 ? "#f0ece4" : "#f2eee7"}
+              left="#ddd6ca"
+              right="#ccc4b6"
               stroke="rgba(60,36,28,0.18)"
               strokeWidth={1.1}
             />
@@ -1159,8 +1160,8 @@ export function IsoWardTile({
             z={0.3}
             dx={488}
             dy={floor === 3 ? 76 : 76}
-            fill="#fbf2ee"
-            stroke="#e8d6cf"
+            fill="#f8f5ef"
+            stroke="#e3ddd3"
             strokeWidth={0.9}
           />
           {[100, 175, 250, 325, 400].map((gx) => {
@@ -1170,8 +1171,8 @@ export function IsoWardTile({
           })}
 
           {/* 3. Cutaway Outer Back Walls */}
-          <IsoBox x={0} y={0} z={0} dx={500} dy={7} dz={54} top="#fffbf9" left="#f2e2db" right="#dfc9c0" />
-          <IsoBox x={0} y={7} z={0} dx={7} dy={333} dz={54} top="#fffbf9" left="#e9d7cf" right="#e1ccc3" />
+          <IsoBox x={0} y={0} z={0} dx={500} dy={7} dz={54} top="#fffefb" left="#f2e2db" right="#dfc9c0" />
+          <IsoBox x={0} y={7} z={0} dx={7} dy={333} dz={54} top="#fffefb" left="#e9d7cf" right="#e1ccc3" />
           {/* Architectural windows along back wall (spaced to match each floor's room cadence) */}
           {(floor === 2 ? [40, 206, 372] : [32, 154, 276, 398]).map((wx) => (
             <polygon
@@ -1183,7 +1184,7 @@ export function IsoWardTile({
                 [wx, 7.2, 45],
               ])}
               fill="#fffdf9"
-              stroke="#dfcac2"
+              stroke="#d8d1c5"
               strokeWidth="1"
             />
           ))}
@@ -1203,8 +1204,8 @@ export function IsoWardTile({
               {/* Floor 2 Central Island Telemetry Hub */}
               <g>
                 <IsoQuad x={182} y={148} z={0.8} dx={138} dy={46} fill="rgba(60,36,28,0.11)" />
-                <IsoBox x={180} y={146} z={0.8} dx={134} dy={44} dz={20} top="#fffbf9" left="#644b42" right="#4a362f" />
-                <IsoBox x={178} y={144} z={20.8} dx={138} dy={48} dz={3} top="#fffbf9" left="#eddcd5" right="#dfc8bf" />
+                <IsoBox x={180} y={146} z={0.8} dx={134} dy={44} dz={20} top="#fffefb" left="#644b42" right="#4a362f" />
+                <IsoBox x={178} y={144} z={20.8} dx={138} dy={48} dz={3} top="#fffefb" left="#eddcd5" right="#dfc8bf" />
                 {[196, 236, 276].map((mx) => (
                   <IsoBox key={mx} x={mx} y={158} z={23.8} dx={16} dy={10} dz={10} top="#4a322a" left="#241a17" right="#3c241c" />
                 ))}
@@ -1245,8 +1246,8 @@ export function IsoWardTile({
                   </text>
                 </g>
                 <IsoQuad x={386} y={154} z={0.8} dx={84} dy={44} fill="rgba(60,36,28,0.10)" />
-                <IsoBox x={384} y={152} z={0.8} dx={80} dy={42} dz={20} top="#fffbf9" left="#644b42" right="#4a362f" />
-                <IsoBox x={382} y={150} z={20.8} dx={84} dy={46} dz={3} top="#fffbf9" left="#eddcd5" right="#dfc8bf" />
+                <IsoBox x={384} y={152} z={0.8} dx={80} dy={42} dz={20} top="#fffefb" left="#644b42" right="#4a362f" />
+                <IsoBox x={382} y={150} z={20.8} dx={84} dy={46} dz={3} top="#fffefb" left="#eddcd5" right="#dfc8bf" />
                 <IsoBox x={408} y={162} z={23.8} dx={18} dy={10} dz={10} top="#4a322a" left="#241a17" right="#3c241c" />
               </g>
               {floor3South.map((room, idx) => renderStaticRoom3D(room, false, idx))}
@@ -1254,8 +1255,8 @@ export function IsoWardTile({
           )}
 
           {/* 7. Low Architectural Cutaway Curb along Front Edges */}
-          <IsoBox x={0} y={335} z={0} dx={500} dy={5} dz={7} top="#fffbf9" left="#e5d2ca" right="#d6bfb5" />
-          <IsoBox x={495} y={7} z={0} dx={5} dy={328} dz={7} top="#fffbf9" left="#e5d2ca" right="#d6bfb5" />
+          <IsoBox x={0} y={335} z={0} dx={500} dy={5} dz={7} top="#fffefb" left="#e5d2ca" right="#d6bfb5" />
+          <IsoBox x={495} y={7} z={0} dx={5} dy={328} dz={7} top="#fffefb" left="#e5d2ca" right="#d6bfb5" />
         </svg>
 
         {/* 8. HTML Amoeba-Morphing Labels Overlay */}

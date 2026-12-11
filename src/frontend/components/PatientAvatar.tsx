@@ -99,7 +99,7 @@ function resolveAvatar(name?: string | null, sex?: "M" | "F" | null, age?: numbe
   const female = sex === "F";
 
   return {
-    bg: "#f5e5df",
+    bg: "#efebe3",
     skin,
     skinShade,
     hair: older ? "#9c9691" : "#3a2e28",
@@ -131,7 +131,7 @@ export function PatientAvatar({
       height={size}
       viewBox="0 0 64 64"
       aria-hidden="true"
-      className={`shrink-0 rounded-full border border-[#e4cfc7] ${className}`}
+      className={`shrink-0 rounded-full border border-[#ded8cd] ${className}`}
     >
       {/* Warm background */}
       <rect width="64" height="64" rx="32" fill={a.bg} />
@@ -144,7 +144,7 @@ export function PatientAvatar({
 
       {/* Shoulders & hospital/casual top */}
       <path d="M11 64 C13 51 22 46 32 46 C42 46 51 51 53 64 Z" fill={a.shirt} />
-      <path d="M26 46 L32 54 L38 46 Z" fill="#fffbf9" opacity="0.88" />
+      <path d="M26 46 L32 54 L38 46 Z" fill="#fffefb" opacity="0.88" />
 
       {/* Neck */}
       <rect x="27.5" y="39" width="9" height="10" rx="4" fill={a.skinShade} />
@@ -206,7 +206,7 @@ export function PatientAvatar({
       )}
       <path
         d="M28.5 37.2 Q32 39.4 35.5 37.2"
-        stroke={a.beard ? "#fffbf9" : "#7c4f3d"}
+        stroke={a.beard ? "#fffefb" : "#7c4f3d"}
         strokeWidth="1.3"
         fill="none"
         strokeLinecap="round"

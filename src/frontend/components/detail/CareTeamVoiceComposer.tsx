@@ -114,10 +114,10 @@ export function CareTeamVoiceComposer({
     <form
       onSubmit={handleSend}
       aria-label={`Note about Bed ${bed}`}
-      className="rounded-lg border border-[#e8d6cf] bg-[#fdf5f1] p-2.5"
+      className="rounded-lg border border-[#e3ddd3] bg-[#faf8f4] p-2.5"
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex h-8 items-center rounded-lg border border-[#dfcac2] bg-[#f5e5df] p-0.5 text-[11px]" role="group" aria-label="Send to">
+        <div className="inline-flex h-8 items-center rounded-lg border border-[#d8d1c5] bg-[#efebe3] p-0.5 text-[11px]" role="group" aria-label="Send to">
           <span className="px-2 text-[#6b5852]">To</span>
           {(["patient", "nurse"] as const).map((v) => (
             <button
@@ -128,7 +128,7 @@ export function CareTeamVoiceComposer({
                 setTo(v);
                 setSent(null);
               }}
-              className={`h-full rounded-md px-3 font-semibold ${to === v ? "bg-[#fffbf9] text-[#241a17] shadow-xs" : "text-[#6b5852]"}`}
+              className={`h-full rounded-md px-3 font-semibold ${to === v ? "bg-[#fffefb] text-[#241a17] shadow-xs" : "text-[#6b5852]"}`}
             >
               {v === "patient" ? "Patient" : "Nurse"}
             </button>
@@ -140,7 +140,7 @@ export function CareTeamVoiceComposer({
               aria-label="Patient's language"
               value={language}
               onChange={(e) => setLanguage(e.target.value as Lang)}
-              className="h-8 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2 text-[11px] font-medium text-[#3c241c]"
+              className="h-8 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-2 text-[11px] font-medium text-[#3c241c]"
             >
               {VOICE_LANGUAGES.map((l) => (
                 <option key={l} value={l}>
@@ -155,7 +155,7 @@ export function CareTeamVoiceComposer({
               type="button"
               onClick={onClose}
               aria-label="Close voice note"
-              className="rounded-md px-2 py-1 text-[11px] text-[#6b5852] hover:bg-[#f5e5df]"
+              className="rounded-md px-2 py-1 text-[11px] text-[#6b5852] hover:bg-[#efebe3]"
             >
               ✕
             </button>
@@ -169,8 +169,8 @@ export function CareTeamVoiceComposer({
           onClick={() => (rec.state === "recording" ? rec.stop() : rec.start())}
           className={`h-10 shrink-0 rounded-lg px-3.5 text-[11px] font-semibold transition ${
             rec.state === "recording"
-              ? "bg-[#3c241c] text-[#fffbf9]"
-              : "border border-[#dfcac2] bg-[#fffbf9] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
+              ? "bg-[#3c241c] text-[#fffefb]"
+              : "border border-[#d8d1c5] bg-[#fffefb] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
           }`}
         >
           {rec.state === "recording" ? `Stop (${rec.seconds}s)` : "Record"}
@@ -187,7 +187,7 @@ export function CareTeamVoiceComposer({
                 ? "Record or type a note for the nurse…"
                 : `Record or type in English. The patient gets it in ${LANGUAGE_NAMES[language]}…`
           }
-          className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-2.5 text-sm text-[#241a17] focus:border-[#3c241c] focus:bg-[#fffbf9] focus:outline-none"
+          className="w-full rounded-lg border border-[#d8d1c5] bg-[#f8f5ef] p-2.5 text-sm text-[#241a17] focus:border-[#3c241c] focus:bg-[#fffefb] focus:outline-none"
         />
       </div>
 
@@ -202,7 +202,7 @@ export function CareTeamVoiceComposer({
         <button
           type="submit"
           disabled={(to === "nurse" ? !text.trim() : !text.trim() && !wavBase64) || sending || transcribing}
-          className="h-10 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#24140f] disabled:opacity-45"
+          className="h-10 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffefb] hover:bg-[#24140f] disabled:opacity-45"
         >
           {sending ? "Sending…" : to === "nurse" ? "Send to nurse" : `Send to patient in ${LANGUAGE_NAMES[language]}`}
         </button>

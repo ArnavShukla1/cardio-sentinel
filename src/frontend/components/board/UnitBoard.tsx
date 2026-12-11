@@ -89,7 +89,7 @@ function BedSvg({
         {/* Headboard against outer wall */}
         <rect x="2" y="5" width="6" height="44" rx="2.5" fill={headFill} />
         {/* Mattress frame */}
-        <rect x="9" y="5" width="103" height="44" rx="7" fill="#fffbf9" stroke="#dbc8c1" strokeWidth="1.25" />
+        <rect x="9" y="5" width="103" height="44" rx="7" fill="#fffefb" stroke="#dbc8c1" strokeWidth="1.25" />
         {/* Side safety rails */}
         <line x1="20" y1="3" x2="60" y2="3" stroke="#b59d95" strokeWidth="1.8" strokeLinecap="round" />
         <line x1="20" y1="51" x2="60" y2="51" stroke="#b59d95" strokeWidth="1.8" strokeLinecap="round" />
@@ -97,7 +97,7 @@ function BedSvg({
         <rect x="15" y="11" width="21" height="32" rx="4" fill="#f7ebe6" stroke="#e4d1ca" strokeWidth="1" />
         {/* Risk-tinted blanket + folded white sheet cuff */}
         <rect x="41" y="9" width="67" height="36" rx="5.5" fill={sheetFill} stroke={sheetStroke} strokeWidth="1" />
-        <rect x="41" y="9" width="8" height="36" rx="2" fill="#fffbf9" opacity="0.85" />
+        <rect x="41" y="9" width="8" height="36" rx="2" fill="#fffefb" opacity="0.85" />
         {/* Subtle footboard */}
         <rect x="108.5" y="14" width="2" height="26" rx="1" fill="#e4d1ca" />
       </g>
@@ -149,7 +149,7 @@ export function PasteNoteModal({
         aria-labelledby="admit-title"
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
-        className="w-full max-w-xl rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 shadow-xl"
+        className="w-full max-w-xl rounded-2xl border border-[#e3ddd3] bg-[#fffefb] p-5 shadow-xl"
       >
         <div className="mb-3 flex items-center justify-between">
           <h2 id="admit-title" className="text-base font-semibold text-[#241a17]">
@@ -159,7 +159,7 @@ export function PasteNoteModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-lg px-2 py-1 text-[#6b5852] hover:bg-[#f5e5df]"
+            className="rounded-lg px-2 py-1 text-[#6b5852] hover:bg-[#efebe3]"
           >
             ✕
           </button>
@@ -173,7 +173,7 @@ export function PasteNoteModal({
             id="admit-bed"
             value={bed}
             onChange={(e) => setBed(e.target.value)}
-            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-sm text-[#241a17]"
+            className="h-10 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-3 text-sm text-[#241a17]"
           >
             {openBeds.map((b) => (
               <option key={b} value={b}>
@@ -193,7 +193,7 @@ export function PasteNoteModal({
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
             placeholder="e.g. Anita Desai"
-            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-sm text-[#241a17] focus:border-[#3c241c] focus:outline-none"
+            className="h-10 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-3 text-sm text-[#241a17] focus:border-[#3c241c] focus:outline-none"
           />
         </div>
 
@@ -207,7 +207,7 @@ export function PasteNoteModal({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Paste a free-text admission note to extract features and score MI risk…"
-            className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-3 font-mono text-[11px] text-[#241a17] focus:border-[#3c241c] focus:bg-[#fffbf9] focus:outline-none"
+            className="w-full rounded-lg border border-[#d8d1c5] bg-[#f8f5ef] p-3 font-mono text-[11px] text-[#241a17] focus:border-[#3c241c] focus:bg-[#fffefb] focus:outline-none"
           />
         </div>
 
@@ -221,14 +221,14 @@ export function PasteNoteModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#3c241c] hover:bg-[#f5e5df]"
+            className="h-10 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-4 text-sm font-semibold text-[#3c241c] hover:bg-[#efebe3]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!note.trim() || !bed || submitting}
-            className="h-10 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#24140f] disabled:opacity-45"
+            className="h-10 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffefb] hover:bg-[#24140f] disabled:opacity-45"
           >
             {submitting ? "Extracting & scoring…" : "Admit & score"}
           </button>
@@ -260,7 +260,7 @@ export function BedTile({
       ? "bg-[#f8d3cc] border-[#d77a6d] [--flash:#e8796a]"
       : band === "watch"
       ? "bg-[#fbe7bd] border-[#d6ad57] [--flash:#f19a8c]"
-      : "bg-[#fffbf9] border-[#e4d2ca] [--flash:#f19a8c]";
+      : "bg-[#fffefb] border-[#ddd7cc] [--flash:#f19a8c]";
   const pctColor = band === "urgent" ? "text-[#b42318]" : band === "watch" ? "text-[#7a4600]" : "text-[#241a17]";
 
   return (
@@ -350,14 +350,14 @@ function IsoCubeIcon({ active }: { active: boolean }) {
     <svg className="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <polygon
         points="12,3 20.5,7.8 12,12.6 3.5,7.8"
-        fill="#f5e5df"
+        fill="#efebe3"
         stroke="#6b5852"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
       <polygon
         points="3.5,7.8 12,12.6 12,21.2 3.5,16.4"
-        fill="#fffbf9"
+        fill="#fffefb"
         stroke="#6b5852"
         strokeWidth="1.5"
         strokeLinejoin="round"
@@ -427,7 +427,7 @@ export function UnitBoard({
       className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-all active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
         mode === "3d"
           ? "border-[#cbb6aa] bg-[#ede1d8] text-[#241a17] shadow-[0_2.5px_0_#cbb6aa] hover:bg-[#e5d6cb] active:shadow-[0_1px_0_#cbb6aa]"
-          : "border-[#dfcac2] bg-[#fffbf9] text-[#4a322a] shadow-[0_2.5px_0_#e4d2ca] hover:border-[#cbb0a6] hover:bg-[#f5e5df] active:shadow-[0_1px_0_#e4d2ca]"
+          : "border-[#d8d1c5] bg-[#fffefb] text-[#4a322a] shadow-[0_2.5px_0_#ddd7cc] hover:border-[#cbb0a6] hover:bg-[#efebe3] active:shadow-[0_1px_0_#ddd7cc]"
       }`}
     >
       <IsoCubeIcon active={mode === "3d"} />
@@ -444,7 +444,7 @@ export function UnitBoard({
         onAdmitClick={onAdmitClick}
         topRightHud={
           <div className="flex flex-wrap items-center justify-end gap-2.5">
-            <div className="hidden items-center rounded-xl border border-[#e8d6cf] bg-[#fffbf9]/90 px-3 py-2 backdrop-blur-sm sm:flex">
+            <div className="hidden items-center rounded-xl border border-[#e3ddd3] bg-[#fffefb]/90 px-3 py-2 backdrop-blur-sm sm:flex">
               {riskSummary}
             </div>
             {cubeToggle}
