@@ -27,8 +27,8 @@ Vitals: list every measurement. Blood pressure 148/92 is sbp 148 and dbp 92.
 ${Object.entries(VITAL_UNITS).map(([k, u]) => `- ${k}: ${u}`).join("\n")}
 Times: hours after presentation (arrival = 0). "Initial"/"on arrival" = 0 for vitals; a repeat "3 hours later" = 3. Null if unclear.
 ECG: map findings to the allowed values; "ST elevation" is st_segment Elevation, "T-wave inversion" is t_wave Inverted.
-Comorbidities and admission reasons: choose only from the allowed lists; type 2 diabetes is Diabetes, CKD is Chronic kidney disease.
-complaint_text: the symptoms the patient HAS and their relevant history, in plain words from the note. Leave out anything the patient denies or does not have (write nothing about chest pain if they deny it). No lab values.`;
+Comorbidities and admission reasons: choose only from the allowed lists. Map synonyms: type 1/2 diabetes is Diabetes; CKD or renal insufficiency is Chronic kidney disease; peripheral arterial disease or claudication is Peripheral vascular disease; CHF or heart failure is Congestive heart failure; stroke or TIA is Cerebrovascular disease; COPD or asthma is Chronic pulmonary disease, including COPD; cancer is Malignancy.
+complaint_text: two parts. First, the symptoms the patient HAS, in plain words from the note; leave out anything denied or absent (write nothing about chest pain if they deny it). Then a sentence starting "Medical history includes" listing every past condition and cardiac risk factor in the note: hypertension, dyslipidemia, diabetes, kidney disease, heart failure, stroke, peripheral arterial disease, coronary disease, current or former smoking, and family history of heart disease (e.g. "family history of myocardial infarction"). No lab values, no medications.`;
 
 export interface ExtractionResult {
   features: PatientFeatures;
@@ -43,6 +43,7 @@ export async function extractFeatures(note: string): Promise<ExtractionResult> {
   const res = await withBackoff(() =>
     co.chat({
       model: config.chatModel,
+      temperature: 0, // same note, same extraction: keeps demo scores stable
       messages: [
         { role: "system", content: SYSTEM },
         { role: "user", content: note },

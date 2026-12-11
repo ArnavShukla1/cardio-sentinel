@@ -36,6 +36,10 @@ const shah: PatientFeatures = {
   // Time awareness: at hour 2 the repeat troponin is not back yet, so the score differs
   const early = await predict(shah, 2);
   assert.notEqual(early.probability, r.probability);
+  // ...and the drivers at hour 2 must not show the repeat value that is not back yet
+  const earlyTrop = early.topDrivers.find((d) => d.feature === "Troponin");
+  assert.ok(earlyTrop && !String(earlyTrop.value).includes("342"), `hour-2 driver leaked a future value: ${earlyTrop?.value}`);
+  assert.ok((await predict(shah, 1)).imputedFields.includes("troponin"), "no troponin result back at hour 1");
 
   // Empty record still scores (everything imputed)
   const empty = await predict(emptyFeatures());

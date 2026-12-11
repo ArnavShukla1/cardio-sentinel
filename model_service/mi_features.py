@@ -118,37 +118,18 @@ class Model:
             rows["presenting_complaint"].append({"encounter_num": e, "complaint_text": r.get("complaint_text") or ""})
             for a in r.get("admission_reasons") or []: rows["admission_reasons"].append({"encounter_num": e, "admission_reason": a})
             for c in r.get("comorbidities") or []: rows["comorbidities"].append({"encounter_num": e, "comorbidity": c})
-            k_trop = 0
-            for j, lab in enumerate(sorted(r.get("labs") or [], key=_lab_order)):
-                if lab.get("value") is None: continue
-                is_trop = lab["test"] == TROPONIN
-                coll = lab.get("collected_h")
-                if coll is None:  # typical timing in training: first troponin ~0.9 h, repeats ~2.7 h apart; other labs ~1 h
-                    coll = 0.93 + 2.7 * k_trop if is_trop else 1.0
-                avail = lab.get("available_h")
-                if avail is None: avail = coll + 0.9
-                k_trop += is_trop
-                if avail > cut: continue
-                rows["labs"].append({"encounter_num": e, "test_name": trop if is_trop else lab["test"], "value": float(lab["value"]),
-                                     "coll_h": float(coll), "avail_h": float(avail)})
-            for j, v in enumerate(r.get("vitals") or []):
-                if v.get("value") is None: continue
-                h = v.get("measured_h")
-                h = 1.2 * j / 5 if h is None else h
-                if h > cut: continue
-                rows["vitals"].append({"encounter_num": e, "vital_type": v["type"], "value": float(v["value"]), "meas_h": float(h)})
-            for im in r.get("imaging") or []:
-                h = im.get("ordered_h")
-                h = 2.6 if h is None else h
-                if h > cut: continue
-                rows["imaging"].append({"encounter_num": e, "modality": im["modality"], "order_h": float(h)})
-            ecg = r.get("ecg")
-            if ecg:
-                h = ecg.get("performed_h")
-                h = 0.75 if h is None else h
-                if h <= cut:
-                    rows["ecg"].append({"encounter_num": e, "performed_date_time": "performed", "ecg_h": float(h),
-                                        **{c: ecg.get(c) for c in ["rhythm", "st_segment", "t_wave", "q_wave", "affected_region", "conduction_abnormality"]}})
+            t = available_at(timed(r), cut)
+            for lab in t["labs"]:
+                rows["labs"].append({"encounter_num": e, "test_name": trop if lab["test"] == TROPONIN else lab["test"], "value": float(lab["value"]),
+                                     "coll_h": float(lab["collected_h"]), "avail_h": float(lab["available_h"])})
+            for v in t["vitals"]:
+                rows["vitals"].append({"encounter_num": e, "vital_type": v["type"], "value": float(v["value"]), "meas_h": float(v["measured_h"])})
+            for im in t["imaging"]:
+                rows["imaging"].append({"encounter_num": e, "modality": im["modality"], "order_h": float(im["ordered_h"])})
+            if t["ecg"]:
+                ecg = t["ecg"]
+                rows["ecg"].append({"encounter_num": e, "performed_date_time": "performed", "ecg_h": float(ecg["performed_h"]),
+                                    **{c: ecg.get(c) for c in ["rhythm", "st_segment", "t_wave", "q_wave", "affected_region", "conduction_abnormality"]}})
         cols = {"encounters": ["encounter_num", "age", "sex", "hospital_num"],
                 "labs": ["encounter_num", "test_name", "value", "coll_h", "avail_h"],
                 "vitals": ["encounter_num", "vital_type", "value", "meas_h"],
@@ -178,6 +159,40 @@ class Model:
                 "rhythm": pick("rhythm_"), "st_segment": pick("st_segment_"), "t_wave": pick("t_wave_"), "q_wave": pick("q_wave_"),
                 "affected_region": pick("affected_region_"), "conduction_abnormality": pick("conduction_abnormality_"),
                 "comorbidities": pick("cm_"), "admission_reasons": pick("adm_"), "imaging": pick("img_")}
+
+
+def timed(record):
+    """Copy of the record with every missing time filled in with the typical timing from training, so scoring,
+    drivers and the missing-data list all agree on what was available when."""
+    r = dict(record)
+    labs, k_trop = [], 0
+    for lab in sorted(record.get("labs") or [], key=_lab_order):
+        if lab.get("value") is None: continue
+        is_trop = lab["test"] == TROPONIN
+        coll = lab.get("collected_h")
+        if coll is None:  # typical timing in training: first troponin ~0.9 h, repeats ~2.7 h apart; other labs ~1 h
+            coll = 0.93 + 2.7 * k_trop if is_trop else 1.0
+        avail = lab.get("available_h")
+        if avail is None: avail = coll + 0.9
+        k_trop += is_trop
+        labs.append(dict(lab, collected_h=coll, available_h=avail))
+    r["labs"] = labs
+    r["vitals"] = [dict(v, measured_h=1.2 * j / 5 if v.get("measured_h") is None else v["measured_h"])
+                   for j, v in enumerate(record.get("vitals") or []) if v.get("value") is not None]
+    r["imaging"] = [dict(i, ordered_h=2.6 if i.get("ordered_h") is None else i["ordered_h"]) for i in record.get("imaging") or []]
+    ecg = record.get("ecg")
+    r["ecg"] = dict(ecg, performed_h=0.75 if ecg.get("performed_h") is None else ecg["performed_h"]) if ecg else None
+    return r
+
+
+def available_at(record, cut):
+    """Only what was available by `cut` hours after presentation (labs by result time). Expects a timed() record."""
+    r = dict(record)
+    r["labs"] = [l for l in record["labs"] if l["available_h"] <= cut]
+    r["vitals"] = [v for v in record["vitals"] if v["measured_h"] <= cut]
+    r["imaging"] = [i for i in record["imaging"] if i["ordered_h"] <= cut]
+    r["ecg"] = record["ecg"] if record["ecg"] and record["ecg"]["performed_h"] <= cut else None
+    return r
 
 
 def _lab_order(lab):
@@ -247,6 +262,7 @@ def occlusions(model, record):
 
 def explain(model, record, as_of_h=None, top=6):
     """Score one record and attribute it: each driver's effect is the change in log-odds when that information is removed."""
+    record = available_at(timed(record), model.window if as_of_h is None else float(as_of_h))  # labels show only what was known then
     occ = occlusions(model, record)
     X = model.features([record] + [r for _, _, r in occ], as_of_h)
     p, p_h, p_l = model.predict_frame(X)
@@ -259,8 +275,8 @@ def explain(model, record, as_of_h=None, top=6):
 
 def missing_fields(record, as_of_h=None):
     """Key information the model would use that this record does not have yet (shown as imputed)."""
-    cut = 6 if as_of_h is None else as_of_h
-    tests = {l["test"] for l in record.get("labs") or [] if l.get("value") is not None and (l.get("available_h") or 0) <= cut}
+    record = available_at(timed(record), 6 if as_of_h is None else float(as_of_h))
+    tests = {l["test"] for l in record["labs"]}
     miss = [t for t in ["troponin", "creatinine", "haemoglobin", "sodium", "potassium", "glucose", "urea", "wbc"] if t not in tests]
     if not record.get("ecg"): miss.append("ecg")
     if not record.get("vitals"): miss.append("vitals")
