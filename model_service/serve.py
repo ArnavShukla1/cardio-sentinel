@@ -14,7 +14,7 @@ Model file: $MODEL_PATH, else models/mi_model.joblib (the real export), else mod
 (trained on made-up data by make_dev_model.py, for building the app before the export arrives).
 """
 import json, os, re, sys, warnings
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import joblib, numpy as np, pandas as pd, sklearn
@@ -103,4 +103,9 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(os.environ.get("MODEL_PORT", 8765))
     print(f"[model] serving on http://127.0.0.1:{port}")
-    HTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    # Threaded, with a deep backlog: the board scores every seeded patient at once on first load, and the plain
+    # single-threaded server (backlog 5) refused the extra connections, leaving beds stuck on "Scoring...".
+    # Prediction only reads the fitted model, so concurrent requests are safe.
+    ThreadingHTTPServer.daemon_threads = True
+    ThreadingHTTPServer.request_queue_size = 128
+    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
