@@ -7,6 +7,7 @@ import { config } from "@/backend/config";
 import { analyze } from "@/backend/rag/analyze";
 import { proposeTreatment } from "@/backend/rag/treatment";
 import { nextTest } from "@/backend/model/nextTest";
+import { seedPatients } from "@/backend/store/seed";
 import { withUpdates } from "./updates";
 
 /**
@@ -66,7 +67,8 @@ export async function rescore(patientId: string, prev?: Patient): Promise<Patien
   savePatient(after);
   dispatch(alerts); // phone push, not awaited
 
-  if (shouldRerunLlm(prev ?? before, after)) {
+  // Seeded patients get no LLM panels, so Cohere is free for live admissions (the demo paste).
+  if (!SEEDED.has(patientId) && shouldRerunLlm(prev ?? before, after)) {
     void refresh(after, "analysis", async () => {
       const [analysis, test] = await Promise.all([analyze(after), nextTest(after)]);
       return { analysis: { ...analysis, nextTest: test } };
@@ -93,6 +95,8 @@ async function refresh(scored: Patient, what: string, run: () => Promise<Partial
 
 /** The scored record: note features plus posted results (patient_report events are not scored). */
 const record = (p: Patient) => JSON.stringify([p.features, p.events.flatMap((e) => e.update ?? [])]);
+
+const SEEDED = new Set(seedPatients.map((p) => p.id));
 
 let scoring: Promise<void> | null = null;
 
