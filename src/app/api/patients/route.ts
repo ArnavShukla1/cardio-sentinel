@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     sex: null,
     admissionReason: "",
     note: body.data.note,
-    features: null,
+    record: null,
     events: [],
     reports: [],
     riskHistory: [],

@@ -1,5 +1,5 @@
 // The contract between frontend and backend. Change it in its own small PR so nobody is surprised.
-import type { PatientFeatures } from "./features";
+import type { PatientRecord } from "./record";
 
 export type RiskLevel = "low" | "elevated" | "high";
 
@@ -24,7 +24,8 @@ export interface Driver {
 export interface ModelResult {
   probability: number; // 0..1, always from the Stage 1 model, never from the LLM
   topDrivers: Driver[];
-  imputedFields: string[];
+  features: Record<string, number | null>; // the model's input columns, as computed
+  imputedFields: string[]; // columns the model got as missing
 }
 
 export interface NextTest {
@@ -82,7 +83,7 @@ export interface Patient {
   sex: "M" | "F" | null;
   admissionReason: string;
   note: string; // admission note + appended patient-reported text
-  features: PatientFeatures | null;
+  record: PatientRecord | null; // extracted from the note, shaped like the training tables
   events: TimelineEvent[];
   reports: PatientReport[];
   riskHistory: RiskPoint[];

@@ -1,7 +1,7 @@
 import type { Patient } from "@/shared/types";
 
 // Synthetic patients for the prepopulated board. Add more here; never real patient data.
-const blank = { features: null, events: [], reports: [], riskHistory: [], model: null, analysis: null, alerts: [] };
+const blank = { record: null, events: [], reports: [], riskHistory: [], model: null, analysis: null, alerts: [] };
 
 export const seedPatients: Patient[] = [
   { ...blank, id: "p1", bed: "4A", age: 71, sex: "F", admissionReason: "Pneumonia", note: "" },

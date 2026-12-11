@@ -1,12 +1,7 @@
 import { z } from "zod";
-import { PatientFeatures } from "@/shared/features";
+import { Ecg, ImagingRow, LabRow, PatientRecord, VitalRow } from "@/shared/record";
 import { config } from "@/backend/config";
 import { co, responseText, withBackoff } from "@/backend/cohere/client";
-
-// Model features plus the fields the UI needs that the model does not use.
-const Extraction = PatientFeatures.extend({
-  admission_reason: z.string().nullable().describe("Reason for admission, a few words"),
-});
 
 // Cohere's structured output rejects numeric range constraints, so they are dropped from the schema
 // sent to the model. zod still enforces them on the response in validate().
@@ -17,43 +12,68 @@ const stripUnsupported = (node: unknown): unknown =>
     : node && typeof node === "object"
       ? Object.fromEntries(Object.entries(node).filter(([k]) => !UNSUPPORTED.has(k)).map(([k, v]) => [k, stripUnsupported(v)]))
       : node;
-const JSON_SCHEMA = stripUnsupported(z.toJSONSchema(Extraction)) as Record<string, unknown>;
+const JSON_SCHEMA = stripUnsupported(z.toJSONSchema(PatientRecord)) as Record<string, unknown>;
 
-const SYSTEM = `You extract structured data from hospital admission notes.
-Only use values stated in the note. Use null for anything not stated. Never guess or infer a number.
+const SYSTEM = `You turn hospital admission notes into structured records for a heart attack risk model.
+Only use what the note states. Use null or an empty list for anything not stated. Never guess or infer a number.
+Record every measurement of a lab or vital as its own row with its time, including repeats.
 Convert every value to the unit in its field description.
-If a value was measured more than once, use the latest one unless the field description says otherwise.`;
+Map conditions and concerns to the listed categories only; leave out anything that has no matching category.`;
 
-export interface ExtractionResult {
-  features: PatientFeatures;
-  admissionReason: string | null;
+/** Note -> a record shaped like the training tables, using Cohere structured output, validated with zod. */
+export async function extractRecord(note: string): Promise<PatientRecord> {
+  const res = await withBackoff(() =>
+    co.chat(
+      {
+        model: config.chatModel,
+        temperature: 0, // same note -> same record on every run
+        messages: [
+          { role: "system", content: SYSTEM },
+          { role: "user", content: note },
+        ],
+        responseFormat: { type: "json_object", jsonSchema: JSON_SCHEMA },
+      },
+      { timeoutInSeconds: 30 }, // a hung call must not hold a bed for the SDK's default 5 minutes
+    ),
+  );
+  return validate(JSON.parse(responseText(res.message.content)));
 }
 
 /**
- * Note -> model feature schema, using Cohere chat with structured JSON output,
- * validated with the zod schema in shared/features.ts. Fields not found stay null.
+ * Keeps what is valid instead of failing the admission: a bad scalar becomes null,
+ * a bad row or list item is dropped, a bad ECG field becomes null.
  */
-export async function extractFeatures(note: string): Promise<ExtractionResult> {
-  const res = await withBackoff(() =>
-    co.chat({
-      model: config.chatModel,
-      temperature: 0, // same note -> same features on every run
-      messages: [
-        { role: "system", content: SYSTEM },
-        { role: "user", content: note },
-      ],
-      responseFormat: { type: "json_object", jsonSchema: JSON_SCHEMA },
-    }, { timeoutInSeconds: 30 }), // a hung call must not hold a bed for the SDK's default 5 minutes
-  );
-  const { admission_reason, ...features } = validate(JSON.parse(responseText(res.message.content)));
-  return { features, admissionReason: admission_reason };
-}
-
-/** A value that fails validation (wrong type, out of range) becomes null instead of failing the admission. */
-export function validate(raw: Record<string, unknown>) {
-  const first = Extraction.safeParse(raw);
-  if (first.success) return first.data;
-  const bad = new Set(first.error.issues.map((i) => String(i.path[0])));
-  const nulled = Object.fromEntries(Object.keys(Extraction.shape).map((k) => [k, bad.has(k) ? null : (raw[k] ?? null)]));
-  return Extraction.parse(nulled);
+export function validate(raw: Record<string, unknown>): PatientRecord {
+  const keep = <T>(s: z.ZodType<T>, v: unknown): T | null => {
+    const r = s.safeParse(v);
+    return r.success ? r.data : null;
+  };
+  const rows = <T>(s: z.ZodType<T>, v: unknown): T[] =>
+    Array.isArray(v) ? v.map((x) => keep(s, x)).filter((x): x is T => x !== null) : [];
+  const shape = PatientRecord.shape;
+  const e = raw.ecg && typeof raw.ecg === "object" ? (raw.ecg as Record<string, unknown>) : null;
+  const ecgField = (k: Exclude<keyof typeof Ecg.shape, "hours">) => keep<string | null>(Ecg.shape[k], e?.[k]);
+  return {
+    age: keep(shape.age, raw.age),
+    sex: keep(shape.sex, raw.sex),
+    admission_reason_text: keep(shape.admission_reason_text, raw.admission_reason_text),
+    admission_reasons: rows(shape.admission_reasons.element, raw.admission_reasons),
+    comorbidities: rows(shape.comorbidities.element, raw.comorbidities),
+    complaint_text: keep(z.string(), raw.complaint_text) ?? "",
+    labs: rows(LabRow, raw.labs),
+    vitals: rows(VitalRow, raw.vitals),
+    imaging: rows(ImagingRow, raw.imaging),
+    ecg:
+      e && keep(Ecg.shape.hours, e.hours) !== null
+        ? {
+            hours: e.hours as number,
+            rhythm: ecgField("rhythm"),
+            st_segment: ecgField("st_segment"),
+            t_wave: ecgField("t_wave"),
+            q_wave: ecgField("q_wave"),
+            affected_region: ecgField("affected_region"),
+            conduction_abnormality: ecgField("conduction_abnormality"),
+          }
+        : null,
+  };
 }
