@@ -208,38 +208,26 @@
     "analysis": {
       "whyMi": [
         {
-          "text": "The guideline states that a diagnosis of acute myocardial infarction is appropriate if myocardial ischemia is present clinically or detected by ECG changes together with myocardial injury, manifested by a rising and/or falling pattern of troponin values. Patient: ECG: no ischaemic changes",
+          "text": "Troponin above the 99th percentile upper reference limit, with symptoms of acute myocardial ischemia. Patient: Troponin: 180 ng/L",
           "citations": [
             {
-              "text": "If myocardial ischemia is present clinically or detected by ECG changes together with myocardial injury, manifested by a rising and/or falling pattern of cTn values, a diagnosis of acute MI is appropriate.",
-              "sourceId": "udmi-2018#15",
-              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 6",
-              "passage": "Onset of myocardial ischemia is the initial step in the development of MI and results from an imbalance between oxygen supply and demand. Myocardial ischemia in a clinical setting can most often be identified from the patient's history and from the ECG. Possible ischemic symptoms include various combinations of chest, upper extremity, mandibular, or epigastric discomfort during exertion or at rest, or an ischemic equivalent such as dyspnea or fatigue. Often, the discomfort is diffuse; not localized, nor positional, nor affected by movement of the region. However, these symptoms are not specific for myocardial ischemia and can be observed in other conditions such as gastrointestinal, neurological, pulmonary, or musculoskeletal complaints. MI may occur with atypical symptoms such as palpitations or cardiac arrest, or even without symptoms.12 Very brief episodes of ischemia too short to cause necrosis can also cause cTn release and elevations. The involved myocytes can subsequently die due to apoptosis.42\n\nIf myocardial ischemia is present clinically or detected by ECG changes together with myocardial injury, manifested by a rising and/or falling pattern of cTn values, a diagnosis of acute MI is appropriate. If myocardial ischemia is not present clinically, then elevated cTn levels may be indicative of acute myocardial injury if the pattern of values is rising and/or falling, or related to more chronic ongoing injury if the pattern is unchanging.14 Similar considerations are relevant when evaluating events that are potentially related to procedures that may cause myocardial injury and/or MI. Additional evaluations may lead to a need for the initial diagnosis to be revised.\n\nPatients with suspected acute coronary syndrome (ACS) that are ruled out for MI with normal cardiac biomarker values (≤99th percentile URL) may have unstable angina or an alternative diagnosis. These patients should be evaluated and treated accordingly.11,43\n\nNovember 13, 2018 e623"
+              "text": "Detection of a rise and/or fall of cTn values with at least 1 value above the 99th percentile URL and with at least 1 of the following: Symptoms of acute myocardial ischemia;",
+              "sourceId": "udmi-2018#19",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 7",
+              "passage": "Detection of a rise and/or fall of cTn values with at least 1 value above the 99th percentile URL and with at least 1 of the following:\n*   Symptoms of acute myocardial ischemia;\n*   New ischemic ECG changes;\n*   Development of pathological Q waves;\n*   Imaging evidence of new loss of viable myocardium or new regional wall motion abnormality in a pattern consistent with an ischemic etiology;\n*   Identification of a coronary thrombus by angiography including intracoronary imaging or by autopsy.*\n\ncTn indicates cardiac troponin; ECG, electrocardiogram; URL, upper reference limit.\n*Postmortem demonstration of an atherothrombus in the artery supplying the infarcted myocardium, or a macroscopically large circumscribed area of necrosis with or without intramyocardial hemorrhage, meets the type 1 MI criteria regardless of cTn values.\n\ne624 November 13, 2018\n\n**Table 1. Reasons for the Elevation of Cardiac Troponin Values Because of Myocardial Injury**\n\n<table><tr><td>Myocardial injury related to acute myocardial ischemia</td></tr><tr><td>Atherosclerotic plaque disruption with thrombosis</td></tr><tr><td>Myocardial injury related to acute myocardial ischemia because of oxygen supply/demand imbalance</td></tr><tr><td>Reduced myocardial perfusion, eg,</td></tr><tr><td>• Coronary artery spasm, microvascular dysfunction</td></tr><tr><td>• Coronary embolism</td></tr><tr><td>• Coronary artery dissection</td></tr><tr><td>• Sustained bradyarrhythmia</td></tr><tr><td>• Hypotension or shock</td></tr><tr><td>• Respiratory failure</td></tr><tr><td>• Severe anemia</td></tr><tr><td>Increased myocardial oxygen demand, eg,</td></tr><tr><td>• Sustained tachyarrhythmia</td></tr><tr><td>• Severe hypertension with or without left ventricular hypertrophy</td></tr><tr><td>Other causes of myocardial injury</td></tr><tr><td>Cardiac conditions, eg,</td></tr><tr><td>• Heart failure</td></tr><tr><td>• Myocarditis</td></tr><tr><td>• Cardiomyopathy (any type)</td></tr><tr><td>• Takotsubo syndrome</td></tr><tr><td>• Coronary revascularization procedure</td></tr><tr><td>• Cardiac procedure other than revascularization</td></tr><tr><td>• Catheter ablation</td></tr><tr><td>• Defibrillator shocks</td></tr><tr><td>• Cardiac contusion</td></tr><tr><td>Systemic conditions, eg,</td></tr><tr><td>• Sepsis, infectious disease</td></tr><tr><td>• Chronic kidney disease</td></tr><tr><td>• Stroke, subarachnoid hemorrhage</td></tr><tr><td>• Pulmonary embolism, pulmonary hypertension</td></tr><tr><td>• Infiltrative diseases, eg, amyloidosis, sarcoidosis</td></tr><tr><td>• Chemotherapeutic agents</td></tr><tr><td>• Critically ill patients</td></tr><tr><td>• Strenuous exercise</td></tr></table>\n\nFor a more comprehensive listing, see references 39–41.\n\nIt is essential to integrate the ECG findings with the aim of classifying type 1 MI into STEMI or NSTEMI in order to establish the appropriate treatment according to current Guidelines.46,47"
             }
           ]
         }
       ],
-      "whyNotMi": [
-        {
-          "text": "Troponin T elevations can sometimes originate from skeletal muscle injury. Patient: Troponin: 14 ng/L",
-          "citations": [
-            {
-              "text": "Biochemical data indicate that injured skeletal muscle expresses proteins that are detected by the cTnT assay, leading to some situations where elevations of cTnT could emanate from skeletal muscle.",
-              "sourceId": "udmi-2018#13",
-              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 6",
-              "passage": "Cardiac troponin I (cTnI) and T (cTnT) are components of the contractile apparatus of myocardial cells and are expressed almost exclusively in the heart.21,22 Increases in cTnI values have not been reported to occur following injury to noncardiac tissues. The situation is more complex for cTnT. Biochemical data indicate that injured skeletal muscle expresses proteins that are detected by the cTnT assay, leading to some situations where elevations of cTnT could emanate from skeletal muscle.23–27 Recent data suggest that the frequency of such elevations in the absence of ischemic heart disease may be higher than originally thought.28,29 cTnI and cTnT are the preferred biomarkers for the evaluation of myocardial injury,12,21,22,30 and high-sensitivity (hs)–cTn assays are recommended for routine clinical use.22 Other biomarkers, for example, wwm (CK-MB), are less sensitive and less specific.31 Myocardial injury is defined as being present when blood levels of cTn are increased above the 99th percentile upper reference limit (URL).12,21,22,30 The injury may be acute, as evidenced by a newly detected dynamic rising and/or falling pattern of cTn values above the 99th percentile URL, or chronic, in the setting of persistently elevated cTn levels."
-            }
-          ]
-        }
-      ],
+      "whyNotMi": [],
       "nextTest": {
         "test": "Repeat troponin",
-        "ifHigh": 0.9119777853208689,
-        "ifNormal": 0.004445281695809046
+        "ifHigh": 0.8925955362512388,
+        "ifNormal": 0.01024028182919204
       },
       "actions": [
         {
-          "text": "Serial ECGs are reasonable for patients with an initial nondiagnostic ECG. Patient: ECG: no ischaemic changes",
+          "text": "Serial ECGs are reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG. Patient: ECG: T-wave Inverted, lateral leads",
           "citations": [
             {
               "text": "Recording several standard ECGs with fixed electrode positions at 15-30 minute intervals for the initial 1-2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.",
@@ -250,20 +238,67 @@
           ]
         },
         {
-          "text": "A rising and/or falling pattern of cTn values is needed to distinguish acute injury from chronic conditions. Patient: Troponin: 14 ng/L",
+          "text": "Further information such as renal function, myocardial perfusion studies, coronary angiography, or CMR may be required to better understand the cause of deviant cTn values. Patient: Troponin: 180 ng/L",
           "citations": [
             {
-              "text": "The demonstration of a rising and/or falling pattern is needed to distinguish acute injury from chronic conditions associated with structural heart disease that can have chronic increases of cTn values.",
-              "sourceId": "udmi-2018#63",
-              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 20",
-              "passage": "The demonstration of a rising and/or falling pattern is needed to distinguish acute injury from chronic conditions associated with structural heart disease that can have chronic increases of cTn values. For example, patients with renal failure99,143,144 or LV hypertrophy145 can have significant chronic increases in cTn values. These increases can be marked but do not change acutely during serial sampling. However, a falling pattern may take longer to be observed in patients with a high pretest risk of MI who present late after symptom onset.146 These patients who have cTn values on the downslope of the time–concentration curve have a slow decline in values (Figure 7). Thus, detecting a changing pattern over short periods of time may be difficult.117 Depending on the extent of myocardial injury, cTn values may remain above the 99th percentile URL for a longer period of time.22,23 An increased cTn value above the 99th percentile URL, with or without a dynamic change of values, or in the absence of clinical evidence of ischemia, should prompt a search for other diagnoses associated with myocardial injury, as shown in Table 1."
+              "text": "However, further information-such as renal function, myocardial perfusion studies, coronary angiography, or CMR-is often required to better understand the cause of deviant cTn values.",
+              "sourceId": "udmi-2018#45",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 15",
+              "passage": "In the context of an acutely decompensated HF presentation, cTn should always be promptly measured and the ECG recorded, with the goal of identifying or excluding myocardial ischemia as the precipitant. In this setting, elevated cTn values should be interpreted with a high level of suspicion for type 1 MI if a significant rise and/or fall of the marker is seen, especially if it is accompanied by chest discomfort or other symptoms suggestive of myocardial ischemia, and/or if new ischemic ECG changes or loss of myocardial function on noninvasive testing are found. Shortness of breath, the cardinal symptom of acutely decompensated HF, may be an ischemic equivalent, but in the absence of corroborating evidence for a coronary mechanism, caution is advised in its interpretation. Coronary artery anatomy may be known and this knowledge may be used to interpret abnormal cTn results. However, further information—such as renal function, myocardial perfusion studies, coronary angiography, or CMR—is often required to better understand the cause of deviant cTn values."
+            }
+          ]
+        },
+        {
+          "text": "Sampling beyond 6 hours may be required in high-risk patients to establish the diagnosis of an acute MI. Patient: Diabetes: comorbidity",
+          "citations": [
+            {
+              "text": "Sampling beyond 6 hours may be required if further ischemic episodes occur, or in high-risk patients.",
+              "sourceId": "udmi-2018#61",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 19",
+              "passage": "The sampling interval will impact the clinical cut-off at baseline and what is determined to be a pathological rise and/or fall of the biomarker. Sampling beyond 6 hours may be required if further ischemic episodes occur, or in high-risk patients. To establish the diagnosis of an acute MI, a rise and/or fall in cTn values with at least 1 value above the 99th percentile URL is required, coupled with a high clinical and/or ECG likelihood of myocardial ischemia. hs-cTn assays shorten the time to diagnosis in many patients to within 3 hours of onset of symptoms, but there are still some patients who may rule-in late (at 6 hours). 131 Furthermore, some patients with acute myocardial injury presenting late after the onset of acute MI (>12–18 hours) and who are on the downslope of the time–concentration curve may require longer periods of time for a changing pattern to be detected. 131 In addition, it should be noted that with the implementation of cTn and hs-cTn assays, the frequency of unstable angina will decrease and the diagnosis of NSTEMI will increase. 132,133 The magnitude of these changes using hs-cTn assays have been reported in the range of 18% to 30%. 134 Assuming proper timing of symptoms, acute ischemia should result in a change in hs-cTn; however, there may be patients in whom it is difficult to ascertain the timing of symptom onset. Thus, despite typical chest discomfort, these patients may have hs-cTn values that are not elevated. Other patients with symptoms suggestive of unstable angina may have increased hs-cTn values as a result of structural heart disease with or without acute myocardial ischemia. This latter group may be particularly difficult to distinguish from patients presenting with late NSTEMI with a slow decline in troponin values that can be observed in late presenters. 131 Finally, some patients may manifest a changing pattern of troponin values with a magnitude that does not exceed the delta suggested for diagnosis or who fail to manifest a value greater than the 99th percentile URL. This is a group of patients that deserves close scrutiny because they may be at high risk. The triage of these patients can only be accomplished based on clinical evaluation."
             }
           ]
         }
       ],
-      "generatedAt": "2026-12-11T14:55:47.693Z"
+      "generatedAt": "2026-12-11T17:35:19.781Z"
     },
-    "treatmentPlan": []
+    "treatmentPlan": [
+      {
+        "treatment": {
+          "text": "Use ticagrelor over clopidogrel as part of a DAPT regimen for patients with medically managed ACS without coronary revascularization.",
+          "citations": [
+            {
+              "text": "6. We suggest ticagrelor over clopidogrel (in addition to ASA) as part of a DAPT regimen for patients with medically managed ACS without coronary revascularization (Weak Recommendation; Low-Quality Evidence).",
+              "sourceId": "antiplatelet-2023#26",
+              "source": "2023 CCS/CAIC Focused Update: Antiplatelet Therapy, p. 9",
+              "passage": "5. We recommend clopidogrel over prasugrel (in addition to ASA) as part of a DAPT regimen for patients with medically managed ACS **without** coronary revascularization (Strong Recommendation; Moderate-Quality Evidence).\n\n6. We suggest ticagrelor over clopidogrel (in addition to ASA) as part of a DAPT regimen for patients with medically managed ACS **without** coronary revascularization (Weak Recommendation; Low-Quality Evidence).\n\n**Values and preferences:** We value a patient-centric shared-decision making approach weighing the risks of bleeding vs ischemic events in deciding on type and duration of P2Y$_{12}$ inhibitor-based DAPT.\n\n**Practical tips:**\n\n*   These recommendations should apply to medically-managed patients with type 1 MI, because there are insufficient data to determine the optimal therapy for type 2 MI patients (Fig. 5).\n*   There is no direct evidence from RCTs to guide DAPT after a MI with nonobstructive CAD or spontaneous coronary artery dissection.\n*   In selected patients with low bleeding risk, high ischemic risk, and previous MI treated without revascularization and severe coronary disease, extending ticagrelor-based DAPT to 3 years can be considered in clinical practice (because of recurrent ischemic events in this population); however, the panel believes that there was insufficient evidence to make a definitive recommendation on this clinical question."
+            }
+          ]
+        },
+        "benefit": {
+          "text": "Ticagrelor reduced the primary composite of CV death, MI, or stroke compared with clopidogrel in a secondary analysis of the PLATO trial.",
+          "citations": [
+            {
+              "text": "a secondary analysis of the Platelet Inhibition and Patient Outcomes (PLATO) trial including patients who were intended for a noninvasive management showed a consistent reduction in the primary composite of CV death, MI, or stroke with ticagrelor compared with clopidogrel in this key subgroup.",
+              "sourceId": "antiplatelet-2023#25",
+              "source": "2023 CCS/CAIC Focused Update: Antiplatelet Therapy, p. 9",
+              "passage": "including in patients aged 75 years or older who received 5 mg daily of prasugrel (HR, 2.1% vs 1.7%; HR, 1.28; 95% CI, 0.95-1.73)$^{42}$ (Fig. 5). As such, we maintain our recommendations in favour of clopidogrel over prasugrel in this patient population with support from the results of our systematic review (Supplemental Appendix S6). In Canada, prasugrel is not recommended in patients with ACS treated without PCI and in patients 75 years of age or older or in patients with a body weight < 60 kg (because of the increased risk of major bleeding). Prasugrel is contraindicated in patients with a known history of transient ischemic attack or stroke.\n\nWith respect to a ticagrelor-based DAPT strategy in this population, a secondary analysis of the Platelet Inhibition and Patient Outcomes (PLATO) trial including patients who were intended for a noninvasive management showed a consistent reduction in the primary composite of CV death, MI, or stroke with ticagrelor compared with clopidogrel in this key subgroup.$^{43}$ As well, participants from PLATO showed a consistent treatment effect with ticagrelor compared with clopidogrel in an analysis focused on the treatment actually received (medical therapy alone or PCI) in non-ST-elevation ACS (NSTEACS).$^{44}$ Although the benefit appeared consistent when ticagrelor was used over clopidogrel in non-revascularized ACS patients (Fig. 5), the certainty of evidence of these results is low because of the post hoc, exploratory nature of these subgroup analyses on the basis of a post-randomization variable (Supplemental Appendix S6). This consideration is now reflected as a change in the strength of our current recommendations compared with previous recommendations. Treatment decisions regarding the choice of APT in medically managed ACS patients need to be guided by clinical evidence (Fig. 5).\n\n**RECOMMENDATION**"
+            }
+          ]
+        },
+        "caution": {
+          "text": "Ticagrelor is not recommended in patients with ACS treated without PCI and in patients 75 years of age or older or in patients with a body weight < 60 kg (because of the increased risk of major bleeding).",
+          "citations": [
+            {
+              "text": "In Canada, prasugrel is not recommended in patients with ACS treated without PCI and in patients 75 years of age or older or in patients with a body weight < 60 kg (because of the increased risk of major bleeding).",
+              "sourceId": "antiplatelet-2023#25",
+              "source": "2023 CCS/CAIC Focused Update: Antiplatelet Therapy, p. 9",
+              "passage": "including in patients aged 75 years or older who received 5 mg daily of prasugrel (HR, 2.1% vs 1.7%; HR, 1.28; 95% CI, 0.95-1.73)$^{42}$ (Fig. 5). As such, we maintain our recommendations in favour of clopidogrel over prasugrel in this patient population with support from the results of our systematic review (Supplemental Appendix S6). In Canada, prasugrel is not recommended in patients with ACS treated without PCI and in patients 75 years of age or older or in patients with a body weight < 60 kg (because of the increased risk of major bleeding). Prasugrel is contraindicated in patients with a known history of transient ischemic attack or stroke.\n\nWith respect to a ticagrelor-based DAPT strategy in this population, a secondary analysis of the Platelet Inhibition and Patient Outcomes (PLATO) trial including patients who were intended for a noninvasive management showed a consistent reduction in the primary composite of CV death, MI, or stroke with ticagrelor compared with clopidogrel in this key subgroup.$^{43}$ As well, participants from PLATO showed a consistent treatment effect with ticagrelor compared with clopidogrel in an analysis focused on the treatment actually received (medical therapy alone or PCI) in non-ST-elevation ACS (NSTEACS).$^{44}$ Although the benefit appeared consistent when ticagrelor was used over clopidogrel in non-revascularized ACS patients (Fig. 5), the certainty of evidence of these results is low because of the post hoc, exploratory nature of these subgroup analyses on the basis of a post-randomization variable (Supplemental Appendix S6). This consideration is now reflected as a change in the strength of our current recommendations compared with previous recommendations. Treatment decisions regarding the choice of APT in medically managed ACS patients need to be guided by clinical evidence (Fig. 5).\n\n**RECOMMENDATION**"
+            }
+          ]
+        }
+      }
+    ]
   },
   "p7": {
     "analysis": {
