@@ -93,16 +93,16 @@ export function CareTeamVoiceComposer({
   return (
     <form
       onSubmit={handleSend}
-      className="border-t-2 border-stone-900 bg-white px-6 py-4 shadow-[0_-8px_24px_rgba(0,0,0,0.06)]"
+      className="border-t border-[#e8d6cf] bg-[#fffbf9] px-6 py-4 shadow-[0_-8px_24px_rgba(60,36,28,0.06)]"
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-stone-900">Voice note to Bed {bed}</span>
+        <span className="text-sm font-semibold text-[#241a17]">Voice note to Bed {bed}</span>
         <div className="flex items-center gap-2">
           <select
             aria-label="Sender role"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className="h-8 rounded-lg border border-stone-300 bg-white px-2 text-xs font-medium text-stone-800"
+            className="h-8 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2 text-xs font-medium text-[#3c241c]"
           >
             <option value="Your doctor">Your doctor</option>
             <option value="Your nurse">Your nurse</option>
@@ -113,7 +113,7 @@ export function CareTeamVoiceComposer({
               type="button"
               onClick={onClose}
               aria-label="Close voice note"
-              className="rounded-md px-2 py-1 text-xs text-stone-500 hover:bg-stone-100"
+              className="rounded-md px-2 py-1 text-xs text-[#6b5852] hover:bg-[#f5e5df]"
             >
               ✕
             </button>
@@ -127,8 +127,8 @@ export function CareTeamVoiceComposer({
           onClick={() => (rec.state === "recording" ? rec.stop() : rec.start())}
           className={`h-10 shrink-0 rounded-lg px-3.5 text-xs font-semibold transition ${
             rec.state === "recording"
-              ? "bg-[#c83322] text-white"
-              : "border border-stone-300 bg-stone-50 text-stone-900 hover:bg-stone-100"
+              ? "bg-[#b42318] text-white"
+              : "border border-[#dfcac2] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
           }`}
         >
           {rec.state === "recording" ? `Stop (${rec.seconds}s)` : "Record"}
@@ -143,17 +143,17 @@ export function CareTeamVoiceComposer({
               ? "Transcribing recording…"
               : "Record or type a plain-language update (auto-translated to patient's tablet language)…"
           }
-          className="w-full rounded-lg border border-stone-300 bg-white p-2.5 text-sm text-stone-900 focus:border-blue-600 focus:outline-none"
+          className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-2.5 text-sm text-[#241a17] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
         />
       </div>
 
       {rec.state === "blocked" && (
-        <p className="mt-2 text-xs font-medium text-red-700">Microphone unavailable or blocked. Type the update instead.</p>
+        <p className="mt-2 text-xs font-medium text-[#b42318]">Microphone unavailable or blocked. Type the update instead.</p>
       )}
-      {error && <p className="mt-2 text-xs font-medium text-red-700">{error}</p>}
+      {error && <p className="mt-2 text-xs font-medium text-[#b42318]">{error}</p>}
 
       {sentMsg && (
-        <div className="mt-2 rounded-lg bg-[#eef5f0] px-3 py-2 text-xs text-[#245c39]">
+        <div className="mt-2 rounded-lg bg-[#edf6f0] px-3 py-2 text-xs text-[#275e3e]">
           <b>Delivered ({sentMsg.language}):</b> {sentMsg.translatedText}
         </div>
       )}
@@ -162,7 +162,7 @@ export function CareTeamVoiceComposer({
         <button
           type="submit"
           disabled={(!text.trim() && !wavBase64) || sending || transcribing}
-          className="h-10 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-45"
+          className="h-10 rounded-lg bg-[#8e4a36] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#783c2a] disabled:opacity-45"
         >
           {sending ? "Translating & sending…" : "Send to patient tablet"}
         </button>

@@ -36,9 +36,9 @@ function BedSvg({
             width="108"
             height="44"
             rx="8"
-            fill="rgba(255,255,255,0.45)"
-            stroke="#bbb9b2"
-            strokeWidth="1.6"
+            fill="rgba(255,251,249,0.55)"
+            stroke="#cbb6ae"
+            strokeWidth="1.5"
             strokeDasharray="5 3.5"
           />
           <rect
@@ -48,8 +48,8 @@ function BedSvg({
             height="32"
             rx="4.5"
             fill="none"
-            stroke="#c4c2bb"
-            strokeWidth="1.3"
+            stroke="#d4c1ba"
+            strokeWidth="1.2"
           />
         </g>
       </svg>
@@ -87,17 +87,17 @@ function BedSvg({
         {/* Headboard against outer wall */}
         <rect x="2" y="5" width="6" height="44" rx="2.5" fill={headFill} />
         {/* Mattress frame */}
-        <rect x="9" y="5" width="103" height="44" rx="7" fill="#ffffff" stroke="#d4d2cb" strokeWidth="1.25" />
+        <rect x="9" y="5" width="103" height="44" rx="7" fill="#fffbf9" stroke="#dbc8c1" strokeWidth="1.25" />
         {/* Side safety rails */}
-        <line x1="20" y1="3" x2="60" y2="3" stroke="#a8a59e" strokeWidth="1.8" strokeLinecap="round" />
-        <line x1="20" y1="51" x2="60" y2="51" stroke="#a8a59e" strokeWidth="1.8" strokeLinecap="round" />
+        <line x1="20" y1="3" x2="60" y2="3" stroke="#b59d95" strokeWidth="1.8" strokeLinecap="round" />
+        <line x1="20" y1="51" x2="60" y2="51" stroke="#b59d95" strokeWidth="1.8" strokeLinecap="round" />
         {/* Pillow */}
-        <rect x="15" y="11" width="21" height="32" rx="4" fill="#f5f4f0" stroke="#dddbd5" strokeWidth="1" />
+        <rect x="15" y="11" width="21" height="32" rx="4" fill="#f7ebe6" stroke="#e4d1ca" strokeWidth="1" />
         {/* Risk-tinted blanket + folded white sheet cuff */}
         <rect x="41" y="9" width="67" height="36" rx="5.5" fill={sheetFill} stroke={sheetStroke} strokeWidth="1" />
-        <rect x="41" y="9" width="8" height="36" rx="2" fill="#ffffff" opacity="0.85" />
+        <rect x="41" y="9" width="8" height="36" rx="2" fill="#fffbf9" opacity="0.85" />
         {/* Subtle footboard */}
-        <rect x="108.5" y="14" width="2" height="26" rx="1" fill="#dddbd5" />
+        <rect x="108.5" y="14" width="2" height="26" rx="1" fill="#e4d1ca" />
       </g>
     </svg>
   );
@@ -146,31 +146,31 @@ export function PasteNoteModal({
         aria-labelledby="admit-title"
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
-        className="w-full max-w-xl rounded-2xl bg-white p-5 shadow-xl"
+        className="w-full max-w-xl rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 shadow-xl"
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="admit-title" className="text-base font-semibold text-stone-900">
+          <h2 id="admit-title" className="text-base font-semibold text-[#241a17]">
             Admit from admission note
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-lg px-2 py-1 text-stone-500 hover:bg-stone-100"
+            className="rounded-lg px-2 py-1 text-[#6b5852] hover:bg-[#f5e5df]"
           >
             ✕
           </button>
         </div>
 
         <div className="mb-3 flex flex-col gap-1.5">
-          <label htmlFor="admit-bed" className="text-xs font-semibold text-stone-600">
+          <label htmlFor="admit-bed" className="text-xs font-semibold text-[#6b5852]">
             Bed
           </label>
           <select
             id="admit-bed"
             value={bed}
             onChange={(e) => setBed(e.target.value)}
-            className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900"
+            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-sm text-[#241a17]"
           >
             {openBeds.map((b) => (
               <option key={b} value={b}>
@@ -181,7 +181,7 @@ export function PasteNoteModal({
         </div>
 
         <div className="mb-3 flex flex-col gap-1.5">
-          <label htmlFor="admit-note" className="text-xs font-semibold text-stone-600">
+          <label htmlFor="admit-note" className="text-xs font-semibold text-[#6b5852]">
             Free-text admission note
           </label>
           <textarea
@@ -190,12 +190,12 @@ export function PasteNoteModal({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Paste a free-text admission note to extract features and score MI risk…"
-            className="w-full rounded-lg border border-stone-300 bg-white p-3 font-mono text-xs text-stone-900 focus:border-blue-600 focus:outline-none"
+            className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-3 font-mono text-xs text-[#241a17] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
           />
         </div>
 
         {error && (
-          <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+          <p className="mb-3 rounded-lg bg-[#fdeceb] px-3 py-2 text-xs font-medium text-[#b42318]">
             {error}
           </p>
         )}
@@ -204,14 +204,14 @@ export function PasteNoteModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#3c241c] hover:bg-[#f5e5df]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!note.trim() || !bed || submitting}
-            className="h-10 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-45"
+            className="h-10 rounded-lg bg-[#8e4a36] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#783c2a] disabled:opacity-45"
           >
             {submitting ? "Extracting & scoring…" : "Admit & score"}
           </button>
@@ -263,11 +263,11 @@ export function UnitBoard({
           type="button"
           onClick={() => onAdmitClick?.(bed)}
           aria-label={`Bed ${bed}, open, click to admit from note`}
-          className={`group cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border border-dashed border-stone-300/90 bg-white/55 px-3 py-2.5 text-left text-stone-500 transition hover:border-stone-500 hover:bg-white hover:text-stone-900 @[460px]:min-h-[112px]`}
+          className={`group cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border border-dashed border-[#d8c3bb] bg-[#fffbf9]/65 px-3 py-2.5 text-left text-[#7b6760] transition hover:border-[#8e4a36] hover:bg-[#fffbf9] hover:text-[#3e1d13] @[460px]:min-h-[112px]`}
         >
           <div className="flex min-w-0 items-center justify-between gap-1.5">
-            <span className="font-mono text-xs font-semibold text-stone-500">{bed}</span>
-            <span className="text-[11px] font-medium text-stone-400">Open</span>
+            <span className="font-mono text-xs font-semibold text-[#6b5852]">{bed}</span>
+            <span className="text-[11px] font-medium text-[#9a867f]">Open</span>
           </div>
           <div
             className={`flex min-w-0 items-end justify-between gap-2 ${
@@ -275,7 +275,7 @@ export function UnitBoard({
             }`}
           >
             <BedSvg side={side} tier={null} empty />
-            <span className="shrink-0 text-xs font-medium text-stone-500 transition group-hover:text-stone-900">
+            <span className="shrink-0 text-xs font-medium text-[#6b5852] transition group-hover:text-[#8e4a36]">
               + Admit
             </span>
           </div>
@@ -293,20 +293,20 @@ export function UnitBoard({
 
     const surface =
       tier === "high"
-        ? "bg-[#fef7f6] border-[#e6c4be]"
+        ? "bg-[#fff8f7] border-[#e5b3ae]"
         : tier === "elevated"
-        ? "bg-[#fefbf3] border-[#e7d4ab]"
-        : "bg-white border-stone-300/80";
+        ? "bg-[#fffbf2] border-[#e5ce98]"
+        : "bg-[#fffbf9] border-[#e4d2ca]";
     const pctColor =
-      tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-stone-900";
+      tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
     const tierTextColor =
       tier === "high"
         ? "text-[#b42318]"
         : tier === "elevated"
         ? "text-[#9a5b00]"
         : tier === "low"
-        ? "text-[#2d6344]"
-        : "text-stone-500";
+        ? "text-[#275e3e]"
+        : "text-[#6b5852]";
 
     return (
       <button
@@ -314,19 +314,19 @@ export function UnitBoard({
         type="button"
         onClick={() => onSelect?.(p.id)}
         aria-label={`Bed ${bed}, ${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
-        className={`cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition hover:border-stone-400 @[460px]:min-h-[112px] ${surface} ${
-          selected ? "border-stone-900 ring-1 ring-stone-900" : ""
+        className={`cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition hover:border-[#b99c92] @[460px]:min-h-[112px] ${surface} ${
+          selected ? "border-[#3c241c] ring-1 ring-[#3c241c]" : ""
         }`}
       >
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="shrink-0 rounded bg-stone-900/[0.06] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-stone-700">
+          <span className="shrink-0 rounded bg-[#f4e4de] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#4a322a]">
             {bed}
           </span>
-          <span className="min-w-0 flex-1 truncate text-xs font-medium text-stone-900 @[460px]:text-[13px]">
+          <span className="min-w-0 flex-1 truncate text-xs font-medium text-[#241a17] @[460px]:text-[13px]">
             {p.age != null ? `${p.age}${p.sex ?? ""} · ` : ""}
             {p.admissionReason || "Admitted"}
           </span>
-          {isNew && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" title="New update" />}
+          {isNew && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8e4a36]" title="New update" />}
           {alerts.length > 0 && (
             <span
               className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-tight ${
@@ -360,7 +360,7 @@ export function UnitBoard({
             <span className={`mt-1 flex items-center gap-1 text-[11px] font-medium ${tierTextColor}`}>
               <span>{tier ? TIER_LABEL[tier] : "Scoring"}</span>
               {Math.abs(delta) >= 0.5 && (
-                <span className={`font-mono ${delta > 0 ? "text-[#b42318]" : "text-blue-700"}`}>
+                <span className={`font-mono ${delta > 0 ? "text-[#b42318]" : "text-[#275e3e]"}`}>
                   {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
                 </span>
               )}
@@ -374,22 +374,22 @@ export function UnitBoard({
   return (
     <div className="flex min-w-0 flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[15px] font-semibold tracking-tight text-stone-900">Ward 4/5</h2>
-        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-stone-600">
+        <h2 className="text-[15px] font-semibold tracking-tight text-[#241a17]">Ward 4/5</h2>
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#6b5852]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
-            <span className="font-mono font-semibold text-stone-900">{counts.high}</span> High
+            <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> High
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#b54708]" />
-            <span className="font-mono font-semibold text-stone-900">{counts.elevated}</span> Elevated
+            <span className="font-mono font-semibold text-[#241a17]">{counts.elevated}</span> Elevated
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#3d6b52]" />
-            <span className="font-mono font-semibold text-stone-900">{counts.low}</span> Low
+            <span className="h-1.5 w-1.5 rounded-full bg-[#275e3e]" />
+            <span className="font-mono font-semibold text-[#241a17]">{counts.low}</span> Low
           </span>
           {counts.unscored > 0 && (
-            <span className="text-stone-500">{counts.unscored} Scoring…</span>
+            <span className="text-[#6b5852]">{counts.unscored} Scoring…</span>
           )}
         </div>
       </div>
@@ -398,16 +398,16 @@ export function UnitBoard({
       <div
         role="region"
         aria-label="Ward 4/5 floorplan"
-        className="grid min-w-0 grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] rounded-xl border border-stone-300/90 bg-[#eae8e2] p-2 @[480px]:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)]"
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] rounded-xl border border-[#e4cfc7] bg-[#f3e3dc] p-2 @[480px]:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)]"
       >
         <div className="grid min-w-0 grid-rows-4 gap-2">{westBeds.map((b) => renderRoom(b, "west"))}</div>
 
         <div aria-hidden="true" className="relative flex flex-col items-center justify-between py-3">
-          <div className="z-10 flex flex-col items-center gap-1 rounded border border-stone-300/80 bg-[#f6f5f2] px-1 py-1.5 text-[8px] font-semibold tracking-wider text-stone-600 @[480px]:text-[9px]">
-            <span className={`h-1.5 w-1.5 rounded-full ${openAlertCount > 0 ? "bg-[#b42318]" : "bg-[#3d6b52]"}`} />
+          <div className="z-10 flex flex-col items-center gap-1 rounded border border-[#e4cfc7] bg-[#fffbf9] px-1 py-1.5 text-[8px] font-semibold tracking-wider text-[#6b5852] @[480px]:text-[9px]">
+            <span className={`h-1.5 w-1.5 rounded-full ${openAlertCount > 0 ? "bg-[#b42318]" : "bg-[#275e3e]"}`} />
             <span>NURSES</span>
           </div>
-          <span className="select-none text-[9px] font-medium tracking-[0.2em] text-stone-400 [writing-mode:vertical-rl] rotate-180 @[480px]:text-[10px]">
+          <span className="select-none text-[9px] font-medium tracking-[0.2em] text-[#9b847c] [writing-mode:vertical-rl] rotate-180 @[480px]:text-[10px]">
             HALLWAY
           </span>
           <span />
@@ -422,7 +422,7 @@ export function UnitBoard({
             {openAlertCount} unacknowledged alert{openAlertCount > 1 ? "s" : ""}
           </span>
         ) : (
-          <span className="text-xs font-medium text-stone-500">
+          <span className="text-xs font-medium text-[#6b5852]">
             {WARD_BEDS.length - counts.open}/{WARD_BEDS.length} beds occupied
           </span>
         )}
@@ -431,7 +431,7 @@ export function UnitBoard({
           <button
             type="button"
             onClick={() => onAdmitClick?.(firstOpen)}
-            className="h-9 rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 transition hover:border-stone-400 hover:bg-stone-50"
+            className="h-9 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-xs font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
           >
             + Admit to {firstOpen}
           </button>

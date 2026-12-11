@@ -45,7 +45,7 @@ function InlineCitations({
           key={c.sourceId + c.source}
           type="button"
           onClick={() => onOpen(c)}
-          className="text-xs font-medium text-blue-700 hover:underline"
+          className="text-xs font-medium text-[#8e4a36] hover:underline"
           title={c.source}
         >
           [{c.source}]
@@ -113,32 +113,32 @@ function DetailBody({
       : "border border-[#cfe2d6] bg-[#f2f8f4] text-[#2d6344]";
 
   return (
-    <div className="relative flex h-full min-h-0 min-w-0 flex-col bg-[#f6f5f2]">
+    <div className="relative flex h-full min-h-0 min-w-0 flex-col bg-[#fdf5f1]">
       {/* Calm Patient Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 py-3 @[520px]:px-6 @[520px]:py-3.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8d6cf] bg-[#fffbf9] px-4 py-3 @[520px]:px-6 @[520px]:py-3.5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             {onBack ? (
               <button
                 type="button"
                 onClick={onBack}
-                className="rounded-md px-1.5 py-1 text-sm font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                className="rounded-md px-1.5 py-1 text-sm font-semibold text-[#6b5852] hover:bg-[#f5e5df] hover:text-[#241a17]"
               >
                 ← See next
               </button>
             ) : (
               <Link
                 href="/"
-                className="rounded-md px-1.5 py-1 text-sm font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                className="rounded-md px-1.5 py-1 text-sm font-semibold text-[#6b5852] hover:bg-[#f5e5df] hover:text-[#241a17]"
               >
                 ← Ward board
               </Link>
             )}
-            <span className="h-4 w-px bg-stone-200" />
-            <span className="rounded bg-stone-900 px-2 py-0.5 font-mono text-xs font-semibold text-white">
+            <span className="h-4 w-px bg-[#e8d6cf]" />
+            <span className="rounded bg-[#3c241c] px-2 py-0.5 font-mono text-xs font-semibold text-[#fffbf9]">
               Bed {p.bed}
             </span>
-            <h1 className="text-lg font-semibold text-stone-900">{patientTitle(p)}</h1>
+            <h1 className="text-lg font-semibold text-[#241a17]">{patientTitle(p)}</h1>
           </div>
           {mismatch && (
             <div className="mt-1.5">
@@ -171,7 +171,7 @@ function DetailBody({
       </header>
 
       {/* Clean Underline Tabs */}
-      <div className="flex items-center justify-between overflow-x-auto border-b border-stone-200 bg-white px-4 @[520px]:px-6">
+      <div className="flex items-center justify-between overflow-x-auto border-b border-[#e8d6cf] bg-[#fffbf9] px-4 @[520px]:px-6">
         <div className="flex gap-5 whitespace-nowrap" role="tablist" aria-label="Patient sections">
           {(
             [
@@ -188,8 +188,8 @@ function DetailBody({
               onClick={() => setTab(id)}
               className={`relative py-3 text-sm transition ${
                 tab === id
-                  ? "font-semibold text-stone-900 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-stone-900"
-                  : "font-medium text-stone-500 hover:text-stone-900"
+                  ? "font-semibold text-[#241a17] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#8e4a36]"
+                  : "font-medium text-[#6b5852] hover:text-[#241a17]"
               }`}
             >
               {label}
@@ -225,7 +225,7 @@ function DetailBody({
         {tab === "plan" && (
           <>
             {/* Plain Static Guideline-Cited Plan + Counterfactual Next Test */}
-            <section className="rounded-xl border border-stone-200 bg-white p-4">
+            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Recommended plan</h2>
               <CitedBulletList
                 items={p.analysis?.actions}
@@ -275,8 +275,8 @@ function DetailBody({
             <div className="grid gap-4 @[640px]:grid-cols-2">
               {/* Clinical Reasoning */}
               <section
-                className={`rounded-xl border bg-white p-4 ${
-                  nearThresh ? "border-[#edd095] ring-1 ring-[#edd095]" : "border-stone-200"
+                className={`rounded-xl border bg-[#fffbf9] p-4 ${
+                  nearThresh ? "border-[#e5ce98] ring-1 ring-[#e5ce98]" : "border-[#e8d6cf]"
                 }`}
               >
                 <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Clinical reasoning</h2>
@@ -311,7 +311,7 @@ function DetailBody({
               </section>
 
               {/* Risk Trend & Top Model Drivers */}
-              <section className="rounded-xl border border-stone-200 bg-white p-4">
+              <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
                 <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Risk trend &amp; top drivers</h2>
                 <RiskChart history={p.riskHistory} />
 
@@ -362,7 +362,7 @@ function DetailBody({
 
         {tab === "reports" && (
           <div className="grid gap-4 @[640px]:grid-cols-2">
-            <section className="rounded-xl border border-stone-200 bg-white p-4">
+            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-stone-900">From patient</h2>
                 <Link
@@ -403,7 +403,7 @@ function DetailBody({
               )}
             </section>
 
-            <section className="rounded-xl border border-stone-200 bg-white p-4">
+            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
               <h2 className="mb-3 text-sm font-semibold text-stone-900">
                 Sent to patient ({(p.messages ?? []).length})
               </h2>
@@ -433,7 +433,7 @@ function DetailBody({
 
         {tab === "timeline" && (
           <div className="grid gap-4 @[640px]:grid-cols-2">
-            <section className="rounded-xl border border-stone-200 bg-white p-4">
+            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Clinical timeline</h2>
               {events.length === 0 ? (
                 <p className="text-sm text-stone-500">No timeline events recorded yet.</p>
@@ -456,7 +456,7 @@ function DetailBody({
               )}
             </section>
 
-            <section className="rounded-xl border border-stone-200 bg-white p-4">
+            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Missing / imputed fields</h2>
               {p.model?.imputedFields.length ? (
                 <div className="flex flex-wrap gap-1.5">
@@ -483,21 +483,21 @@ function DetailBody({
       )}
 
       {/* Calm Unified Bottom Bar */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 bg-white px-4 py-2.5 @[520px]:px-6">
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e8d6cf] bg-[#fffbf9] px-4 py-2.5 @[520px]:px-6">
         <button
           type="button"
           onClick={() => setVoiceOpen(!voiceOpen)}
           className={`h-10 rounded-lg px-4 text-sm font-semibold transition ${
             voiceOpen
-              ? "bg-stone-900 text-white"
-              : "border border-stone-300 bg-white text-stone-900 hover:bg-stone-50"
+              ? "bg-[#8e4a36] text-[#fffbf9]"
+              : "border border-[#dfcac2] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
           }`}
         >
           Voice note to patient
         </button>
         <Link
           href={`/tablet/${encodeURIComponent(p.id)}`}
-          className="inline-flex h-10 items-center rounded-lg border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+          className="inline-flex h-10 items-center rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3.5 text-sm font-semibold text-[#3c241c] hover:bg-[#f5e5df]"
         >
           Open bedside tablet
         </Link>
@@ -507,23 +507,23 @@ function DetailBody({
       {cite && (
         <aside
           aria-label="Guideline passage"
-          className="absolute bottom-0 right-0 top-0 z-20 w-full max-w-sm overflow-auto border-l border-stone-200 bg-white p-5 shadow-xl"
+          className="absolute bottom-0 right-0 top-0 z-20 w-full max-w-sm overflow-auto border-l border-[#e8d6cf] bg-[#fffbf9] p-5 shadow-xl"
         >
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-stone-900">{cite.source}</h3>
+            <h3 className="text-sm font-semibold text-[#241a17]">{cite.source}</h3>
             <button
               type="button"
               onClick={() => setCite(null)}
               aria-label="Close passage"
-              className="rounded-md px-2 py-1 text-stone-500 hover:bg-stone-100"
+              className="rounded-md px-2 py-1 text-[#6b5852] hover:bg-[#f5e5df]"
             >
               ✕
             </button>
           </div>
-          <blockquote className="my-3 border-l-2 border-blue-600 bg-stone-50 px-3.5 py-3 text-sm leading-relaxed text-stone-800">
+          <blockquote className="my-3 rounded-lg border border-[#e8d6cf] bg-[#fcf4f0] px-3.5 py-3 text-sm leading-relaxed text-[#241a17]">
             {cite.passage}
           </blockquote>
-          <p className="font-mono text-xs text-stone-500">Source ID: {cite.sourceId}</p>
+          <p className="font-mono text-xs text-[#6b5852]">Source ID: {cite.sourceId}</p>
         </aside>
       )}
     </div>
