@@ -12,6 +12,7 @@ import {
   recentDeltaPct,
   openOrders,
 } from "@/frontend/lib/api";
+import { Ward3DMap } from "./Ward3DMap";
 
 function BedSvg({
   side,
@@ -336,6 +337,7 @@ export function UnitBoard({
   onSelect?: (id: string) => void;
   onAdmitClick?: (bed: string) => void;
 }) {
+  const [mode, setMode] = useState<"3d" | "flat">("3d");
   const byBed = new Map(patients.map((p) => [p.bed, p]));
   const westBeds = WARD_BEDS.filter((b) => b.startsWith("4"));
   const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5"));
@@ -395,9 +397,34 @@ export function UnitBoard({
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2.5">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-[#6b5852]">
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          className="inline-flex rounded-lg border border-[#e8d6cf] bg-[#f5e5df] p-0.5"
+          role="group"
+          aria-label="Ward view style"
+        >
+          {(
+            [
+              ["3d", "3D Ward"],
+              ["flat", "Flat"],
+            ] as const
+          ).map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={mode === v}
+              onClick={() => setMode(v)}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                mode === v ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#6b5852]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
             <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> High
@@ -416,19 +443,28 @@ export function UnitBoard({
         </div>
       </div>
 
-      {/* Compact Architectural 8-bed Floorplan */}
-      <div
-        role="region"
-        aria-label="Ward 4/5 floorplan"
-        className="grid min-w-0 grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] rounded-xl border border-[#e4cfc7] bg-[#f3e3dc] p-2 @[480px]:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)]"
-      >
-        <div className="grid min-w-0 grid-rows-4 gap-2">{westBeds.map((b) => renderRoom(b, "west"))}</div>
+      {mode === "3d" ? (
+        <Ward3DMap
+          patients={patients}
+          selectedId={selectedId}
+          lastSeen={lastSeen}
+          onSelect={onSelect}
+          onAdmitClick={onAdmitClick}
+        />
+      ) : (
+        /* Compact Architectural 8-bed Flat Floorplan */
+        <div
+          role="region"
+          aria-label="Ward 4/5 floorplan"
+          className="grid min-w-0 grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] rounded-xl border border-[#e4cfc7] bg-[#f3e3dc] p-2 @[480px]:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)]"
+        >
+          <div className="grid min-w-0 grid-rows-4 gap-2">{westBeds.map((b) => renderRoom(b, "west"))}</div>
 
-        <div aria-hidden="true" />
+          <div aria-hidden="true" />
 
-        <div className="grid min-w-0 grid-rows-4 gap-2">{eastBeds.map((b) => renderRoom(b, "east"))}</div>
-      </div>
-
+          <div className="grid min-w-0 grid-rows-4 gap-2">{eastBeds.map((b) => renderRoom(b, "east"))}</div>
+        </div>
+      )}
     </div>
   );
 }
