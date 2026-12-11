@@ -114,9 +114,9 @@ function DetailBody({
       : "bg-[#eef5f0] text-[#245c39]";
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col bg-[#f6f5f2]">
+    <div className="relative flex h-full min-h-0 min-w-0 flex-col bg-[#f6f5f2]">
       {/* Calm Patient Header */}
-      <header className={`flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 border-t-4 bg-white px-6 py-3.5 ${topBorder}`}>
+      <header className={`flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 border-t-4 bg-white px-4 py-3 @[520px]:px-6 @[520px]:py-3.5 ${topBorder}`}>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             {onBack ? (
@@ -172,8 +172,8 @@ function DetailBody({
       </header>
 
       {/* Clean Underline Tabs */}
-      <div className="flex items-center justify-between border-b border-stone-200 bg-white px-6">
-        <div className="flex gap-5" role="tablist" aria-label="Patient sections">
+      <div className="flex items-center justify-between overflow-x-auto border-b border-stone-200 bg-white px-4 @[520px]:px-6">
+        <div className="flex gap-5 whitespace-nowrap" role="tablist" aria-label="Patient sections">
           {(
             [
               ["plan", "Assessment & Plan"],
@@ -200,7 +200,7 @@ function DetailBody({
       </div>
 
       {/* Main Scrollable Body */}
-      <div className="flex-1 space-y-4 overflow-auto px-6 py-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 @[520px]:px-6">
         {openAlerts.length > 0 && (
           <div className="flex items-center gap-3 rounded-xl border border-[#efb8b0] bg-[#fff1ef] px-4 py-3 text-sm text-[#a22417]">
             <div className="flex-1 space-y-1">
@@ -246,7 +246,7 @@ function DetailBody({
               )}
             </section>
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-4 @[640px]:grid-cols-2">
               {/* Clinical Reasoning */}
               <section
                 className={`rounded-xl border bg-white p-4 ${
@@ -335,7 +335,7 @@ function DetailBody({
         )}
 
         {tab === "reports" && (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 @[640px]:grid-cols-2">
             <section className="rounded-xl border border-stone-200 bg-white p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-stone-900">From patient</h2>
@@ -406,7 +406,7 @@ function DetailBody({
         )}
 
         {tab === "timeline" && (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 @[640px]:grid-cols-2">
             <section className="rounded-xl border border-stone-200 bg-white p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Clinical timeline</h2>
               {events.length === 0 ? (
@@ -457,7 +457,7 @@ function DetailBody({
       )}
 
       {/* Calm Unified Bottom Bar */}
-      <footer className="flex items-center justify-between border-t border-stone-200 bg-white px-6 py-2.5">
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 bg-white px-4 py-2.5 @[520px]:px-6">
         <button
           type="button"
           onClick={() => setVoiceOpen(!voiceOpen)}

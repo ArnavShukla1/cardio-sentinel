@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import type { Alert, Patient } from "@/shared/types";
 import { ALERT_THRESHOLD } from "@/shared/risk";
@@ -18,6 +19,52 @@ import { PasteNoteModal, UnitBoard } from "@/frontend/components/board/UnitBoard
 import { RiskQueue } from "@/frontend/components/queue/RiskQueue";
 import { PatientDetail } from "@/frontend/components/detail/PatientDetail";
 
+const SPLIT_STORAGE_KEY = "cardio-sentinel:split-pct:v1";
+const DEFAULT_SPLIT_PCT = 46;
+const MIN_SPLIT_PCT = 30;
+const MAX_SPLIT_PCT = 64;
+const MIN_LEFT_PX = 340;
+const MIN_RIGHT_PX = 360;
+
+const splitListeners = new Set<() => void>();
+
+function clampSplit(pct: number): number {
+  return Math.min(MAX_SPLIT_PCT, Math.max(MIN_SPLIT_PCT, Math.round(pct * 10) / 10));
+}
+
+function getStoredSplitPct(): number {
+  if (typeof window === "undefined") return DEFAULT_SPLIT_PCT;
+  try {
+    const raw = window.localStorage.getItem(SPLIT_STORAGE_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    return Number.isFinite(parsed) ? clampSplit(parsed) : DEFAULT_SPLIT_PCT;
+  } catch {
+    return DEFAULT_SPLIT_PCT;
+  }
+}
+
+function setStoredSplitPct(pct: number): void {
+  const clamped = clampSplit(pct);
+  try {
+    window.localStorage.setItem(SPLIT_STORAGE_KEY, String(clamped));
+  } catch {
+    // ignore storage quota / private mode
+  }
+  splitListeners.forEach((fn) => fn());
+}
+
+function subscribeSplitPct(listener: () => void): () => void {
+  splitListeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === SPLIT_STORAGE_KEY) listener();
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
+  return () => {
+    splitListeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
+  };
+}
+
 interface ToastItem {
   id: string;
   patientId: string;
@@ -31,6 +78,9 @@ export function ClinicianWorkspace() {
   const [pasteBed, setPasteBed] = useState<string | null>(null);
   const [lastSeen, setLastSeen] = useState<Record<string, string>>(() => readLastSeen());
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const splitPct = useSyncExternalStore(subscribeSplitPct, getStoredSplitPct, () => DEFAULT_SPLIT_PCT);
+  const splitRef = useRef<HTMLElement | null>(null);
   const seenAlertIds = useRef<Set<string>>(new Set());
   const initializedAlerts = useRef(false);
 
@@ -84,26 +134,80 @@ export function ClinicianWorkspace() {
     await refresh();
   }
 
+  function updateSplitFromClientX(clientX: number) {
+    const el = splitRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const minPct = Math.max(MIN_SPLIT_PCT, (MIN_LEFT_PX / rect.width) * 100);
+    const maxPct = Math.min(MAX_SPLIT_PCT, ((rect.width - MIN_RIGHT_PX) / rect.width) * 100);
+    const rawPct = ((clientX - rect.left) / rect.width) * 100;
+    const bounded = minPct <= maxPct ? Math.min(maxPct, Math.max(minPct, rawPct)) : DEFAULT_SPLIT_PCT;
+    setStoredSplitPct(bounded);
+  }
+
+  function onDividerPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    updateSplitFromClientX(e.clientX);
+  }
+
+  function onDividerPointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+    if (!dragging) return;
+    updateSplitFromClientX(e.clientX);
+  }
+
+  function onDividerPointerUp(e: ReactPointerEvent<HTMLDivElement>) {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    setDragging(false);
+  }
+
+  function onDividerKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setStoredSplitPct(splitPct - 3);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setStoredSplitPct(splitPct + 3);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setStoredSplitPct(MIN_SPLIT_PCT);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setStoredSplitPct(MAX_SPLIT_PCT);
+    } else if (e.key === "Enter" || e.key === "0") {
+      e.preventDefault();
+      setStoredSplitPct(DEFAULT_SPLIT_PCT);
+    }
+  }
+
+  const splitStyle = { "--split-pct": `${splitPct}%` } as CSSProperties;
+
   return (
-    <div className="grid h-screen grid-rows-[58px_1fr] bg-[#f2f1ed] text-[#1e1f21]">
-      {/* Slim Top Bar */}
-      <header className="flex items-center justify-between gap-4 border-b border-stone-200 bg-white px-5">
-        <div className="flex items-center gap-3">
-          <span className="grid h-7 w-7 place-items-center rounded-md bg-stone-900 font-mono text-xs font-bold text-white">
+    <div className="flex min-h-dvh w-full flex-col overflow-x-hidden bg-[#f2f1ed] text-[#1e1f21] lg:h-dvh lg:overflow-hidden">
+      {/* Slim Responsive Top Bar */}
+      <header className="flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-2 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-stone-900 font-mono text-xs font-bold text-white">
             CS
           </span>
-          <span className="text-[15px] font-semibold text-stone-900">Cardio Sentinel</span>
-          <span className="text-sm text-stone-500">Ward 4/5</span>
-          <span className="h-4 w-px bg-stone-200" />
-          <span className="font-mono text-xs text-stone-500">Alert ≥ {formatPct(ALERT_THRESHOLD)}</span>
+          <span className="truncate text-[15px] font-semibold text-stone-900">Cardio Sentinel</span>
+          <span className="hidden text-sm text-stone-500 sm:inline">Ward 4/5</span>
+          <span className="hidden h-4 w-px bg-stone-200 md:inline-block" />
+          <span className="hidden font-mono text-xs text-stone-500 md:inline">
+            Alert ≥ {formatPct(ALERT_THRESHOLD)}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {error && <span className="text-xs font-medium text-red-700">{error}</span>}
+        <div className="flex shrink-0 items-center gap-2">
+          {error && <span className="hidden text-xs font-medium text-red-700 sm:inline">{error}</span>}
           {patients[0] && (
             <Link
               href={`/tablet/${encodeURIComponent(selected?.id ?? patients[0].id)}`}
-              className="inline-flex h-10 items-center rounded-lg border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+              className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:bg-stone-50 sm:h-10 sm:px-3.5 sm:text-sm"
             >
               Patient Tablet
             </Link>
@@ -112,18 +216,24 @@ export function ClinicianWorkspace() {
             type="button"
             disabled={openBeds.length === 0}
             onClick={() => openBeds[0] && setPasteBed(openBeds[0])}
-            className="h-10 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-45"
+            className="h-9 whitespace-nowrap rounded-lg bg-blue-700 px-3.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-45 sm:h-10 sm:px-4 sm:text-sm"
           >
             + Admit note
           </button>
         </div>
       </header>
 
-      {/* Left: Compact Flat Ward Floorplan | Right: Default "See next" Queue -> Drill-in Detail */}
-      <main className="grid min-h-0 grid-cols-1 lg:grid-cols-[minmax(460px,43%)_1fr]">
+      {/* Adjustable Split View: Left Ward Floorplan | Drag Handle | Right Queue / Patient Detail */}
+      <main
+        ref={splitRef}
+        style={splitStyle}
+        className={`flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row lg:overflow-hidden ${
+          dragging ? "select-none cursor-col-resize" : ""
+        }`}
+      >
         <section
           aria-label="Ward floorplan"
-          className="min-h-0 overflow-hidden border-b border-stone-200 p-4 lg:border-b-0 lg:border-r"
+          className="@container min-h-0 min-w-0 border-b border-stone-200 p-3 sm:p-4 lg:w-[clamp(340px,var(--split-pct),calc(100%-360px))] lg:shrink-0 lg:overflow-y-auto lg:border-b-0"
         >
           <UnitBoard
             patients={patients}
@@ -134,9 +244,37 @@ export function ClinicianWorkspace() {
           />
         </section>
 
+        {/* Accessible Desktop Split Handle */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize ward map and patient panel"
+          aria-valuemin={MIN_SPLIT_PCT}
+          aria-valuemax={MAX_SPLIT_PCT}
+          aria-valuenow={Math.round(splitPct)}
+          tabIndex={0}
+          title="Drag to resize panels (double-click to reset)"
+          onPointerDown={onDividerPointerDown}
+          onPointerMove={onDividerPointerMove}
+          onPointerUp={onDividerPointerUp}
+          onPointerCancel={onDividerPointerUp}
+          onDoubleClick={() => setStoredSplitPct(DEFAULT_SPLIT_PCT)}
+          onKeyDown={onDividerKeyDown}
+          className={`group hidden w-2.5 shrink-0 cursor-col-resize touch-none items-center justify-center border-x border-stone-200/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 lg:flex ${
+            dragging ? "bg-blue-500/20" : "bg-[#e7e5df] hover:bg-blue-500/15"
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`h-11 w-1 rounded-full transition-colors ${
+              dragging ? "bg-blue-700" : "bg-stone-400 group-hover:bg-blue-600"
+            }`}
+          />
+        </div>
+
         <section
           aria-label={selected ? "Patient detail" : "Patients to see next"}
-          className="min-h-0 overflow-hidden bg-[#f6f5f2]"
+          className="@container min-h-0 min-w-0 flex-1 bg-[#f6f5f2] lg:overflow-hidden"
         >
           {selected ? (
             <PatientDetail

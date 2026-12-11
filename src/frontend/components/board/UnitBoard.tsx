@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Patient, RiskLevel } from "@/shared/types";
 import { riskLevel } from "@/shared/risk";
 import {
+  TIER_LABEL,
   WARD_BEDS,
   admitPatient,
   formatPct,
@@ -23,31 +24,88 @@ function BedSvg({
   empty?: boolean;
   hasAlert?: boolean;
 }) {
-  const flip = side === "east" ? "scale(-1 1) translate(-72 0)" : undefined;
+  const flip = side === "east" ? "scale(-1 1) translate(-116 0)" : undefined;
+  const sizeClass =
+    "h-[38px] w-[82px] shrink-0 @[430px]:h-[46px] @[430px]:w-[98px] @[540px]:h-[52px] @[540px]:w-[112px]";
+
   if (empty) {
     return (
-      <svg className="h-[34px] w-[72px] shrink-0" viewBox="0 0 72 34" aria-hidden="true">
+      <svg className={sizeClass} viewBox="0 0 116 54" aria-hidden="true">
         <g transform={flip}>
-          <rect x="2" y="3" width="68" height="28" rx="5" fill="none" stroke="#b8b6af" strokeWidth="1.4" strokeDasharray="4 3" />
-          <rect x="7" y="7" width="12" height="20" rx="2.5" fill="none" stroke="#b8b6af" strokeWidth="1" />
+          <rect
+            x="4"
+            y="5"
+            width="108"
+            height="44"
+            rx="8"
+            fill="rgba(255,255,255,0.45)"
+            stroke="#bbb9b2"
+            strokeWidth="1.6"
+            strokeDasharray="5 3.5"
+          />
+          <rect
+            x="12"
+            y="11"
+            width="21"
+            height="32"
+            rx="4.5"
+            fill="none"
+            stroke="#c4c2bb"
+            strokeWidth="1.3"
+          />
         </g>
       </svg>
     );
   }
-  const headFill = tier === "high" ? "#c83322" : tier === "elevated" ? "#c6831e" : "#8f8e88";
-  const sheetFill = tier === "high" ? "#f6c2ba" : tier === "elevated" ? "#f9dfac" : "#dcebe1";
-  const sheetStroke = tier === "high" ? "#c83322" : tier === "elevated" ? "#d4962a" : "#8fb89d";
+
+  const headFill =
+    tier === "high"
+      ? "#c83322"
+      : tier === "elevated"
+      ? "#c6831e"
+      : tier === "low"
+      ? "#4f8c66"
+      : "#8f8e88";
+  const sheetFill =
+    tier === "high"
+      ? "#f6bdb5"
+      : tier === "elevated"
+      ? "#f8d89c"
+      : tier === "low"
+      ? "#cfe6d7"
+      : "#e8e7e2";
+  const sheetStroke =
+    tier === "high"
+      ? "#c83322"
+      : tier === "elevated"
+      ? "#cf8d24"
+      : tier === "low"
+      ? "#6da382"
+      : "#b8b6af";
+
   return (
-    <svg className="h-[34px] w-[72px] shrink-0" viewBox="0 0 72 34" aria-hidden="true">
+    <svg className={sizeClass} viewBox="0 0 116 54" aria-hidden="true">
       <g transform={flip}>
-        <rect x="1" y="3" width="5" height="28" rx="2" fill={headFill} />
-        <rect x="6" y="4" width="64" height="26" rx="5" fill="#ffffff" stroke="#c9c7c1" strokeWidth="1.4" />
-        <line x1="14" y1="2.5" x2="39" y2="2.5" stroke="#9c9b97" strokeWidth="1.8" strokeLinecap="round" />
-        <line x1="14" y1="31.5" x2="39" y2="31.5" stroke="#9c9b97" strokeWidth="1.8" strokeLinecap="round" />
-        <rect x="9" y="7" width="12" height="20" rx="2.5" fill="#f1f0ec" stroke="#d3d1cb" strokeWidth="1" />
-        <rect x="24" y="6" width="44" height="22" rx="3.5" fill={sheetFill} stroke={sheetStroke} strokeWidth="1" />
-        <rect x="24" y="6" width="5" height="22" rx="1.5" fill="#ffffff" opacity="0.7" />
-        {hasAlert && <circle cx="63" cy="10" r="3" fill="#c83322" />}
+        {/* Headboard against outer wall */}
+        <rect x="2" y="4" width="8" height="46" rx="3" fill={headFill} />
+        {/* Mattress frame */}
+        <rect x="10" y="5" width="102" height="44" rx="8" fill="#ffffff" stroke="#c7c4bc" strokeWidth="1.6" />
+        {/* Side safety rails */}
+        <line x1="20" y1="2.8" x2="62" y2="2.8" stroke="#96948e" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="20" y1="51.2" x2="62" y2="51.2" stroke="#96948e" strokeWidth="2.4" strokeLinecap="round" />
+        {/* Pillow */}
+        <rect x="16" y="11" width="21" height="32" rx="4.5" fill="#f3f2ee" stroke="#d4d2cb" strokeWidth="1.2" />
+        {/* Risk-tinted blanket + folded white sheet cuff */}
+        <rect x="42" y="9" width="66" height="36" rx="6" fill={sheetFill} stroke={sheetStroke} strokeWidth="1.3" />
+        <rect x="42" y="9" width="9" height="36" rx="2.5" fill="#ffffff" opacity="0.82" />
+        {/* Subtle footboard */}
+        <rect x="108.5" y="13" width="2.5" height="28" rx="1.2" fill="#d3d1cb" />
+        {hasAlert && (
+          <>
+            <circle cx="98" cy="18" r="6.5" fill="#c83322" opacity="0.22" />
+            <circle cx="98" cy="18" r="3.8" fill="#c83322" />
+          </>
+        )}
       </g>
     </svg>
   );
@@ -213,15 +271,23 @@ export function UnitBoard({
           type="button"
           onClick={() => onAdmitClick?.(bed)}
           aria-label={`Bed ${bed}, open, click to admit from note`}
-          className={`cs-room cs-room--${side} flex flex-col justify-between rounded-md border-[1.5px] border-dashed border-stone-300 bg-white/60 px-3 py-2 text-left text-stone-500 transition hover:border-blue-600 hover:text-blue-700`}
+          className={`group cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border-[1.5px] border-dashed border-stone-300 bg-white/55 px-2.5 py-2 text-left text-stone-500 transition hover:border-blue-600 hover:bg-white/90 hover:text-blue-700 @[460px]:min-h-[112px] @[460px]:px-3 @[460px]:py-2.5`}
         >
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs font-semibold">{bed}</span>
-            <span className="text-xs">Open</span>
+          <div className="flex min-w-0 items-center justify-between gap-1.5">
+            <span className="rounded bg-stone-200/80 px-1.5 py-0.5 font-mono text-[11px] font-bold text-stone-600">
+              {bed}
+            </span>
+            <span className="text-[11px] font-medium text-stone-400">Open</span>
           </div>
-          <div className={`mt-1 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
+          <div
+            className={`flex min-w-0 items-end justify-between gap-2 ${
+              side === "east" ? "flex-row-reverse" : ""
+            }`}
+          >
             <BedSvg side={side} tier={null} empty />
-            <span className="text-xs font-semibold">+ Admit</span>
+            <span className="shrink-0 rounded-md border border-stone-300/80 bg-white/85 px-2 py-1 text-[11px] font-semibold text-stone-600 transition group-hover:border-blue-600 group-hover:text-blue-700">
+              + Admit
+            </span>
           </div>
         </button>
       );
@@ -237,12 +303,42 @@ export function UnitBoard({
 
     const surface =
       tier === "high"
-        ? "bg-[#fff1ef] border-[#efb8b0]"
+        ? "bg-[#fff1ef] border-[#ebb2aa]"
         : tier === "elevated"
-        ? "bg-[#fef7e8] border-[#edd095]"
+        ? "bg-[#fef7e8] border-[#e8c780]"
         : "bg-white border-[#c6c3bc]";
+    const accentWall =
+      side === "west"
+        ? tier === "high"
+          ? "border-l-[4px] border-l-[#c83322]"
+          : tier === "elevated"
+          ? "border-l-[4px] border-l-[#c6831e]"
+          : tier === "low"
+          ? "border-l-[4px] border-l-[#4f8c66]"
+          : "border-l-[4px] border-l-stone-400"
+        : tier === "high"
+        ? "border-r-[4px] border-r-[#c83322]"
+        : tier === "elevated"
+        ? "border-r-[4px] border-r-[#c6831e]"
+        : tier === "low"
+        ? "border-r-[4px] border-r-[#4f8c66]"
+        : "border-r-[4px] border-r-stone-400";
+    const bedBadge =
+      tier === "high"
+        ? "bg-[#a22417] text-white"
+        : tier === "elevated"
+        ? "bg-[#8f5600] text-white"
+        : "bg-stone-900 text-white";
     const pctColor =
       tier === "high" ? "text-[#a22417]" : tier === "elevated" ? "text-[#864f00]" : "text-stone-900";
+    const tierTextColor =
+      tier === "high"
+        ? "text-[#a22417]"
+        : tier === "elevated"
+        ? "text-[#864f00]"
+        : tier === "low"
+        ? "text-[#245c39]"
+        : "text-stone-500";
 
     return (
       <button
@@ -250,20 +346,22 @@ export function UnitBoard({
         type="button"
         onClick={() => onSelect?.(p.id)}
         aria-label={`Bed ${bed}, ${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
-        className={`cs-room cs-room--${side} flex flex-col justify-between rounded-md border-[1.5px] px-3 py-2 text-left transition hover:border-stone-500 hover:shadow-sm ${surface} ${
-          selected ? "ring-2 ring-stone-900 ring-offset-0" : ""
+        className={`cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border-[1.5px] px-2.5 py-2 text-left transition hover:border-stone-500 hover:shadow-sm @[460px]:min-h-[112px] @[460px]:px-3 @[460px]:py-2.5 ${surface} ${accentWall} ${
+          selected ? "ring-2 ring-stone-900 ring-offset-0 shadow-sm" : ""
         }`}
       >
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="font-mono text-xs font-semibold text-stone-600">{bed}</span>
-          <span className="min-w-0 flex-1 truncate text-xs font-semibold text-stone-900">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${bedBadge}`}>
+            {bed}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-xs font-semibold text-stone-900 @[460px]:text-[13px]">
             {p.age != null ? `${p.age}${p.sex ?? ""} · ` : ""}
             {p.admissionReason || "Admitted"}
           </span>
           {isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-blue-600" title="New update" />}
           {alerts.length > 0 && (
             <span
-              className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white ${
+              className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white ${
                 hasRed ? "bg-[#7f1408]" : "bg-[#c83322]"
               }`}
               title="Unacknowledged alert"
@@ -273,17 +371,30 @@ export function UnitBoard({
           )}
         </div>
 
-        <div className={`mt-1.5 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
+        <div
+          className={`flex min-w-0 items-end justify-between gap-2 ${
+            side === "east" ? "flex-row-reverse" : ""
+          }`}
+        >
           <BedSvg side={side} tier={tier} hasAlert={alerts.length > 0} />
-          <div className={`flex flex-col leading-tight ${side === "east" ? "items-start" : "items-end"}`}>
-            <span className={`font-mono text-xl font-semibold ${pctColor}`}>
+          <div
+            className={`flex shrink-0 flex-col leading-none ${
+              side === "east" ? "items-start" : "items-end"
+            }`}
+          >
+            <span
+              className={`font-mono text-xl font-bold tracking-tight @[430px]:text-2xl @[540px]:text-[28px] ${pctColor}`}
+            >
               {formatPct(p.model?.probability)}
             </span>
-            {Math.abs(delta) >= 0.5 && (
-              <span className={`font-mono text-[11px] font-semibold ${delta > 0 ? "text-[#a22417]" : "text-blue-700"}`}>
-                {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
-              </span>
-            )}
+            <span className={`mt-1 flex items-center gap-1 text-[10px] font-semibold @[460px]:text-[11px] ${tierTextColor}`}>
+              <span>{tier ? TIER_LABEL[tier] : "Scoring"}</span>
+              {Math.abs(delta) >= 0.5 && (
+                <span className={`font-mono ${delta > 0 ? "text-[#a22417]" : "text-blue-700"}`}>
+                  {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
+                </span>
+              )}
+            </span>
           </div>
         </div>
       </button>
@@ -291,48 +402,50 @@ export function UnitBoard({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
+    <div className="flex min-w-0 flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[15px] font-semibold text-stone-900">Ward 4/5</h2>
-        <div className="flex items-center gap-1.5 text-xs font-semibold">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full bg-[#fff1ef] px-2.5 py-0.5 text-[#a22417]">{counts.high} High</span>
           <span className="rounded-full bg-[#fef7e8] px-2.5 py-0.5 text-[#864f00]">{counts.elevated} Elevated</span>
           <span className="rounded-full bg-[#eef5f0] px-2.5 py-0.5 text-[#245c39]">{counts.low} Low</span>
           {counts.unscored > 0 && (
-            <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-stone-600">{counts.unscored} Scoring…</span>
+            <span className="rounded-full bg-stone-200/80 px-2.5 py-0.5 text-stone-700">{counts.unscored} Scoring…</span>
           )}
         </div>
       </div>
 
-      {/* Architectural 8-bed floorplan */}
+      {/* Compact Architectural 8-bed Floorplan */}
       <div
         role="region"
         aria-label="Ward 4/5 floorplan"
-        className="grid min-h-0 flex-1 grid-cols-[1fr_54px_1fr] rounded-xl border-2 border-[#c6c3bc] bg-[#e9e7e1] p-2"
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] rounded-xl border-2 border-[#c6c3bc] bg-[#e9e7e1] p-2 @[480px]:grid-cols-[minmax(0,1fr)_46px_minmax(0,1fr)]"
       >
-        <div className="grid min-h-0 grid-rows-4 gap-2">{westBeds.map((b) => renderRoom(b, "west"))}</div>
+        <div className="grid min-w-0 grid-rows-4 gap-2">{westBeds.map((b) => renderRoom(b, "west"))}</div>
 
-        <div aria-hidden="true" className="relative flex flex-col items-center justify-between py-4">
-          <div className="z-10 flex flex-col items-center gap-1 rounded border border-[#c6c3bc] bg-[#f5f4f0] px-1 py-1.5 text-[9px] font-bold tracking-wider text-stone-600">
+        <div aria-hidden="true" className="relative flex flex-col items-center justify-between py-3">
+          <div className="z-10 flex flex-col items-center gap-1 rounded border border-[#c6c3bc] bg-[#f5f4f0] px-1 py-1.5 text-[8px] font-bold tracking-wider text-stone-600 @[480px]:text-[9px]">
             <span className={`h-2 w-2 rounded-full ${openAlertCount > 0 ? "bg-[#c83322]" : "bg-[#4f8c66]"}`} />
             <span>NURSES</span>
           </div>
-          <span className="select-none text-[10px] font-semibold tracking-[0.18em] text-stone-500 [writing-mode:vertical-rl] rotate-180">
+          <span className="select-none text-[9px] font-semibold tracking-[0.18em] text-stone-500 [writing-mode:vertical-rl] rotate-180 @[480px]:text-[10px]">
             HALLWAY
           </span>
           <span />
         </div>
 
-        <div className="grid min-h-0 grid-rows-4 gap-2">{eastBeds.map((b) => renderRoom(b, "east"))}</div>
+        <div className="grid min-w-0 grid-rows-4 gap-2">{eastBeds.map((b) => renderRoom(b, "east"))}</div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
         {openAlertCount > 0 ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c83322] px-3 py-1 text-xs font-semibold text-white">
             {openAlertCount} unacknowledged alert{openAlertCount > 1 ? "s" : ""}
           </span>
         ) : (
-          <span className="text-xs text-stone-500">{WARD_BEDS.length - counts.open}/{WARD_BEDS.length} beds occupied</span>
+          <span className="text-xs font-medium text-stone-500">
+            {WARD_BEDS.length - counts.open}/{WARD_BEDS.length} beds occupied
+          </span>
         )}
 
         {firstOpen && (
