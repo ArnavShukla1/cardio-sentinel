@@ -29,7 +29,9 @@ async function parsePages(id: string, pdf: string): Promise<string[]> {
       const res = await withBackoff(() =>
         co.parse({ model: config.parseModel, document: { type: "image_url", imageUrl: `data:image/png;base64,${png}` }, outputFormat: "markdown" }),
       );
-      writeFileSync(cached, res.pages.map((pg) => (pg as { markdown: { content: string } }).markdown.content).join("\n\n"));
+      // Never cache a truncated or non-markdown page: reruns never re-parse a cached one.
+      if (res.finishReason && res.finishReason !== "COMPLETE") throw new Error(`parse ${id} p${p}: ${res.finishReason}`);
+      writeFileSync(cached, res.pages.map((pg) => (pg.type === "markdown" ? pg.markdown.content : "")).join("\n\n"));
       console.log(`  parsed ${id} p${p}/${pages}`);
     }
     out.push(readFileSync(cached, "utf8"));
