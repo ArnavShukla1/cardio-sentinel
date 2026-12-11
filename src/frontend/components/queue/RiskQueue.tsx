@@ -46,14 +46,18 @@ export function RiskQueue({
   const pinned = sorted.filter((p) => unackedAlerts(p).length > 0);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-6 py-3.5">
+    <div className="flex h-full min-h-0 min-w-0 flex-col">
+      <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-stone-200 bg-white px-4 py-3 @[520px]:px-6 @[520px]:py-3.5">
         <h1 className="text-lg font-semibold text-stone-900">See next</h1>
-        <div className="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-0.5" role="group" aria-label="Filter queue">
+        <div
+          className="inline-flex shrink-0 rounded-lg border border-stone-200 bg-stone-100 p-0.5"
+          role="group"
+          aria-label="Filter queue"
+        >
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition @[480px]:px-3 ${
               filter === "all" ? "bg-white text-stone-900 shadow-xs" : "text-stone-600 hover:text-stone-900"
             }`}
           >
@@ -62,7 +66,7 @@ export function RiskQueue({
           <button
             type="button"
             onClick={() => setFilter("urgent")}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition @[480px]:px-3 ${
               filter === "urgent" ? "bg-white text-stone-900 shadow-xs" : "text-stone-600 hover:text-stone-900"
             }`}
           >
@@ -72,47 +76,49 @@ export function RiskQueue({
       </header>
 
       {pinned.length > 0 && (
-        <div className="flex flex-col gap-2 px-6 pt-3" role="region" aria-label="Unacknowledged alerts">
-          {pinned.map((p) => {
-            const al = unackedAlerts(p);
-            const latest = al[al.length - 1];
-            const red = al.some((a) => a.reason === "red_flag");
-            return (
-              <div
-                key={p.id}
-                className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm ${
-                  red
-                    ? "border-[#c83322] bg-[#c83322] text-white"
-                    : "border-[#efb8b0] bg-[#fff1ef] text-[#a22417]"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => onSelect?.(p.id)}
-                  className="flex-1 text-left text-sm"
+        <div className="px-4 pt-3 @[520px]:px-6" role="region" aria-label="Unacknowledged alerts">
+          <div className="max-h-40 divide-y divide-stone-200/80 overflow-y-auto rounded-lg border border-[#e6c4be] bg-[#fef7f6]">
+            {pinned.map((p) => {
+              const al = unackedAlerts(p);
+              const latest = al[al.length - 1];
+              const red = al.some((a) => a.reason === "red_flag");
+              return (
+                <div
+                  key={p.id}
+                  className={`flex flex-wrap items-center gap-2.5 px-3.5 py-2 text-xs ${
+                    red ? "bg-[#b42318] text-white" : "text-[#8a1f16]"
+                  }`}
                 >
-                  <b>Bed {p.bed}</b> — {latest.message}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onAckAlert?.(latest.id)}
-                  className="h-8 shrink-0 rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-900 hover:bg-stone-50"
-                >
-                  Acknowledge
-                </button>
-              </div>
-            );
-          })}
+                  <button
+                    type="button"
+                    onClick={() => onSelect?.(p.id)}
+                    className="min-w-0 flex-1 truncate text-left"
+                  >
+                    <span className="font-mono font-semibold">Bed {p.bed}</span>
+                    <span className="mx-1.5 opacity-50">·</span>
+                    <span>{latest.message}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onAckAlert?.(latest.id)}
+                    className="h-7 shrink-0 rounded-md border border-stone-300/90 bg-white px-2.5 text-xs font-medium text-stone-800 transition hover:border-stone-400 hover:bg-stone-50"
+                  >
+                    Acknowledge
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      <div className="flex-1 overflow-auto px-6 py-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5 @[520px]:px-6 @[520px]:py-4">
         {visible.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-sm text-stone-500">
+          <div className="rounded-lg border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-sm text-stone-500">
             {filter === "urgent" ? "No patients currently require urgent attention." : "No patients admitted yet."}
           </div>
         ) : (
-          <ol className="flex flex-col gap-2.5">
+          <ol className="flex min-w-0 flex-col gap-2">
             {visible.map((p, idx) => {
               const tier = riskLevel(p.model?.probability);
               const alerts = unackedAlerts(p);
@@ -124,72 +130,72 @@ export function RiskQueue({
 
               const cardTone =
                 tier === "high"
-                  ? "border-[#efb8b0] bg-[#fff1ef]"
+                  ? "border-[#e6c4be] bg-white"
                   : tier === "elevated"
-                  ? "border-[#edd095] bg-[#fef7e8]"
+                  ? "border-[#e7d4ab] bg-white"
                   : "border-stone-200 bg-white";
-              const stripe =
-                tier === "high" ? "bg-[#c83322]" : tier === "elevated" ? "bg-[#b86e00]" : "bg-[#4f8c66]";
               const pctTone =
-                tier === "high" ? "text-[#a22417]" : tier === "elevated" ? "text-[#864f00]" : "text-stone-900";
+                tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-stone-900";
               const pillTone =
                 tier === "high"
-                  ? "bg-[#c83322] text-white"
+                  ? "border border-[#f1cac4] bg-[#fef3f2] text-[#b42318]"
                   : tier === "elevated"
-                  ? "bg-[#b86e00] text-white"
-                  : "bg-[#eef5f0] text-[#245c39]";
+                  ? "border border-[#eedcb4] bg-[#fef9ec] text-[#9a5b00]"
+                  : "border border-[#cfe2d6] bg-[#f2f8f4] text-[#2d6344]";
 
               return (
                 <li
                   key={p.id}
-                  className={`relative flex items-center gap-3 overflow-hidden rounded-xl border py-2.5 pl-4 pr-3.5 transition hover:border-stone-400 hover:shadow-xs ${cardTone}`}
+                  className={`flex min-w-0 items-center gap-2 rounded-lg border px-3 py-2.5 transition hover:border-stone-400 @[480px]:gap-3 @[480px]:px-3.5 ${cardTone}`}
                 >
-                  <span className={`absolute bottom-0 left-0 top-0 w-1.5 ${stripe}`} />
-
                   <button
                     type="button"
                     onClick={() => onSelect?.(p.id)}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    className="flex min-w-0 flex-1 items-center gap-2 text-left @[480px]:gap-3"
                   >
-                    <span className="w-5 shrink-0 text-center font-mono text-xs text-stone-500">{idx + 1}</span>
+                    <span className="w-4 shrink-0 text-center font-mono text-xs text-stone-400 @[480px]:w-5">
+                      {idx + 1}
+                    </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded bg-stone-900 px-2 py-0.5 font-mono text-xs font-semibold text-white">
+                      <div className="flex min-w-0 items-center gap-1.5 @[480px]:gap-2">
+                        <span className="shrink-0 rounded bg-stone-900/[0.06] px-1.5 py-0.5 font-mono text-xs font-semibold text-stone-700">
                           {p.bed}
                         </span>
-                        <span className="truncate text-sm font-semibold text-stone-900">{patientTitle(p)}</span>
-                        {isNew && <span className="h-2 w-2 rounded-full bg-blue-600" title="Updated" />}
-                        {mismatch && (
-                          <span className="rounded-full border border-[#efb8b0] bg-[#fff1ef] px-2 py-0.5 text-[11px] font-semibold text-[#a22417]">
-                            Non-cardiac
-                          </span>
-                        )}
-                        {p.reports.length > 0 && (
-                          <span className="rounded bg-[#eef5f0] px-1.5 py-0.5 text-[11px] font-semibold text-[#245c39]">
-                            Report
-                          </span>
-                        )}
+                        <span className="min-w-0 truncate text-sm font-medium text-stone-900">
+                          {patientTitle(p)}
+                        </span>
+                        {isNew && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" title="Updated" />}
                       </div>
-                      {nextTest && (
-                        <div className="mt-0.5 truncate text-xs text-stone-600">
-                          Next test: {nextTest.test}
+                      {(mismatch || p.reports.length > 0 || nextTest) && (
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
+                          {mismatch && (
+                            <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-600">
+                              Non-cardiac admission
+                            </span>
+                          )}
+                          {p.reports.length > 0 && (
+                            <span className="rounded bg-[#f2f8f4] px-1.5 py-0.5 text-[11px] font-medium text-[#2d6344]">
+                              Patient report
+                            </span>
+                          )}
+                          {nextTest && <span className="truncate">Next: {nextTest.test}</span>}
                         </div>
                       )}
                     </div>
 
-                    <div className="flex flex-col items-end leading-tight">
-                      <span className={`font-mono text-xl font-semibold ${pctTone}`}>
+                    <div className="flex shrink-0 flex-col items-end leading-tight">
+                      <span className={`font-mono text-lg font-semibold @[480px]:text-xl ${pctTone}`}>
                         {formatPct(p.model?.probability)}
                       </span>
                       {Math.abs(delta) >= 0.5 && (
-                        <span className={`font-mono text-[11px] font-semibold ${delta > 0 ? "text-[#a22417]" : "text-blue-700"}`}>
+                        <span className={`font-mono text-[11px] font-medium ${delta > 0 ? "text-[#b42318]" : "text-blue-700"}`}>
                           {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
                         </span>
                       )}
                     </div>
 
                     {tier && (
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${pillTone}`}>
+                      <span className={`hidden shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium @[520px]:inline-flex ${pillTone}`}>
                         {TIER_LABEL[tier]}
                       </span>
                     )}
@@ -200,7 +206,7 @@ export function RiskQueue({
                       <button
                         type="button"
                         onClick={() => onAckAlert?.(alerts[alerts.length - 1].id)}
-                        className="h-9 rounded-lg bg-[#c83322] px-3 text-xs font-semibold text-white hover:bg-[#a82819]"
+                        className="h-8 rounded-md border border-[#e6c4be] bg-[#fef3f2] px-2.5 text-xs font-semibold text-[#b42318] transition hover:bg-[#fde6e4] @[480px]:h-9 @[480px]:px-3"
                       >
                         Ack
                       </button>
@@ -208,7 +214,7 @@ export function RiskQueue({
                     <button
                       type="button"
                       onClick={() => onSelect?.(p.id)}
-                      className="h-9 rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+                      className="h-8 rounded-md border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 transition hover:border-stone-400 hover:bg-stone-50 @[480px]:h-9 @[480px]:px-3"
                     >
                       Open
                     </button>

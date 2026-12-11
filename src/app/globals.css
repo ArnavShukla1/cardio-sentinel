@@ -30,7 +30,7 @@ body {
   transform: translateY(-50%);
   width: 5px;
   height: 26px;
-  background: #e9e7e1;
+  background: #eae8e2;
 }
 .cs-room--west::after {
   right: -3px;
