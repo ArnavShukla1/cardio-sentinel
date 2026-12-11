@@ -2,7 +2,6 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { Patient } from "@/shared/types";
-import { riskLevel } from "@/shared/risk";
 import { BedTile } from "@/frontend/components/board/UnitBoard";
 import {
   recentDeltaPct,
@@ -82,10 +81,7 @@ export function RiskQueue({
 
   const auto = [...patients].sort((a, b) => urgencyScore(b) - urgencyScore(a));
   const sorted = manual ? applyManualOrder(auto, manual, urgencyScore) : auto;
-  const needsAttention = (p: Patient) => {
-    const level = riskLevel(p.model?.probability);
-    return level === "high" || level === "elevated" || unackedAlerts(p).length > 0;
-  };
+  const needsAttention = (p: Patient) => (p.model?.probability ?? 0) >= 0.4; // yellow or red tiles (riskBand)
   const urgentCount = sorted.filter(needsAttention).length;
   const visible = filter === "urgent" ? sorted.filter(needsAttention) : sorted;
   // Swap with the neighbour the clinician can see (the filter may hide patients in between)
