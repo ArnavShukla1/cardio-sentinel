@@ -48,7 +48,7 @@ async function main() {
       continue;
     }
     const pages = await parsePages(g.id, pdf);
-    const mine = chunkPages(pages).map((c, i) => ({ id: `${g.id}#${i}`, source: g.title, url: g.url, audience: g.audience, ...c }));
+    const mine = chunkPages(pages).map((c, i) => ({ id: `${g.id}#${i}`, source: g.title, url: g.url, ...c }));
     console.log(`${g.id}: ${pages.length} pages -> ${mine.length} chunks`);
     chunks.push(...mine);
   }
