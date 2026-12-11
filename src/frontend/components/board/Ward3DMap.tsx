@@ -84,46 +84,46 @@ function Bed3DSvg({
   const palette =
     tier === "high"
       ? {
-          headFront: "#b42318",
-          headTop: "#cf3f34",
-          headSide: "#8c1a11",
-          blanketTop: "#f9d6d2",
-          blanketFront: "#ebb5af",
-          blanketFoot: "#dca099",
-          blanketStroke: "#d89a93",
-          monitorDot: "#d92d20",
+          headFront: "#991b1b",
+          headTop: "#b42318",
+          headSide: "#68100a",
+          blanketTop: "#ef9d93",
+          blanketFront: "#d67267",
+          blanketFoot: "#bc564b",
+          blanketStroke: "#b35449",
+          monitorDot: "#dc2626",
         }
       : tier === "elevated"
       ? {
-          headFront: "#b55d0c",
-          headTop: "#cf7522",
-          headSide: "#8c4607",
-          blanketTop: "#fae7c5",
-          blanketFront: "#ecd09e",
-          blanketFoot: "#dfbe85",
-          blanketStroke: "#d8b477",
+          headFront: "#9a4a06",
+          headTop: "#b86108",
+          headSide: "#6e3602",
+          blanketTop: "#f4d38c",
+          blanketFront: "#e0b35a",
+          blanketFoot: "#c7963b",
+          blanketStroke: "#ba8b34",
           monitorDot: "#d97706",
         }
       : tier === "low"
       ? {
-          headFront: "#2d6a47",
-          headTop: "#3f825b",
-          headSide: "#204f34",
-          blanketTop: "#d9ece0",
-          blanketFront: "#bddbc9",
-          blanketFoot: "#a7ccb6",
-          blanketStroke: "#9bc1aa",
+          headFront: "#194d30",
+          headTop: "#246641",
+          headSide: "#103822",
+          blanketTop: "#b5dec6",
+          blanketFront: "#8cc5a4",
+          blanketFoot: "#6eab88",
+          blanketStroke: "#5c9976",
           monitorDot: "#16a34a",
         }
       : {
-          headFront: "#8e6d63",
-          headTop: "#a4847a",
-          headSide: "#6e5249",
-          blanketTop: "#efe2dc",
-          blanketFront: "#e1cfc7",
-          blanketFoot: "#d4bfb5",
-          blanketStroke: "#cab4aa",
-          monitorDot: "#8e6d63",
+          headFront: "#705e57",
+          headTop: "#8e7b73",
+          headSide: "#564741",
+          blanketTop: "#e8e2d8",
+          blanketFront: "#d6cfc4",
+          blanketFoot: "#c4bcb0",
+          blanketStroke: "#b5aca0",
+          monitorDot: "#705e57",
         };
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { Patient, RiskLevel } from "@/shared/types";
 import {
   WARD_BEDS,
@@ -61,6 +61,9 @@ function IsoBox({
   top,
   left,
   right,
+  flashTop,
+  flashLeft,
+  flashRight,
   stroke = "rgba(60,36,28,0.16)",
   strokeWidth = 0.9,
   dashed = false,
@@ -74,6 +77,9 @@ function IsoBox({
   top: string;
   left: string;
   right: string;
+  flashTop?: string;
+  flashLeft?: string;
+  flashRight?: string;
   stroke?: string;
   strokeWidth?: number;
   dashed?: boolean;
@@ -90,6 +96,8 @@ function IsoBox({
           [x, y + dy, z + dz],
         ])}
         fill={left}
+        className={flashLeft ? "svg-flash" : undefined}
+        style={flashLeft ? ({ "--svg-flash": flashLeft } as CSSProperties) : undefined}
       />
       {/* Right-front face (+X normal, facing SE) */}
       <polygon
@@ -100,6 +108,8 @@ function IsoBox({
           [x + dx, y, z + dz],
         ])}
         fill={right}
+        className={flashRight ? "svg-flash" : undefined}
+        style={flashRight ? ({ "--svg-flash": flashRight } as CSSProperties) : undefined}
       />
       {/* Top face (+Z normal) */}
       <polygon
@@ -110,6 +120,8 @@ function IsoBox({
           [x, y + dy, z + dz],
         ])}
         fill={top}
+        className={flashTop ? "svg-flash" : undefined}
+        style={flashTop ? ({ "--svg-flash": flashTop } as CSSProperties) : undefined}
       />
     </g>
   );
@@ -123,6 +135,7 @@ function IsoQuad({
   dx,
   dy,
   fill,
+  flashFill,
   stroke,
   strokeWidth = 1,
   dashed = false,
@@ -133,6 +146,7 @@ function IsoQuad({
   dx: number;
   dy: number;
   fill: string;
+  flashFill?: string;
   stroke?: string;
   strokeWidth?: number;
   dashed?: boolean;
@@ -150,6 +164,8 @@ function IsoQuad({
       strokeWidth={strokeWidth}
       strokeLinejoin="round"
       strokeDasharray={dashed ? "4 3" : undefined}
+      className={flashFill ? "svg-flash" : undefined}
+      style={flashFill ? ({ "--svg-flash": flashFill } as CSSProperties) : undefined}
     />
   );
 }
@@ -157,64 +173,80 @@ function IsoQuad({
 function tierColors(tier: RiskLevel | null) {
   if (tier === "high") {
     return {
-      floor: "#fdeceb",
-      floorStroke: "#e4aca6",
-      headTop: "#cf3f34",
-      headLeft: "#b42318",
-      headRight: "#8f1b12",
-      duvetTop: "#f9d5d0",
-      duvetLeft: "#ebb4ad",
-      duvetRight: "#dca098",
-      monitor: "#ef4444",
-      pctText: "#b42318",
-      pillBorder: "#e4aca6",
-      pillBg: "#fff9f8",
+      floor: "#f9dcd8",
+      floorFlash: "#f1aba2",
+      floorStroke: "#cf756a",
+      headTop: "#b42318",
+      headLeft: "#8c1810",
+      headRight: "#68100a",
+      duvetTop: "#ef9d93",
+      duvetLeft: "#d67267",
+      duvetRight: "#bc564b",
+      duvetFlashTop: "#c83322",
+      duvetFlashLeft: "#991b1b",
+      duvetFlashRight: "#7a1414",
+      monitor: "#dc2626",
+      pctText: "#991b1b",
+      pillBorder: "#d77a6d",
+      pillBg: "#fff8f7",
     };
   }
   if (tier === "elevated") {
     return {
-      floor: "#fdf6e3",
-      floorStroke: "#e5cb8d",
-      headTop: "#cf7522",
-      headLeft: "#b55d0c",
-      headRight: "#8c4607",
-      duvetTop: "#fae7c5",
-      duvetLeft: "#ecd09e",
-      duvetRight: "#dfbe85",
-      monitor: "#f59e0b",
-      pctText: "#9a5b00",
-      pillBorder: "#e5cb8d",
+      floor: "#fbf0d4",
+      floorFlash: "#f4b9ae",
+      floorStroke: "#d4a84e",
+      headTop: "#b86108",
+      headLeft: "#914a05",
+      headRight: "#6e3602",
+      duvetTop: "#f4d38c",
+      duvetLeft: "#e0b35a",
+      duvetRight: "#c7963b",
+      duvetFlashTop: "#d95b4c",
+      duvetFlashLeft: "#b42318",
+      duvetFlashRight: "#8c1810",
+      monitor: "#d97706",
+      pctText: "#7a4600",
+      pillBorder: "#d6ad57",
       pillBg: "#fffdf6",
     };
   }
   if (tier === "low") {
     return {
-      floor: "#eef6f1",
-      floorStroke: "#bdd8c7",
-      headTop: "#3f825b",
-      headLeft: "#2d6a47",
-      headRight: "#204f34",
-      duvetTop: "#d9ece0",
-      duvetLeft: "#bddbc9",
-      duvetRight: "#a7ccb6",
-      monitor: "#22c55e",
-      pctText: "#275e3e",
-      pillBorder: "#bdd8c7",
-      pillBg: "#fbfefc",
+      floor: "#e6f3eb",
+      floorFlash: "#b8dec7",
+      floorStroke: "#7eb595",
+      headTop: "#246641",
+      headLeft: "#194d30",
+      headRight: "#103822",
+      duvetTop: "#b5dec6",
+      duvetLeft: "#8cc5a4",
+      duvetRight: "#6eab88",
+      duvetFlashTop: "#2d7a4f",
+      duvetFlashLeft: "#1f5c3a",
+      duvetFlashRight: "#144228",
+      monitor: "#16a34a",
+      pctText: "#194d30",
+      pillBorder: "#8ec4a4",
+      pillBg: "#f9fdfb",
     };
   }
   return {
     floor: "#f6f3ec",
-    floorStroke: "#e2cec6",
-    headTop: "#a4847a",
-    headLeft: "#8e6d63",
-    headRight: "#6e5249",
-    duvetTop: "#efe2dc",
-    duvetLeft: "#e1cfc7",
-    duvetRight: "#d4bfb5",
-    monitor: "#8e6d63",
+    floorFlash: "#f4b9ae",
+    floorStroke: "#ddd7cc",
+    headTop: "#8e7b73",
+    headLeft: "#705e57",
+    headRight: "#564741",
+    duvetTop: "#e8e2d8",
+    duvetLeft: "#d6cfc4",
+    duvetRight: "#c4bcb0",
+    duvetFlashTop: "#d95b4c",
+    duvetFlashLeft: "#b42318",
+    duvetFlashRight: "#8c1810",
+    monitor: "#8e7b73",
     pctText: "#6b5852",
-    pillBorder: "#e2cec6",
+    pillBorder: "#ddd7cc",
     pillBg: "#fffefb",
   };
 }
@@ -224,11 +256,13 @@ function IsoHospitalBed({
   bx,
   by,
   tier,
+  alerting = false,
   empty,
 }: {
   bx: number;
   by: number;
   tier: RiskLevel | null;
+  alerting?: boolean;
   empty?: boolean;
 }) {
   // Bed sits centered in the bay: headboard near x = bx + 14, footboard at x = bx + 98, y = by + 26..80
@@ -322,11 +356,20 @@ function IsoHospitalBed({
         />
         {(() => {
           const [mx, my] = iso(x0 + 10, y0 - 7, 26);
-          return <circle cx={mx} cy={my} r="2.2" fill={col.monitor} />;
+          return (
+            <circle
+              cx={mx}
+              cy={my}
+              r={alerting ? "2.8" : "2.2"}
+              fill={alerting ? "#dc2626" : col.monitor}
+              className={alerting ? "svg-flash" : undefined}
+              style={alerting ? ({ "--svg-flash": "#7f1408" } as CSSProperties) : undefined}
+            />
+          );
         })()}
       </g>
 
-      {/* Extruded risk-coded headboard */}
+      {/* Extruded risk-coded headboard (pulses to deep crimson on unacked alert) */}
       <IsoBox
         x={x0}
         y={y0}
@@ -337,6 +380,9 @@ function IsoHospitalBed({
         top={col.headTop}
         left={col.headLeft}
         right={col.headRight}
+        flashTop={alerting ? "#991b1b" : undefined}
+        flashLeft={alerting ? "#7a1414" : undefined}
+        flashRight={alerting ? "#590c0c" : undefined}
       />
 
       {/* Mattress base */}
@@ -378,7 +424,7 @@ function IsoHospitalBed({
         right="#e6d6ce"
       />
 
-      {/* Draped risk-tinted duvet */}
+      {/* Draped risk-tinted duvet (pulses cleanly with alert flash on the bed itself) */}
       <IsoBox
         x={x0 + 40}
         y={y0 + 1}
@@ -389,7 +435,10 @@ function IsoHospitalBed({
         top={col.duvetTop}
         left={col.duvetLeft}
         right={col.duvetRight}
-        stroke="rgba(60,36,28,0.14)"
+        flashTop={alerting ? col.duvetFlashTop : undefined}
+        flashLeft={alerting ? col.duvetFlashLeft : undefined}
+        flashRight={alerting ? col.duvetFlashRight : undefined}
+        stroke="rgba(60,36,28,0.16)"
       />
 
       {/* Raised front safety rail */}
@@ -611,6 +660,7 @@ export function IsoWardTile({
     const p = byBed.get(bed);
     const { bx, by } = bayOrigin(wing, idx);
     const tier = p ? bandLevel(p.model?.probability) : null;
+    const alerting = p ? unackedAlerts(p).length > 0 : false;
     const col = tierColors(tier);
     const isHovered = hoveredBed === bed;
     const isSelected = Boolean(p && selectedId === p.id);
@@ -652,14 +702,15 @@ export function IsoWardTile({
           }}
           className="cursor-pointer outline-none"
         >
-          {/* Room recessed floor pad */}
+          {/* Room recessed floor pad (pulses on unacknowledged alert) */}
           <IsoQuad
             x={bx + 4}
             y={by + 4}
             z={0.5}
             dx={BAY_W - 9}
             dy={BAY_D - 8}
-            fill={p ? col.floor : "rgba(255,251,249,0.72)"}
+            fill={p ? col.floor : "rgba(255,254,251,0.72)"}
+            flashFill={p && alerting ? col.floorFlash : undefined}
             stroke={isHovered || isSelected ? "#3c241c" : p ? col.floorStroke : "#d8c2b9"}
             strokeWidth={isHovered || isSelected ? 2 : 1.1}
             dashed={!p}
@@ -679,7 +730,7 @@ export function IsoWardTile({
           )}
 
           {/* Sculpted 3D isometric hospital bed */}
-          <IsoHospitalBed bx={bx} by={by} tier={tier} empty={!p} />
+          <IsoHospitalBed bx={bx} by={by} tier={tier} alerting={alerting} empty={!p} />
         </g>
       </g>
     );

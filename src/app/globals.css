@@ -50,6 +50,14 @@ body {
   50% { background-color: var(--flash); }
 }
 .tile-flash { animation: tile-flash 1.1s ease-in-out infinite; }
+
+/* 3D isometric bed + room floor alert pulse synced to the same 1.1s cadence */
+@keyframes svg-fill-flash {
+  50% { fill: var(--svg-flash); }
+}
+.svg-flash { animation: svg-fill-flash 1.1s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .tile-flash { animation: none; background-color: var(--flash); }
+  .svg-flash { animation: none; fill: var(--svg-flash); }
 }
