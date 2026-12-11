@@ -124,6 +124,7 @@ export interface Patient {
   riskHistory: RiskPoint[];
   model: ModelResult | null;
   analysis: Analysis | null;
+  treatmentPlan?: TreatmentItem[] | null; // proposeTreatment (rag/treatment.ts); [] when low risk or nothing verified
   alerts: Alert[];
   language?: string; // the patient's language, from their latest tablet check-in; messages are translated into it
   messages?: CareTeamMessage[]; // care team -> patient, newest last
