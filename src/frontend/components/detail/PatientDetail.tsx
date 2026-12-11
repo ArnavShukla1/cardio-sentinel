@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Citation, CitedText, Patient } from "@/shared/types";
+import { TREATMENT_PLAN_HEADER } from "@/shared/types";
 import { ALERT_THRESHOLD, riskLevel } from "@/shared/risk";
 import { bodyRegionLabel } from "@/shared/bodyMap";
 import {
@@ -242,6 +243,33 @@ function DetailBody({
                     If high → <b className="font-mono text-stone-900">{formatPct(p.analysis.nextTest.ifHigh)}</b> · If
                     normal → <b className="font-mono text-stone-900">{formatPct(p.analysis.nextTest.ifNormal)}</b>
                   </span>
+                </div>
+              )}
+
+              {!!p.treatmentPlan?.length && (
+                <div className="mt-3 border-t border-dashed border-stone-200 pt-3">
+                  <h3 className="text-sm font-semibold text-stone-900">Treatment options</h3>
+                  <p className="mb-2 text-xs text-stone-600">{TREATMENT_PLAN_HEADER}</p>
+                  <ul className="list-disc space-y-2 pl-4 text-sm leading-relaxed text-stone-800">
+                    {p.treatmentPlan.map((t, i) => (
+                      <li key={i}>
+                        {t.treatment.text}
+                        <InlineCitations citations={t.treatment.citations} onOpen={setCite} />
+                        {t.benefit && (
+                          <div className="text-xs text-stone-700">
+                            <b>Reported benefit:</b> {t.benefit.text}
+                            <InlineCitations citations={t.benefit.citations} onOpen={setCite} />
+                          </div>
+                        )}
+                        {t.caution && (
+                          <div className="text-xs text-[#864f00]">
+                            <b>Caution:</b> {t.caution.text}
+                            <InlineCitations citations={t.caution.citations} onOpen={setCite} />
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </section>
