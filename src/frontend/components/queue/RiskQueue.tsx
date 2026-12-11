@@ -5,7 +5,6 @@ import type { Patient } from "@/shared/types";
 import { riskLevel } from "@/shared/risk";
 import { BedTile } from "@/frontend/components/board/UnitBoard";
 import {
-  latestActivityIso,
   recentDeltaPct,
   unackedAlerts,
 } from "@/frontend/lib/api";
@@ -60,11 +59,9 @@ function applyManualOrder(auto: Patient[], manual: string[], score: (p: Patient)
 /** Default Right Pane: the prioritized Queue sorted by alerts, MI risk, and recent rise. */
 export function RiskQueue({
   patients = [],
-  lastSeen = {},
   onSelect,
 }: {
   patients?: Patient[];
-  lastSeen?: Record<string, string>;
   onSelect?: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | "urgent">("all");
@@ -120,7 +117,7 @@ export function RiskQueue({
             {manual && (
               <>
                 Your order ·{" "}
-                <button type="button" onClick={() => saveOrder(null)} className="font-medium text-[#8e4a36] hover:underline">
+                <button type="button" onClick={() => saveOrder(null)} className="font-medium text-[#3c241c] hover:underline">
                   Reset to auto
                 </button>
               </>
@@ -131,7 +128,7 @@ export function RiskQueue({
               type="button"
               onClick={() => setFilter("all")}
               className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
-                filter === "all" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
+                filter === "all" ? "bg-[#fffbf9] text-[#241a17] shadow-sm" : "text-[#6b5852] hover:text-[#241a17]"
               }`}
             >
               All ({sorted.length})
@@ -140,7 +137,7 @@ export function RiskQueue({
               type="button"
               onClick={() => setFilter("urgent")}
               className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
-                filter === "urgent" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
+                filter === "urgent" ? "bg-[#fffbf9] text-[#241a17] shadow-sm" : "text-[#6b5852] hover:text-[#241a17]"
               }`}
             >
               Needs attention ({urgentCount})
@@ -154,8 +151,6 @@ export function RiskQueue({
         ) : (
           <ol className="mx-auto flex min-w-0 max-w-3xl flex-col gap-2.5">
             {visible.map((p, idx) => {
-              const lastIso = latestActivityIso(p);
-              const isNew = !!lastIso && (!lastSeen[p.id] || lastIso > lastSeen[p.id]);
               return (
                 <li
                   key={p.id}
@@ -180,7 +175,7 @@ export function RiskQueue({
                   }}
                   className={`flex min-w-0 cursor-grab items-center gap-2 rounded-lg transition active:cursor-grabbing ${
                     dragId === p.id ? "opacity-40" : ""
-                  } ${overId === p.id && dragId !== p.id ? "ring-2 ring-[#8e4a36] ring-offset-2 ring-offset-[#fdf5f1]" : ""}`}
+                  } ${overId === p.id && dragId !== p.id ? "ring-2 ring-[#3c241c] ring-offset-2 ring-offset-[#fdf5f1]" : ""}`}
                 >
                   <div className="flex shrink-0 flex-col items-center text-[#6b5852]">
                     <button
@@ -206,7 +201,7 @@ export function RiskQueue({
                     </button>
                   </div>
                   <div className="min-w-0 flex-1 [&>button]:cursor-grab [&>button]:active:cursor-grabbing">
-                    <BedTile patient={p} isNew={isNew} onSelect={onSelect} />
+                    <BedTile patient={p} onSelect={onSelect} />
                   </div>
                 </li>
               );

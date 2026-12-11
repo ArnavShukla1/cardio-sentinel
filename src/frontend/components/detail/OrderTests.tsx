@@ -69,7 +69,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
             aria-label="Test"
             value={test}
             onChange={(e) => setTest(e.target.value as OrderableTest)}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2 text-sm text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2 text-sm text-[#241a17] focus:border-[#3c241c] focus:outline-none"
           >
             {ORDERABLE_TESTS.map((t) => (
               <option key={t.name} value={t.name}>
@@ -84,7 +84,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
             onClick={() => setPriority((v) => (v === "stat" ? "routine" : "stat"))}
             title="Toggle STAT"
             className={`h-9 shrink-0 rounded-lg px-2.5 text-[11px] font-bold ${
-              priority === "stat" ? "bg-[#b42318] text-[#fffbf9]" : "border border-[#dfcac2] bg-[#fffbf9] text-[#6b5852] hover:bg-[#f5e5df]"
+              priority === "stat" ? "bg-[#3c241c] text-[#fffbf9]" : "border border-[#dfcac2] bg-[#fffbf9] text-[#6b5852] hover:bg-[#f5e5df]"
             }`}
           >
             STAT
@@ -104,32 +104,32 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
               onChange={(e) => setNote(e.target.value)}
               maxLength={300}
               placeholder="Note for the nurse"
-              className="h-8 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
+              className="h-8 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#3c241c] focus:outline-none"
             />
             <input
               aria-label="Ordered by"
               value={orderedBy}
               onChange={(e) => setOrderedBy(e.target.value)}
               maxLength={60}
-              className="h-8 w-28 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
+              className="h-8 w-28 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#3c241c] focus:outline-none"
             />
           </div>
         ) : (
-          <button type="button" onClick={() => setShowNote(true)} className="text-[11px] font-medium text-[#8e4a36] hover:underline">
+          <button type="button" onClick={() => setShowNote(true)} className="text-[11px] font-medium text-[#3c241c] hover:underline">
             + note for the nurse
           </button>
         )}
       </form>
 
       {justOrdered && <p className="mt-1.5 text-[11px] font-medium text-[#2d6344]">{justOrdered}</p>}
-      {error && <p className="mt-2 text-[11px] font-medium text-[#b42318]">{error}</p>}
+      {error && <p className="mt-2 text-[11px] font-medium text-[#9a5b00]">{error}</p>}
 
       {orders.length > 0 && (
         <ul className="mt-2.5 divide-y divide-[#f0e2dc] border-t border-[#f0e2dc]">
           {orders.map((o) => (
             <li key={o.id} className="flex items-center gap-2 py-1.5 text-[11px]">
               {o.priority === "stat" && (
-                <span className="rounded bg-[#b42318] px-1.5 py-0.5 text-[10px] font-bold text-[#fffbf9]">STAT</span>
+                <span className="rounded bg-[#3c241c] px-1.5 py-0.5 text-[10px] font-bold text-[#fffbf9]">STAT</span>
               )}
               <span className="min-w-0 flex-1">
                 <b className="text-[#241a17]">{o.test}</b>

@@ -49,7 +49,7 @@ export function PatientVoiceNote({ patientId, report: r, featured = false }: { p
   const risk =
     r.riskAfter != null ? (
       <span
-        className={`font-mono font-semibold ${delta != null && delta > 0.005 ? "text-[#b42318]" : delta != null && delta < -0.005 ? "text-[#8e4a36]" : "text-[#6b5852]"}`}
+        className={`font-mono font-semibold ${delta != null && delta > 0.005 ? "text-[#9a5b00]" : delta != null && delta < -0.005 ? "text-[#275e3e]" : "text-[#6b5852]"}`}
       >
         Risk {r.riskBefore != null ? `${formatPct(r.riskBefore)} → ` : ""}
         {formatPct(r.riskAfter)}
@@ -115,9 +115,9 @@ export function PatientVoiceNote({ patientId, report: r, featured = false }: { p
         )}
       </p>
       {r.bodyMap.length > 0 && (
-        <p className="mt-1 text-[11px] font-semibold text-[#b42318]">Points to: {r.bodyMap.map(bodyRegionLabel).join(", ")}</p>
+        <p className="mt-1 text-[11px] font-semibold text-[#3c241c]">Points to: {r.bodyMap.map(bodyRegionLabel).join(", ")}</p>
       )}
-      {error && <p className="mt-1 text-[11px] text-[#b42318]">{error}</p>}
+      {error && <p className="mt-1 text-[11px] text-[#9a5b00]">{error}</p>}
     </div>
   );
 }

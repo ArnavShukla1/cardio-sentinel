@@ -78,15 +78,15 @@ export function BodyMap({
               aria-pressed={active}
               title={labels[h.id]}
               style={{ left: `${h.x}%`, top: `${h.y}%` }}
-              className={`group absolute grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center rounded-full border-[1.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+              className={`group absolute grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center rounded-full border-[1.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
                 active
-                  ? "z-20 border-[#b42318] bg-[#b42318]/20 shadow-[0_0_0_5px_rgba(180,35,24,0.16)]"
-                  : "z-10 border-[#8e6d63]/45 bg-[#fffbf9]/85 hover:z-30 hover:scale-110 hover:border-[#b42318] hover:bg-[#b42318]/15"
+                  ? "z-20 border-[#3c241c] bg-[#3c241c]/20 shadow-[0_0_0_5px_rgba(60,36,28,0.16)]"
+                  : "z-10 border-[#8e6d63]/45 bg-[#fffbf9]/85 hover:z-30 hover:scale-110 hover:border-[#3c241c] hover:bg-[#3c241c]/15"
               }`}
             >
               <span
                 className={`rounded-full transition ${
-                  active ? "h-3.5 w-3.5 bg-[#b42318]" : "h-2.5 w-2.5 bg-[#6b5852]/60 group-hover:bg-[#b42318]"
+                  active ? "h-3.5 w-3.5 bg-[#3c241c]" : "h-2.5 w-2.5 bg-[#6b5852]/60 group-hover:bg-[#3c241c]"
                 }`}
               />
               <span
@@ -106,14 +106,14 @@ export function BodyMap({
           {selected.map((id) => (
             <span
               key={id}
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#e6c4be] bg-[#fef3f2] px-3.5 py-1.5 text-sm font-semibold text-[#b42318]"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#dfcac2] bg-[#f5e5df] px-3.5 py-1.5 text-sm font-semibold text-[#3c241c]"
             >
               {labels[id as BodyRegionId] ?? id}
               <button
                 type="button"
                 aria-label={`Remove ${labels[id as BodyRegionId] ?? id}`}
                 onClick={() => onToggle(id as BodyRegionId)}
-                className="grid h-6 w-6 place-items-center rounded-full text-base leading-none hover:bg-[#b42318]/10 hover:text-stone-900"
+                className="grid h-6 w-6 place-items-center rounded-full text-base leading-none hover:bg-[#3c241c]/10 hover:text-stone-900"
               >
                 ×
               </button>
