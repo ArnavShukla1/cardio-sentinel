@@ -10,6 +10,7 @@ import {
   formatPct,
   latestActivityIso,
   recentDeltaPct,
+  openOrders,
   unackedAlerts,
 } from "@/frontend/lib/api";
 
@@ -116,6 +117,7 @@ export function PasteNoteModal({
 }) {
   const [bed, setBed] = useState(initialBed && openBeds.includes(initialBed) ? initialBed : openBeds[0] ?? "");
   const [note, setNote] = useState("");
+  const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -125,7 +127,7 @@ export function PasteNoteModal({
     setSubmitting(true);
     setError(null);
     try {
-      const patient = await admitPatient({ note: note.trim(), bed });
+      const patient = await admitPatient({ note: note.trim(), bed, name: name.trim() || undefined });
       onAdmitted(patient);
       onClose();
     } catch (err) {
@@ -137,7 +139,7 @@ export function PasteNoteModal({
 
   return (
     <div
-      className="fixed inset-0 z-40 grid place-items-center bg-stone-900/35 p-4"
+      className="fixed inset-0 z-40 grid place-items-center bg-[#3c241c]/35 p-4"
       onClick={onClose}
     >
       <form
@@ -163,7 +165,7 @@ export function PasteNoteModal({
         </div>
 
         <div className="mb-3 flex flex-col gap-1.5">
-          <label htmlFor="admit-bed" className="text-xs font-semibold text-[#6b5852]">
+          <label htmlFor="admit-bed" className="text-[11px] font-semibold text-[#6b5852]">
             Bed
           </label>
           <select
@@ -181,7 +183,21 @@ export function PasteNoteModal({
         </div>
 
         <div className="mb-3 flex flex-col gap-1.5">
-          <label htmlFor="admit-note" className="text-xs font-semibold text-[#6b5852]">
+          <label htmlFor="admit-name" className="text-[11px] font-semibold text-[#6b5852]">
+            Patient name (optional)
+          </label>
+          <input
+            id="admit-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={80}
+            placeholder="e.g. Anita Desai"
+            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-sm text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
+          />
+        </div>
+
+        <div className="mb-3 flex flex-col gap-1.5">
+          <label htmlFor="admit-note" className="text-[11px] font-semibold text-[#6b5852]">
             Free-text admission note
           </label>
           <textarea
@@ -190,12 +206,12 @@ export function PasteNoteModal({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Paste a free-text admission note to extract features and score MI risk…"
-            className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-3 font-mono text-xs text-[#241a17] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
+            className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-3 font-mono text-[11px] text-[#241a17] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
           />
         </div>
 
         {error && (
-          <p className="mb-3 rounded-lg bg-[#fdeceb] px-3 py-2 text-xs font-medium text-[#b42318]">
+          <p className="mb-3 rounded-lg bg-[#fdeceb] px-3 py-2 text-[11px] font-medium text-[#b42318]">
             {error}
           </p>
         )}
@@ -263,8 +279,8 @@ export function UnitBoard({
           className={`group cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border border-dashed border-[#d8c3bb] bg-[#fffbf9]/65 px-3 py-2.5 text-left text-[#7b6760] transition hover:border-[#8e4a36] hover:bg-[#fffbf9] hover:text-[#3e1d13] @[460px]:min-h-[112px]`}
         >
           <div className="flex min-w-0 items-center justify-between gap-1.5">
-            <span className="font-mono text-xs font-semibold text-[#6b5852]">{bed}</span>
-            <span className="text-[11px] font-medium text-[#9a867f]">Open</span>
+            <span className="font-mono text-[11px] font-semibold text-[#6b5852]">{bed}</span>
+            <span className="font-mono font-medium text-[#9a867f]">Open</span>
           </div>
           <div
             className={`flex min-w-0 items-end justify-between gap-2 ${
@@ -272,7 +288,7 @@ export function UnitBoard({
             }`}
           >
             <BedSvg side={side} tier={null} empty />
-            <span className="shrink-0 text-xs font-medium text-[#6b5852] transition group-hover:text-[#8e4a36]">
+            <span className="shrink-0 text-[11px] font-medium text-[#6b5852] transition group-hover:text-[#8e4a36]">
               + Admit
             </span>
           </div>
@@ -310,26 +326,35 @@ export function UnitBoard({
         key={bed}
         type="button"
         onClick={() => onSelect?.(p.id)}
-        aria-label={`Bed ${bed}, ${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
-        className={`cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition hover:border-[#b99c92] @[460px]:min-h-[112px] ${surface} ${
-          selected ? "border-[#3c241c] ring-1 ring-[#3c241c]" : ""
+        aria-label={`Bed ${bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
+        className={`cs-room cs-room--${side} flex flex-col justify-between rounded-md border-[1.5px] px-3 py-2 text-left transition hover:border-[#8e4a36] hover:shadow-sm ${surface} ${
+          selected ? "ring-2 ring-[#3c241c] ring-offset-0" : ""
         }`}
       >
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="shrink-0 rounded bg-[#f4e4de] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#4a322a]">
-            {bed}
-          </span>
-          <span className="min-w-0 flex-1 truncate text-xs font-medium text-[#241a17] @[460px]:text-[13px]">
-            {p.age != null ? `${p.age}${p.sex ?? ""} · ` : ""}
-            {p.admissionReason || "Admitted"}
-          </span>
-          {isNew && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8e4a36]" title="New update" />}
+          <span className="font-mono text-[11px] font-semibold text-[#6b5852]">{bed}</span>
+          {p.age != null && (
+            <span className="text-[11px] text-[#6b5852]">
+              {p.age}
+              {p.sex ?? ""}
+            </span>
+          )}
+          <span className="flex-1" />
+          {isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-[#8e4a36]" title="New update" />}
+          {openOrders(p).length > 0 && (
+            <span
+              className="shrink-0 rounded-full border border-[#e5ce98] bg-white px-1.5 text-[10px] font-bold text-[#9a5b00]"
+              title="Tests waiting for the nurse"
+            >
+              {openOrders(p).length} test{openOrders(p).length > 1 ? "s" : ""}
+            </span>
+          )}
           {alerts.length > 0 && (
             <span
               className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-tight ${
                 hasRed
-                  ? "bg-[#7f1408] text-white"
-                  : "bg-[#b42318] text-white"
+                  ? "bg-[#7f1408] text-[#fffbf9]"
+                  : "bg-[#b42318] text-[#fffbf9]"
               }`}
               title="Unacknowledged alert"
             >
@@ -337,24 +362,17 @@ export function UnitBoard({
             </span>
           )}
         </div>
-
-        <div
-          className={`flex min-w-0 items-end justify-between gap-2 ${
-            side === "east" ? "flex-row-reverse" : ""
-          }`}
-        >
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-semibold leading-tight text-[#241a17]">{p.name ?? `Bed ${bed} patient`}</p>
+          <p className="truncate text-[13px] leading-tight text-[#4a322a]">{p.admissionReason || "Admitted"}</p>
+        </div>
+        <div className={`mt-1 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
           <BedSvg side={side} tier={tier} />
-          <div
-            className={`flex shrink-0 flex-col leading-none ${
-              side === "east" ? "items-start" : "items-end"
-            }`}
-          >
-            <span
-              className={`font-mono text-xl font-semibold tracking-tight @[430px]:text-2xl @[540px]:text-[26px] ${pctColor}`}
-            >
+          <div className={`flex flex-col leading-tight ${side === "east" ? "items-start" : "items-end"}`}>
+            <span className={`font-mono text-2xl font-semibold ${pctColor}`}>
               {formatPct(p.model?.probability)}
             </span>
-            <span className={`mt-1 flex items-center gap-1 text-[11px] font-medium ${tierTextColor}`}>
+            <span className={`mt-1 flex items-center gap-1 font-mono font-medium ${tierTextColor}`}>
               <span>{tier ? TIER_LABEL[tier] : "Scoring"}</span>
               {Math.abs(delta) >= 0.5 && (
                 <span className={`font-mono ${delta > 0 ? "text-[#b42318]" : "text-[#275e3e]"}`}>
@@ -371,7 +389,7 @@ export function UnitBoard({
   return (
     <div className="flex min-w-0 flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#6b5852]">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-[#6b5852]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
             <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> High

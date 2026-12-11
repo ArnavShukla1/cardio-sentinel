@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cardio Sentinel",
+  title: "OneWard",
   description: "MI early-warning for inpatient wards",
 };
 

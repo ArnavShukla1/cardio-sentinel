@@ -24,6 +24,12 @@ export type PatientReportUpdate = z.infer<typeof PatientReportUpdate>;
 
 const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", hi: "Hindi", pa: "Punjabi" };
 
+// The patient's recordings, for the clinician to listen to. Outside the patient (polling never downloads audio), in
+// memory like the store.
+const g = globalThis as { __reportAudio?: Map<string, { base64: string; mimeType: string }> };
+const audio = (g.__reportAudio ??= new Map());
+export const reportAudio = (reportId: string) => audio.get(reportId);
+
 /**
  * The line appended to the note, so the note stays the full story for the clinician and the LLM sections.
  * English; the original language is kept on the report.
@@ -50,7 +56,10 @@ export function acceptPatientReport(patientId: string, update: PatientReportUpda
     englishText: "",
     bodyMap: [...new Set(update.bodyMap.filter(isBodyRegion))],
     submittedAt: new Date().toISOString(),
+    hasAudio: Boolean(update.audioBase64),
+    riskBefore: current.model?.probability ?? null,
   };
+  if (update.audioBase64) audio.set(report.id, { base64: update.audioBase64, mimeType: (update.audioMimeType ?? "audio/wav").split(";")[0] });
   // The latest check-in's language is the one the care team's messages are translated into (D4)
   const patient = { ...current, language: report.language, reports: [...current.reports, report] };
   savePatient(patient);
@@ -138,5 +147,10 @@ async function rescoreAfterReport(patientId: string, report: PatientReport, befo
     const complaint = `${current.features.complaint_text.trim()} Patient reports: ${symptoms}`.trim();
     savePatient({ ...current, features: { ...current.features, complaint_text: complaint } });
   }
-  await rescore(patientId, before);
+  const scored = await rescore(patientId, before);
+  const latest = getPatient(patientId);
+  if (latest) {
+    const riskAfter = scored?.model?.probability ?? latest.model?.probability ?? null;
+    savePatient({ ...latest, reports: latest.reports.map((r) => (r.id === report.id ? { ...r, riskAfter } : r)) });
+  }
 }

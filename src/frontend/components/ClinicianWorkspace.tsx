@@ -185,22 +185,28 @@ export function ClinicianWorkspace() {
   const splitStyle = { "--split-pct": `${splitPct}%` } as CSSProperties;
 
   return (
-    <div className="flex min-h-dvh w-full flex-col overflow-x-hidden bg-[#fcefea] text-[#241a17] lg:h-dvh lg:overflow-hidden">
-      {/* Slim Responsive Top Bar */}
-      <header className="flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#e8d6cf] bg-[#f5e5df] px-4 py-2 sm:px-5">
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[#3c241c] font-mono text-xs font-bold text-[#fffbf9]">
-            CS
+    <div className="grid h-screen grid-rows-[58px_1fr] bg-[#fcefea] text-[#241a17]">
+      {/* Slim Top Bar */}
+      <header className="flex items-center justify-between gap-4 border-b border-[#e8d6cf] bg-[#fffbf9] px-5">
+        <div className="flex items-center gap-3">
+          <span className="grid h-7 w-7 place-items-center rounded-md bg-[#3c241c] font-mono text-[11px] font-bold text-[#fffbf9]">
+            OW
           </span>
-          <span className="truncate text-[15px] font-semibold text-[#241a17]">Cardio Sentinel</span>
+          <span className="text-[15px] font-semibold text-[#241a17]">OneWard</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {error && <span className="hidden text-xs font-medium text-[#b42318] sm:inline">{error}</span>}
+        <div className="flex items-center gap-2.5">
+          {error && <span className="text-[11px] font-medium text-[#b42318]">{error}</span>}
+          <Link
+            href="/nurse"
+            className="inline-flex h-10 items-center rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3.5 text-sm font-semibold text-[#3c241c] hover:bg-[#f5e5df]"
+          >
+            Nurse station
+          </Link>
           {patients[0] && (
             <Link
               href={`/tablet/${encodeURIComponent(selected?.id ?? patients[0].id)}`}
-              className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-xs font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#fdf5f1] sm:h-10 sm:px-3.5 sm:text-sm"
+              className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-[11px] font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#fdf5f1] sm:h-10 sm:px-3.5 sm:text-sm"
             >
               Patient Tablet
             </Link>
@@ -209,7 +215,7 @@ export function ClinicianWorkspace() {
             type="button"
             disabled={openBeds.length === 0}
             onClick={() => openBeds[0] && setPasteBed(openBeds[0])}
-            className="h-9 whitespace-nowrap rounded-lg bg-[#8e4a36] px-3.5 text-xs font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] disabled:opacity-45 sm:h-10 sm:px-4 sm:text-sm"
+            className="h-9 whitespace-nowrap rounded-lg bg-[#8e4a36] px-3.5 text-[11px] font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] disabled:opacity-45 sm:h-10 sm:px-4 sm:text-sm"
           >
             + Admit note
           </button>
@@ -309,15 +315,15 @@ export function ClinicianWorkspace() {
           {toasts.map((t) => (
             <div
               key={t.id}
-              className={`flex w-88 items-center gap-3 rounded-xl px-4 py-3 text-sm text-white shadow-lg ${
-                t.reason === "red_flag" ? "bg-[#c83322]" : "bg-stone-900"
+              className={`flex w-88 items-center gap-3 rounded-xl px-4 py-3 text-sm text-[#fffbf9] shadow-lg ${
+                t.reason === "red_flag" ? "bg-[#b42318]" : "bg-[#3c241c]"
               }`}
             >
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">
                   {t.reason === "red_flag" ? "Red flag" : t.reason === "clinical_concern" ? "Clinical concern" : "Alert"} · Bed {t.bed}
                 </div>
-                <div className="truncate text-xs text-stone-200">{t.message}</div>
+                <div className="truncate text-[11px] text-[#e8d6cf]">{t.message}</div>
               </div>
               <button
                 type="button"
@@ -325,7 +331,7 @@ export function ClinicianWorkspace() {
                   selectPatient(t.patientId);
                   setToasts((prev) => prev.filter((x) => x.id !== t.id));
                 }}
-                className="h-8 rounded-md bg-white px-2.5 text-xs font-semibold text-stone-900"
+                className="h-8 rounded-md bg-[#fffbf9] px-2.5 text-[11px] font-semibold text-[#241a17]"
               >
                 Open
               </button>
@@ -333,7 +339,7 @@ export function ClinicianWorkspace() {
                 type="button"
                 aria-label="Dismiss"
                 onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
-                className="px-1 text-stone-300 hover:text-white"
+                className="px-1 text-[#cbb0a6] hover:text-white"
               >
                 ✕
               </button>
