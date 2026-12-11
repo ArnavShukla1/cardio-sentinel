@@ -8,11 +8,11 @@ import {
   WARD_BEDS,
   admitPatient,
   formatPct,
-  latestActivityIso,
   recentDeltaPct,
   openOrders,
 } from "@/frontend/lib/api";
 import { Ward3DMap } from "./Ward3DMap";
+import { IsoWardTile } from "./IsoWardTile";
 
 function BedSvg({
   side,
@@ -323,6 +323,64 @@ export function BedTile({
   );
 }
 
+function IsoCubeIcon({ active }: { active: boolean }) {
+  if (active) {
+    return (
+      <svg className="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+        {/* Top sunlit face */}
+        <polygon
+          points="12,3 20.5,7.8 12,12.6 3.5,7.8"
+          fill="#d98972"
+          stroke="#5c2d20"
+          strokeWidth="1.35"
+          strokeLinejoin="round"
+        />
+        {/* Left shaded face */}
+        <polygon
+          points="3.5,7.8 12,12.6 12,21.2 3.5,16.4"
+          fill="#9e543e"
+          stroke="#5c2d20"
+          strokeWidth="1.35"
+          strokeLinejoin="round"
+        />
+        {/* Right deep face */}
+        <polygon
+          points="12,12.6 20.5,7.8 20.5,16.4 12,21.2"
+          fill="#733928"
+          stroke="#5c2d20"
+          strokeWidth="1.35"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg className="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <polygon
+        points="12,3 20.5,7.8 12,12.6 3.5,7.8"
+        fill="#f5e5df"
+        stroke="#6b5852"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="3.5,7.8 12,12.6 12,21.2 3.5,16.4"
+        fill="#fffbf9"
+        stroke="#6b5852"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="12,12.6 20.5,7.8 20.5,16.4 12,21.2"
+        fill="#efe0d9"
+        stroke="#6b5852"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** Compact, realistic flat 8-bed architectural ward floorplan (4A–4D | Hallway | 5A–5D). */
 export function UnitBoard({
   patients = [],
@@ -339,8 +397,6 @@ export function UnitBoard({
 }) {
   const [mode, setMode] = useState<"3d" | "flat">("3d");
   const byBed = new Map(patients.map((p) => [p.bed, p]));
-  const westBeds = WARD_BEDS.filter((b) => b.startsWith("4"));
-  const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5"));
 
   const counts = { high: 0, elevated: 0, low: 0, unscored: 0, open: 0 };
   for (const bed of WARD_BEDS) {
@@ -354,117 +410,75 @@ export function UnitBoard({
     }
   }
 
-  const renderRoom = (bed: string, side: "west" | "east") => {
-    const p = byBed.get(bed);
-    if (!p) {
-      return (
-        <button
-          key={bed}
-          type="button"
-          onClick={() => onAdmitClick?.(bed)}
-          aria-label={`Bed ${bed}, open, click to admit from note`}
-          className={`group cs-room cs-room--${side} flex min-h-[100px] min-w-0 flex-col justify-between gap-2 rounded-lg border border-dashed border-[#d8c3bb] bg-[#fffbf9]/65 px-3 py-2.5 text-left text-[#7b6760] transition hover:border-[#8e4a36] hover:bg-[#fffbf9] hover:text-[#3e1d13] @[460px]:min-h-[112px]`}
-        >
-          <div className="flex min-w-0 items-center justify-between gap-1.5">
-            <span className="font-mono text-[11px] font-semibold text-[#6b5852]">{bed}</span>
-            <span className="font-mono font-medium text-[#9a867f]">Open</span>
-          </div>
-          <div
-            className={`flex min-w-0 items-end justify-between gap-2 ${
-              side === "east" ? "flex-row-reverse" : ""
-            }`}
-          >
-            <BedSvg side={side} tier={null} empty />
-            <span className="shrink-0 text-[11px] font-medium text-[#6b5852] transition group-hover:text-[#8e4a36]">
-              + Admit
-            </span>
-          </div>
-        </button>
-      );
-    }
+  const riskSummary = (
+    <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#6b5852]">
+      <span className="inline-flex items-center gap-1.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
+        <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> High
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#b54708]" />
+        <span className="font-mono font-semibold text-[#241a17]">{counts.elevated}</span> Elevated
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#275e3e]" />
+        <span className="font-mono font-semibold text-[#241a17]">{counts.low}</span> Low
+      </span>
+      {counts.unscored > 0 && <span className="text-[#6b5852]">{counts.unscored} Scoring…</span>}
+    </div>
+  );
 
-    const lastIso = latestActivityIso(p);
+  const cubeToggle = (
+    <button
+      type="button"
+      aria-pressed={mode === "3d"}
+      title={mode === "3d" ? "Switch to flat ward view" : "Switch to 3D isometric ward view"}
+      onClick={() => setMode((m) => (m === "3d" ? "flat" : "3d"))}
+      className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-all active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+        mode === "3d"
+          ? "border-[#d8a797] bg-[#fbdad0] text-[#3e1d13] shadow-[0_2.5px_0_#d6a99a] hover:bg-[#f6cbc0] active:shadow-[0_1px_0_#d6a99a]"
+          : "border-[#dfcac2] bg-[#fffbf9] text-[#4a322a] shadow-[0_2.5px_0_#e4d2ca] hover:border-[#cbb0a6] hover:bg-[#f5e5df] active:shadow-[0_1px_0_#e4d2ca]"
+      }`}
+    >
+      <IsoCubeIcon active={mode === "3d"} />
+      <span>3D</span>
+    </button>
+  );
+
+  if (mode === "3d") {
     return (
-      <BedTile
-        key={bed}
-        patient={p}
-        side={side}
-        selected={selectedId === p.id}
-        isNew={!!lastIso && (!lastSeen[p.id] || lastIso > lastSeen[p.id])}
+      <IsoWardTile
+        patients={patients}
+        selectedId={selectedId}
+        lastSeen={lastSeen}
         onSelect={onSelect}
+        onAdmitClick={onAdmitClick}
+        topRightHud={
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
+            <div className="hidden items-center rounded-xl border border-[#e8d6cf] bg-[#fffbf9]/90 px-3 py-2 backdrop-blur-sm sm:flex">
+              {riskSummary}
+            </div>
+            {cubeToggle}
+          </div>
+        }
       />
     );
-  };
+  }
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="mx-auto flex max-w-5xl min-w-0 flex-col gap-3 p-3 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div
-          className="inline-flex rounded-lg border border-[#e8d6cf] bg-[#f5e5df] p-0.5"
-          role="group"
-          aria-label="Ward view style"
-        >
-          {(
-            [
-              ["3d", "3D Ward"],
-              ["flat", "Flat"],
-            ] as const
-          ).map(([v, label]) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={mode === v}
-              onClick={() => setMode(v)}
-              className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
-                mode === v ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#6b5852]">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
-            <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> High
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#b54708]" />
-            <span className="font-mono font-semibold text-[#241a17]">{counts.elevated}</span> Elevated
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#275e3e]" />
-            <span className="font-mono font-semibold text-[#241a17]">{counts.low}</span> Low
-          </span>
-          {counts.unscored > 0 && (
-            <span className="text-[#6b5852]">{counts.unscored} Scoring…</span>
-          )}
-        </div>
+        {cubeToggle}
+        {riskSummary}
       </div>
 
-      {mode === "3d" ? (
-        <Ward3DMap
-          patients={patients}
-          selectedId={selectedId}
-          lastSeen={lastSeen}
-          onSelect={onSelect}
-          onAdmitClick={onAdmitClick}
-        />
-      ) : (
-        /* Compact Architectural 8-bed Flat Floorplan */
-        <div
-          role="region"
-          aria-label="Ward 4/5 floorplan"
-          className="grid min-w-0 grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] rounded-xl border border-[#e4cfc7] bg-[#f3e3dc] p-2 @[480px]:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)]"
-        >
-          <div className="grid min-w-0 grid-rows-4 gap-2">{westBeds.map((b) => renderRoom(b, "west"))}</div>
-
-          <div aria-hidden="true" />
-
-          <div className="grid min-w-0 grid-rows-4 gap-2">{eastBeds.map((b) => renderRoom(b, "east"))}</div>
-        </div>
-      )}
+      <Ward3DMap
+        patients={patients}
+        selectedId={selectedId}
+        lastSeen={lastSeen}
+        onSelect={onSelect}
+        onAdmitClick={onAdmitClick}
+      />
     </div>
   );
 }

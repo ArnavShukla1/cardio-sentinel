@@ -117,16 +117,14 @@ export function ClinicianWorkspace() {
             onBack={() => selectPatient(null)}
           />
         ) : view === "ward" ? (
-          <section aria-label="Ward floorplan" className="h-full overflow-y-auto p-3 sm:p-4">
-            <div className="mx-auto max-w-5xl">
-              <UnitBoard
-                patients={patients}
-                selectedId={selectedId}
-                lastSeen={lastSeen}
-                onSelect={(id) => selectPatient(id)}
-                onAdmitClick={(bed) => setPasteBed(bed)}
-              />
-            </div>
+          <section aria-label="Ward floorplan" className="h-full overflow-y-auto">
+            <UnitBoard
+              patients={patients}
+              selectedId={selectedId}
+              lastSeen={lastSeen}
+              onSelect={(id) => selectPatient(id)}
+              onAdmitClick={(bed) => setPasteBed(bed)}
+            />
           </section>
         ) : (
           <RiskQueue

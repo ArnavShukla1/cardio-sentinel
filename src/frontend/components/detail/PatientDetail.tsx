@@ -17,6 +17,7 @@ import {
 import { RiskChart } from "./RiskChart";
 import { CareTeamVoiceComposer } from "./CareTeamVoiceComposer";
 import { OrderTests } from "./OrderTests";
+import { PatientAvatar } from "@/frontend/components/PatientAvatar";
 import { PatientVoiceNote } from "./PatientVoiceNote";
 
 type Tab = "patient" | "timeline";
@@ -131,6 +132,7 @@ function DetailBody({
               </Link>
             )}
             <span className="h-4 w-px bg-[#e8d6cf]" />
+            <PatientAvatar name={p.name} sex={p.sex} age={p.age} size={40} />
             <span className="rounded bg-[#3c241c] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#fffbf9]">
               Bed {p.bed}
             </span>

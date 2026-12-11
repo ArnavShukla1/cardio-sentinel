@@ -10,6 +10,7 @@ import {
   openOrders,
   recentDeltaPct,
 } from "@/frontend/lib/api";
+import { PatientAvatar } from "@/frontend/components/PatientAvatar";
 
 /**
  * Sculpted 3/4-perspective 3D hospital bed SVG (true axonometric extrusion).
@@ -380,8 +381,9 @@ export function Ward3DMap({
           }`}
         />
 
-        {/* Room Header: Crisp horizontal typography */}
+        {/* Room Header: Crisp horizontal typography + patient face */}
         <div className="flex min-w-0 items-center gap-2">
+          <PatientAvatar name={p.name} sex={p.sex} age={p.age} size={34} />
           <span className="shrink-0 rounded-md bg-[#3c241c] px-2 py-0.5 font-mono text-xs font-semibold text-[#fffbf9]">
             {p.bed}
           </span>
@@ -450,12 +452,12 @@ export function Ward3DMap({
   };
 
   return (
-    <div className="pb-4 pt-1 [perspective:1600px]">
-      {/* Architectural 3D Floor Slab */}
+    <div className="pb-2">
+      {/* Clean Flat 2-Wing Architectural Floorplan */}
       <div
         role="region"
-        aria-label="Ward 4/5 3D architectural floorplan"
-        className="rounded-2xl border border-[#dec8bf] bg-gradient-to-b from-[#f6e8e2] to-[#eedad2] p-3 shadow-[0_9px_0_#d8bfb5,0_22px_38px_rgba(60,36,28,0.12)] sm:p-4 md:[transform:rotateX(5deg)] md:[transform-style:preserve-3d]"
+        aria-label="Ward 4/5 floorplan"
+        className="rounded-2xl border border-[#dec8bf] bg-gradient-to-b from-[#f6e8e2] to-[#eedad2] p-3 sm:p-4"
       >
         <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)] md:gap-4">
           {/* West Wing (4A–4D) */}
