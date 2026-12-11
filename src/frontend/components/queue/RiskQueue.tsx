@@ -102,41 +102,41 @@ export function RiskQueue({
   };
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8d6cf] bg-[#fffbf9] px-6 py-3.5">
-        <div className="flex items-baseline gap-2.5">
-          <h1 className="text-lg font-semibold text-[#241a17]">Queue</h1>
-          {manual && (
-            <span className="text-[11px] text-[#6b5852]">
-              Your order ·{" "}
-              <button type="button" onClick={() => saveOrder(null)} className="font-medium text-[#8e4a36] hover:underline">
-                Reset to auto
-              </button>
-            </span>
-          )}
-        </div>
-        <div className="inline-flex rounded-lg border border-[#e8d6cf] bg-[#f5e5df] p-0.5" role="group" aria-label="Filter queue">
-          <button
-            type="button"
-            onClick={() => setFilter("all")}
-            className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
-              filter === "all" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
-            }`}
-          >
-            All ({sorted.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter("urgent")}
-            className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
-              filter === "urgent" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
-            }`}
-          >
-            Needs attention ({urgentCount})
-          </button>
-        </div>
-      </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5 @[520px]:px-6 @[520px]:py-4">
+        <div className="mx-auto mb-3 flex max-w-3xl flex-wrap items-center justify-between gap-2">
+          <div className="flex items-baseline gap-2.5 text-[11px] text-[#6b5852]">
+            <h2 className="text-sm font-semibold text-[#241a17]">Queue</h2>
+            {manual && (
+              <>
+                Your order ·{" "}
+                <button type="button" onClick={() => saveOrder(null)} className="font-medium text-[#8e4a36] hover:underline">
+                  Reset to auto
+                </button>
+              </>
+            )}
+          </div>
+          <div className="inline-flex rounded-lg border border-[#e8d6cf] bg-[#f5e5df] p-0.5" role="group" aria-label="Filter queue">
+            <button
+              type="button"
+              onClick={() => setFilter("all")}
+              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
+                filter === "all" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
+              }`}
+            >
+              All ({sorted.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter("urgent")}
+              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition @[480px]:px-3 ${
+                filter === "urgent" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
+              }`}
+            >
+              Needs attention ({urgentCount})
+            </button>
+          </div>
+        </div>
         {visible.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#dfc8bf] bg-[#fffbf9] px-6 py-10 text-center text-sm text-[#6b5852]">
             {filter === "urgent" ? "No patients currently require urgent attention." : "No patients admitted yet."}

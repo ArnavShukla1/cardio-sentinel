@@ -396,7 +396,8 @@ export function UnitBoard({
 
   return (
     <div className="flex min-w-0 flex-col gap-2.5">
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-[#241a17]">Ward</h2>
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-[#6b5852]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
