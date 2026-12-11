@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Citation, CitedText, Patient } from "@/shared/types";
+import type { Citation, CitedText, Patient, TreatmentItem } from "@/shared/types";
+import { TREATMENT_PLAN_HEADER } from "@/shared/types";
 import { ALERT_THRESHOLD, riskLevel } from "@/shared/risk";
 import { bodyRegionLabel } from "@/shared/bodyMap";
 import {
@@ -75,6 +76,49 @@ function CitedBulletList({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** One guideline treatment option: the recommendation, then the reported evidence and the caution beneath it. */
+function TreatmentItemView({ item, onCite }: { item: TreatmentItem; onCite: (c: Citation) => void }) {
+  return (
+    <li className="space-y-0.5">
+      <div>
+        {item.treatment.text}
+        <InlineCitations citations={item.treatment.citations} onOpen={onCite} />
+      </div>
+      {item.benefit && (
+        <div className="text-xs text-stone-600">
+          <span className="font-semibold uppercase tracking-wider text-stone-500">Reported evidence: </span>
+          {item.benefit.text}
+          <InlineCitations citations={item.benefit.citations} onOpen={onCite} />
+        </div>
+      )}
+      {item.caution && (
+        <div className="text-xs text-amber-800">
+          <span className="font-semibold uppercase tracking-wider text-amber-700">Caution: </span>
+          {item.caution.text}
+          <InlineCitations citations={item.caution.citations} onOpen={onCite} />
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The B6 plan: guideline options that hold only if MI/ACS is confirmed, each checked against its citation. */
+function TreatmentPlan({ items, onCite }: { items: TreatmentItem[] | undefined; onCite: (c: Citation) => void }) {
+  if (!items || items.length === 0) {
+    return <p className="text-sm text-stone-500">No verified treatment options.</p>;
+  }
+  return (
+    <div className="space-y-2">
+      <p className="rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">{TREATMENT_PLAN_HEADER}</p>
+      <ul className="space-y-2.5 text-sm leading-relaxed text-stone-800">
+        {items.map((item, i) => (
+          <TreatmentItemView key={i} item={item} onCite={onCite} />
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -244,6 +288,12 @@ function DetailBody({
                   </span>
                 </div>
               )}
+            </section>
+
+            {/* Guideline Treatment Options (B6) */}
+            <section className="rounded-xl border border-stone-200 bg-white p-4">
+              <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Treatment plan</h2>
+              <TreatmentPlan items={p.analysis?.treatment} onCite={setCite} />
             </section>
 
             <div className="grid gap-4 lg:grid-cols-2">
