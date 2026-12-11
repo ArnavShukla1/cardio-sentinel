@@ -6,14 +6,12 @@ import { TREATMENT_PLAN_HEADER, type Citation, type CitedText, type Patient } fr
 import { riskLevel } from "@/shared/risk";
 import {
   TIER_LABEL,
-  acknowledgePatientAlerts,
   formatClock,
   formatPct,
   isNonCardiacMismatch,
   openOrders,
   patientTitle,
   recentDeltaPct,
-  unackedAlerts,
   usePatient,
 } from "@/frontend/lib/api";
 import { RiskChart } from "./RiskChart";
@@ -72,11 +70,9 @@ function Cites({ citations, onCite }: { citations: Citation[]; onCite: (c: Citat
 function DetailBody({
   patient: p,
   onBack,
-  onAckAlert,
 }: {
   patient: Patient;
   onBack?: () => void;
-  onAckAlert: (alertId: string) => void;
 }) {
   const [tab, setTab] = useState<Tab>("patient");
   const [cite, setCite] = useState<Citation | null>(null);
@@ -89,7 +85,6 @@ function DetailBody({
   const panel = (k: "whyMi" | "whyNotMi" | "actions") => (p.analysis ? p.analysis[k] : p.analysisError ? null : undefined);
   const delta = recentDeltaPct(p);
   const mismatch = isNonCardiacMismatch(p);
-  const openAlerts = unackedAlerts(p);
   const drivers = p.model?.topDrivers ?? [];
   const maxAbsShap = Math.max(0.01, ...drivers.map((d) => Math.abs(d.shap)));
   const events = [...p.events].sort((a, b) => (a.availableAt < b.availableAt ? 1 : -1));
@@ -125,7 +120,7 @@ function DetailBody({
                 onClick={onBack}
                 className="rounded-md px-1.5 py-1 text-sm font-semibold text-[#6b5852] hover:bg-[#f5e5df] hover:text-[#241a17]"
               >
-                ← Queue
+                ← Back
               </button>
             ) : (
               <Link
@@ -200,28 +195,6 @@ function DetailBody({
 
       {/* Main Scrollable Body */}
       <div className="flex-1 space-y-4 overflow-auto px-6 py-4">
-        {openAlerts.length > 0 && (
-          <div className="flex items-center gap-3 rounded-xl border border-[#e6c4be] bg-white px-4 py-3 text-sm text-[#b42318]">
-            <div className="flex-1 space-y-1">
-              {openAlerts.map((a) => (
-                <div key={a.id}>
-                  <b>
-                    {a.reason === "red_flag" ? "Red flag" : a.reason === "clinical_concern" ? "Clinical concern" : "Threshold alert"} ({formatClock(a.sentAt)}):
-                  </b>{" "}
-                  {a.message}
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => onAckAlert(openAlerts[openAlerts.length - 1].id)}
-              className="h-9 shrink-0 rounded-lg bg-[#b42318] px-3.5 text-[11px] font-semibold text-[#fffbf9] hover:bg-[#a82819]"
-            >
-              Mark seen
-            </button>
-          </div>
-        )}
-
         {tab === "patient" && (
           <>
             {latestReport && <PatientVoiceNote key={latestReport.id} patientId={p.id} report={latestReport} featured />}
@@ -484,24 +457,13 @@ export function PatientDetail({
   patientId,
   patient: propPatient,
   onBack,
-  onAckAlert,
 }: {
   patientId: string;
   patient?: Patient;
   onBack?: () => void;
-  onAckAlert?: (alertId: string) => void;
 }) {
-  const { patient: fetched, loading, error, refresh } = usePatient(propPatient ? null : patientId);
+  const { patient: fetched, loading, error } = usePatient(propPatient ? null : patientId);
   const active = propPatient ?? fetched;
-
-  async function handleAck(alertId: string) {
-    if (onAckAlert) {
-      onAckAlert(alertId);
-      return;
-    }
-    await acknowledgePatientAlerts(active ? [active] : [], alertId);
-    await refresh();
-  }
 
   if (!propPatient && loading) {
     return <div className="p-8 text-sm text-[#6b5852]">Loading patient…</div>;
@@ -509,5 +471,5 @@ export function PatientDetail({
   if (!active) {
     return <div className="p-8 text-sm text-[#6b5852]">{error ?? "Patient not found."}</div>;
   }
-  return <DetailBody patient={active} onBack={onBack} onAckAlert={(id) => void handleAck(id)} />;
+  return <DetailBody patient={active} onBack={onBack} />;
 }
