@@ -31,7 +31,7 @@ export function NurseStation() {
     void markNurseNoteSeenApi(p.id, n.id).catch((e) => console.warn("could not mark the note seen", e));
 
   return (
-    <div className="min-h-screen bg-[#f6f5f2]">
+    <div className="min-h-screen bg-[#fcefea]">
       <header className="flex items-center justify-between border-b border-[#e8d6cf] bg-[#fffbf9] px-6 py-3.5">
         <div className="flex items-center gap-3">
           <span className="text-[15px] font-semibold text-[#241a17]">OneWard</span>
