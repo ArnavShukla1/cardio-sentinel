@@ -104,7 +104,7 @@ export function RiskQueue({
     <div className="flex h-full min-h-0 flex-col">
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5 @[520px]:px-6 @[520px]:py-4">
-        <div className="mx-auto mb-3 flex max-w-3xl flex-wrap items-center justify-between gap-2">
+        <div className="mx-auto mb-3 flex max-w-3xl flex-wrap items-center justify-between gap-2 pl-8">
           <div className="flex items-baseline gap-2.5 text-[11px] text-[#6b5852]">
             <h2 className="text-sm font-semibold text-[#241a17]">Queue</h2>
             {manual && (
