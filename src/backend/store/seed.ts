@@ -101,15 +101,16 @@ ECG: atrial fibrillation, rate 108. Troponin 38 ng/L. CXR: hyperinflation, no co
   seed("p6", "5B", "Urinary tract infection",
     `69F, 3 days of dysuria and frequency, now vomiting and weak. Diabetic.
 Temp 38.2, HR 96, BP 118/70. Suprapubic tenderness. Urine dip: nitrites and leukocytes.
-WCC 13.5, creatinine 104, glucose 14.0. Troponin 14 ng/L. Some epigastric discomfort, put down to vomiting.`,
+WCC 13.5, creatinine 104, glucose 14.0. Troponin 180 ng/L. Epigastric discomfort with sweating and breathlessness, put down to vomiting.
+ECG: sinus rhythm, T-wave inversion in V4-V6.`,
     {
       age: 69, sex: "F",
-      complaint_text: "painful urination and frequency for 3 days, vomiting, fatigue and weakness, some epigastric discomfort. history of type 2 diabetes.",
+      complaint_text: "painful urination and frequency for 3 days, vomiting, fatigue and weakness, epigastric discomfort with sweating and breathlessness. history of type 2 diabetes.",
       admission_reasons: ["Vomiting", "Fatigue or weakness", "Feeling feverish"],
       comorbidities: ["Diabetes"],
-      labs: [lab("wbc", 13.5), lab("creatinine", 104), lab("glucose", 14.0), lab("troponin", 14)],
+      labs: [lab("wbc", 13.5), lab("creatinine", 104), lab("glucose", 14.0), lab("troponin", 180)],
       vitals: vitals(96, 118, 70, 18, 38.2),
-      ecg: ecg("Normal sinus"),
+      ecg: ecg("Normal sinus", { t_wave: "Inverted", affected_region: "Lateral" }),
       imaging: [],
     }),
 
