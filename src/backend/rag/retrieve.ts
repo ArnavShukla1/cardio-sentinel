@@ -34,6 +34,7 @@ export async function retrieve(query: string, topN = 4, audience: Audience = "cl
     .sort((a, b) => b.s - a.s)
     .slice(0, 25)
     .map((x) => x.c);
+  if (!candidates.length) return []; // e.g. no patient guide indexed; rerank rejects an empty list
   const ranked = await withBackoff(() =>
     co.rerank({ model: config.rerankModel, query, documents: candidates.map((c) => `${c.source}\n${c.section}\n\n${c.text}`), topN }),
   );
