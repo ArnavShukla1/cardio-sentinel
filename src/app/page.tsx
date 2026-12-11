@@ -1,11 +1,5 @@
-import { UnitBoard } from "@/frontend/components/board/UnitBoard";
-import { RiskQueue } from "@/frontend/components/queue/RiskQueue";
+import { ClinicianWorkspace } from "@/frontend/components/ClinicianWorkspace";
 
 export default function Home() {
-  return (
-    <main className="flex flex-1">
-      <UnitBoard />
-      <RiskQueue />
-    </main>
-  );
+  return <ClinicianWorkspace />;
 }
