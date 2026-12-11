@@ -32,7 +32,6 @@ type Copy = {
   back: string;
   skip: string;
   whereTitle: string;
-  whereHint: string;
   sideFront: string;
   sideBack: string;
   nothingSelected: string;
@@ -88,8 +87,7 @@ export const COPY: Record<Lang, Copy> = {
     next: "Next",
     back: "Back",
     skip: "Skip",
-    whereTitle: "Where do you feel it?",
-    whereHint: "Tap every area that hurts or feels different.",
+    whereTitle: "Where do you feel pain?",
     sideFront: "Front",
     sideBack: "Back",
     nothingSelected: "Nothing selected yet",
@@ -159,8 +157,7 @@ export const COPY: Record<Lang, Copy> = {
     next: "Suivant",
     back: "Retour",
     skip: "Passer",
-    whereTitle: "Où le ressentez-vous ?",
-    whereHint: "Touchez chaque zone douloureuse ou inhabituelle.",
+    whereTitle: "Où ressentez-vous la douleur ?",
     sideFront: "Devant",
     sideBack: "Dos",
     nothingSelected: "Aucune zone choisie",
@@ -230,8 +227,7 @@ export const COPY: Record<Lang, Copy> = {
     next: "आगे",
     back: "पीछे",
     skip: "छोड़ें",
-    whereTitle: "आपको कहाँ महसूस हो रहा है?",
-    whereHint: "हर उस जगह को दबाएँ जहाँ दर्द है या कुछ अलग लग रहा है।",
+    whereTitle: "आपको दर्द कहाँ महसूस होता है?",
     sideFront: "सामने",
     sideBack: "पीठ",
     nothingSelected: "अभी कुछ नहीं चुना गया",
@@ -301,8 +297,7 @@ export const COPY: Record<Lang, Copy> = {
     next: "ਅੱਗੇ",
     back: "ਪਿੱਛੇ",
     skip: "ਛੱਡੋ",
-    whereTitle: "ਤੁਹਾਨੂੰ ਕਿੱਥੇ ਮਹਿਸੂਸ ਹੁੰਦਾ ਹੈ?",
-    whereHint: "ਹਰ ਉਸ ਥਾਂ ਨੂੰ ਦਬਾਓ ਜਿੱਥੇ ਦਰਦ ਹੈ ਜਾਂ ਕੁਝ ਵੱਖਰਾ ਲੱਗਦਾ ਹੈ।",
+    whereTitle: "ਤੁਹਾਨੂੰ ਦਰਦ ਕਿੱਥੇ ਲੱਗਦਾ ਹੈ?",
     sideFront: "ਸਾਹਮਣੇ",
     sideBack: "ਪਿੱਠ",
     nothingSelected: "ਹਾਲੇ ਕੁਝ ਨਹੀਂ ਚੁਣਿਆ",

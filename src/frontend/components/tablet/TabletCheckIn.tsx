@@ -280,18 +280,15 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
           <>
             {/* 1. Clinical Body Map: where does it hurt (the patient's main task, so it leads the page) */}
             <section className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6">
-              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h1 className="text-xl font-semibold tracking-tight text-[#241a17] sm:text-2xl">
-                    {t.whereTitle}
-                  </h1>
-                  <p className="mt-1 text-base text-[#6b5852]">{t.whereHint}</p>
-                </div>
+              <div className="mb-4 text-center">
+                <h1 className="text-xl font-semibold tracking-tight text-[#241a17] sm:text-2xl">
+                  {t.whereTitle}
+                </h1>
                 {regions.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setRegions([])}
-                    className="min-h-[44px] shrink-0 rounded-xl border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
+                    className="mt-2 min-h-[44px] rounded-xl border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
                   >
                     {t.clear} ({regions.length})
                   </button>
