@@ -4,7 +4,7 @@ import type { Ecg, ImagingOrder, LabResult, PatientFeatures, Vital } from "./fea
 export type RiskLevel = "low" | "elevated" | "high";
 
 export interface Citation {
-  text: string; // the cited span in the answer
+  text: string; // the cited span in the answer, or (treatment plan) the verbatim span of the guideline passage
   sourceId: string; // guideline chunk id
   source: string; // guideline title / section
   passage: string; // the guideline passage shown when the citation is clicked
@@ -15,10 +15,15 @@ export interface CitedText {
   citations: Citation[];
 }
 
-// A guideline-based treatment option. Benefit and caution come only from cited guideline text, never from the model.
+// Show above any treatment plan: the model is diagnostic only and the plan holds only if MI/ACS is confirmed.
+export const TREATMENT_PLAN_HEADER =
+  "If MI/ACS is confirmed: guideline options to consider. Benefits are reported trial/guideline evidence, not estimated for this patient.";
+
+// A guideline-based treatment option. Each text is a short model summary checked against its citation, the verbatim
+// guideline sentence shown beneath it.
 export interface TreatmentItem {
   treatment: CitedText; // drug/dose or intervention, and when it applies
-  benefit: CitedText | null; // outcome benefit the guideline reports
+  benefit: CitedText | null; // trial/guideline-reported outcome benefit of that drug; not this patient's benefit
   caution: CitedText | null; // guideline caution relevant to this patient (bleeding, renal dosing, ...)
 }
 

@@ -1,6 +1,6 @@
 // Print a guideline-based treatment plan for a sample NSTEMI patient:
 // npx tsx --env-file=.env.local scripts/treatment-plan.ts
-import type { Patient } from "@/shared/types";
+import { TREATMENT_PLAN_HEADER, type Patient } from "@/shared/types";
 import { proposeTreatment } from "@/backend/rag/treatment";
 
 // Features are cast loosely: the feature schema is about to change and the prompt only stringifies them.
@@ -29,11 +29,11 @@ const patient = {
 
 async function main() {
   const plan = await proposeTreatment(patient);
+  console.log(TREATMENT_PLAN_HEADER);
+  if (!plan.length) console.log("\n(no option verified against the guidelines)");
   for (const item of plan) {
-    for (const [label, part] of [["Treatment", item.treatment], ["Benefit", item.benefit], ["Caution", item.caution]] as const) {
-      if (!part) continue;
-      console.log(`${label === "Treatment" ? "\n" : "  "}${label}: ${part.text}`);
-      for (const c of part.citations) console.log(`      [${c.source}] "${c.text}"`);
+    for (const [label, part] of [["Treatment", item.treatment], ["Reported evidence", item.benefit], ["Caution", item.caution]] as const) {
+      if (part) console.log(`${label === "Treatment" ? "\n" : ""}  ${label}: ${part.text}\n      "${part.citations[0].text}" [${part.citations[0].source}]`);
     }
   }
 }
