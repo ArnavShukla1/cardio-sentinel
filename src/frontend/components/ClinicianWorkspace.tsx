@@ -122,7 +122,6 @@ export function ClinicianWorkspace() {
               <UnitBoard
                 patients={patients}
                 selectedId={selectedId}
-                lastSeen={lastSeen}
                 onSelect={(id) => selectPatient(id)}
                 onAdmitClick={(bed) => setPasteBed(bed)}
               />
@@ -131,7 +130,6 @@ export function ClinicianWorkspace() {
         ) : (
           <RiskQueue
             patients={patients}
-            lastSeen={lastSeen}
             onSelect={(id) => selectPatient(id)}
           />
         )}
@@ -141,10 +139,7 @@ export function ClinicianWorkspace() {
         <PasteNoteModal
           openBeds={openBeds}
           initialBed={pasteBed}
-          onAdmitted={(p) => {
-            void refresh();
-            selectPatient(p.id);
-          }}
+          onAdmitted={() => void refresh()}
           onClose={() => setPasteBed(null)}
         />
       )}
