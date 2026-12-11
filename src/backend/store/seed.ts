@@ -9,7 +9,7 @@ import type { PatientFeatures } from "@/shared/features";
 // Invented names so the board reads like a ward; any resemblance to a real person is coincidental
 const NAMES: Record<string, string> = {
   p1: "Margaret Chen", p2: "Rajesh Patel", p3: "David Okafor", p4: "Eleanor Roy",
-  p5: "Harjit Gill", p6: "Sunita Sharma", p7: "Michel Tremblay",
+  p5: "Harjit Gill", p6: "Sophie Gagnon", p7: "Michel Tremblay",
 };
 
 const seed = (id: string, bed: string, admissionReason: string, note: string, features: PatientFeatures): Patient => ({
@@ -94,7 +94,8 @@ ECG: atrial fibrillation, rate 108. Troponin 38 ng/L. CXR: hyperinflation, no co
       imaging: [{ modality: "X-ray", ordered_h: 0.5 }],
     }),
 
-  seed("p6", "5B", "Urinary tract infection",
+  // French-speaking, for the demo: the care team's notes default to French before her first tablet check-in.
+  { ...seed("p6", "5B", "Urinary tract infection",
     `69F, 3 days of dysuria and frequency, now vomiting and weak. Diabetic.
 Temp 38.2, HR 96, BP 118/70. Suprapubic tenderness. Urine dip: nitrites and leukocytes.
 WCC 13.5, creatinine 104, glucose 14.0. Troponin 14 ng/L. Some epigastric discomfort, put down to vomiting.`,
@@ -107,7 +108,7 @@ WCC 13.5, creatinine 104, glucose 14.0. Troponin 14 ng/L. Some epigastric discom
       vitals: vitals(96, 118, 70, 18, 38.2),
       ecg: ecg("Normal sinus"),
       imaging: [],
-    }),
+    }), language: "fr" },
 
   seed("p7", "5C", "Chest discomfort, query ACS",
     `59M, smoker, hypertensive, 2 hours of central chest tightness at rest with sweating, now easing.
