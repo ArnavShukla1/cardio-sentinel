@@ -130,3 +130,6 @@ export const emptyFeatures = (): PatientFeatures => ({
   ecg: null,
   imaging: [],
 });
+export type Vital = z.infer<typeof Vital>;
+export type Ecg = z.infer<typeof Ecg>;
+export type ImagingOrder = z.infer<typeof ImagingOrder>;
