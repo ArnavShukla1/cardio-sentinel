@@ -132,4 +132,7 @@ Troponin 410 ng/L. Aspirin given, cardiology review requested.`,
     }),
 ];
 
+/** Demo patients whose analysis is hand-checked below: live runs never overwrite it. */
+export const FIXED_ANALYSIS = new Set<string>([]);
+
 export const beds = ["4A", "4B", "4C", "4D", "5A", "5B", "5C", "5D"];

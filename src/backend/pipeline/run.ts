@@ -4,6 +4,9 @@ import { predict } from "@/backend/model/predict";
 import { getPatient, listPatients, savePatient } from "@/backend/store/store";
 import { alertsFor, dispatch } from "@/backend/alerts/alert";
 import { config } from "@/backend/config";
+import { analyze } from "@/backend/rag/analyze";
+import { nextTest } from "@/backend/model/nextTest";
+import { FIXED_ANALYSIS } from "@/backend/store/seed";
 import { withUpdates } from "./updates";
 
 /**
@@ -11,7 +14,7 @@ import { withUpdates } from "./updates";
  *   1. extraction/extract  -> features (the record extracted from the note)
  *   2. rescore()           -> probability + drivers from that record plus posted results
  *   3. alerts (in rescore)     -> in-app alert + phone push when risk crosses the threshold upward
- *   4. TODO rag + LLM sections -> analysis (only when shouldRerunLlm; marked spot in rescore, PR #19)
+ *   4. rag/analyze + nextTest -> analysis (only when shouldRerunLlm; in the background from rescore)
  * No debounce: scoring is local and cheap. Add one (config.debounceMs) around the LLM step if it gets expensive.
  * Writes results back to the store and returns the updated patient.
  */
@@ -62,10 +65,23 @@ export async function rescore(patientId: string, prev?: Patient): Promise<Patien
   savePatient(after);
   dispatch(alerts); // phone push, not awaited
 
-  if (shouldRerunLlm(prev ?? before, after)) {
-    // PR #19: call analyze(after) here, then save its result only if the record is unchanged (same guard as above).
-  }
+  if (shouldRerunLlm(prev ?? before, after) && !FIXED_ANALYSIS.has(patientId)) void refreshAnalysis(after);
   return after;
+}
+
+/**
+ * Background (not awaited by the request): analyze + nextTest, saved only if the scored record is unchanged meanwhile.
+ * On failure the previous analysis stays. Never throws.
+ */
+async function refreshAnalysis(scored: Patient): Promise<void> {
+  try {
+    const [analysis, test] = await Promise.all([analyze(scored), nextTest(scored)]);
+    const current = getPatient(scored.id);
+    if (!current || current.features !== scored.features || current.events !== scored.events) return;
+    savePatient({ ...current, analysis: { ...analysis, nextTest: test } });
+  } catch (e) {
+    console.error(`analysis for ${scored.id} failed, keeping the previous one:`, (e as Error).message);
+  }
 }
 
 /** The scored record: note features plus posted results (patient_report events are not scored). */
