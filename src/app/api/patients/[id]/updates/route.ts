@@ -4,6 +4,8 @@ import type { TimelineEvent } from "@/shared/types";
 import { getPatient, savePatient } from "@/backend/store/store";
 import { rescore } from "@/backend/pipeline/run";
 import { describeUpdate } from "@/backend/pipeline/updates";
+import { acceptPatientReport, PatientReportUpdate, processPatientReport } from "@/backend/pipeline/patientReport";
+import { after } from "next/server";
 
 const EventUpdate = z.object({
   type: z.literal("event"),
@@ -23,7 +25,7 @@ const EventUpdate = z.object({
 export async function POST(req: Request, ctx: RouteContext<"/api/patients/[id]/updates">) {
   const { id } = await ctx.params;
   const raw = await req.json().catch(() => null);
-  if (raw?.type === "patient_report") return Response.json({ error: "patient reports not implemented yet (D3)" }, { status: 501 });
+  if (raw?.type === "patient_report") return patientReport(id, raw);
   const body = EventUpdate.safeParse(raw);
   if (!body.success) return Response.json({ error: "body must be { type: 'event', event: { kind: lab|vital|ecg|imaging, ... } }", issues: body.error.issues }, { status: 400 });
 
@@ -41,4 +43,18 @@ export async function POST(req: Request, ctx: RouteContext<"/api/patients/[id]/u
     console.error("rescore failed", e);
     return Response.json({ error: "result saved, but scoring failed; is the model service running?" }, { status: 502 });
   }
+}
+
+/**
+ * A report from the bedside tablet (D3). Saved and answered at once (202, with the patient), so the patient is
+ * never left waiting on Cohere. Then, after the response: transcribe and translate, red-flag alert within
+ * seconds, add the reported symptoms, re-score.
+ */
+function patientReport(id: string, raw: unknown) {
+  const body = PatientReportUpdate.safeParse(raw);
+  if (!body.success) return Response.json({ error: "invalid patient report", issues: body.error.issues }, { status: 400 });
+  if (!getPatient(id)) return Response.json({ error: "patient not found" }, { status: 404 });
+  const { patient, report } = acceptPatientReport(id, body.data);
+  after(() => processPatientReport(id, report.id, body.data).catch((e) => console.error("patient report processing failed", e)));
+  return Response.json(patient, { status: 202 });
 }

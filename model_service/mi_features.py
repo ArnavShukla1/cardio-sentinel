@@ -165,17 +165,13 @@ def timed(record):
     """Copy of the record with every missing time filled in with the typical timing from training, so scoring,
     drivers and the missing-data list all agree on what was available when."""
     r = dict(record)
-    labs, k_trop = [], 0
-    for lab in sorted(record.get("labs") or [], key=_lab_order):
-        if lab.get("value") is None: continue
-        is_trop = lab["test"] == TROPONIN
-        coll = lab.get("collected_h")
-        if coll is None:  # typical timing in training: first troponin ~0.9 h, repeats ~2.7 h apart; other labs ~1 h
-            coll = 0.93 + 2.7 * k_trop if is_trop else 1.0
-        avail = lab.get("available_h")
-        if avail is None: avail = coll + 0.9
-        k_trop += is_trop
-        labs.append(dict(lab, collected_h=coll, available_h=avail))
+    given = [l for l in record.get("labs") or [] if l.get("value") is not None]
+    labs = []
+    for lab in sorted((l for l in given if l["test"] != TROPONIN), key=_lab_order):
+        coll = 1.0 if lab.get("collected_h") is None else lab["collected_h"]  # other labs: typically ~1 h in training
+        labs.append(dict(lab, collected_h=coll, available_h=coll + 0.9 if lab.get("available_h") is None else lab["available_h"]))
+    for lab, coll in zip(trops := [l for l in given if l["test"] == TROPONIN], _troponin_times(trops)):
+        labs.append(dict(lab, collected_h=coll, available_h=coll + 0.9 if lab.get("available_h") is None else lab["available_h"]))
     r["labs"] = labs
     r["vitals"] = [dict(v, measured_h=1.2 * j / 5 if v.get("measured_h") is None else v["measured_h"])
                    for j, v in enumerate(record.get("vitals") or []) if v.get("value") is not None]
@@ -193,6 +189,23 @@ def available_at(record, cut):
     r["imaging"] = [i for i in record["imaging"] if i["ordered_h"] <= cut]
     r["ecg"] = record["ecg"] if record["ecg"] and record["ecg"]["performed_h"] <= cut else None
     return r
+
+
+def _troponin_times(trops):
+    """Collection times for troponins in the order the note lists them. A missing time gets the typical one from
+    training (first ~0.9 h, repeats ~2.7 h apart), kept between its neighbours' known times so a series is never
+    reordered: "185 (no time), then 342 at 3 h" stays rising, not "342 -> 185"."""
+    known = [t.get("collected_h") for t in trops]
+    out, prev = [], None
+    for i, t in enumerate(known):
+        if t is None:
+            nxt = next((k for k in known[i + 1:] if k is not None), None)
+            t = 0.93 + 2.7 * i
+            if prev is not None and t <= prev: t = prev + 2.7
+            if nxt is not None and t >= nxt: t = (prev + nxt) / 2 if prev is not None else max(0.0, nxt - 2.7)
+        out.append(t)
+        prev = t
+    return out
 
 
 def _lab_order(lab):
