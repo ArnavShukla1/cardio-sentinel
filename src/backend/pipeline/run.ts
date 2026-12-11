@@ -5,7 +5,7 @@ import type { Patient } from "@/shared/types";
  *   1. extraction/extract  -> features (only events available now)
  *   2. model/predict       -> probability + drivers (always)
  *   3. rag + LLM sections  -> analysis (only when shouldRerunLlm)
- *   4. alerts              -> SMS when risk crosses the threshold upward
+ *   4. alerts              -> in-app alert when risk crosses the threshold upward
  * Writes results back to the store and returns the updated patient.
  */
 export async function runPipeline(patientId: string): Promise<Patient> {

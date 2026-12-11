@@ -28,7 +28,7 @@ src/
     model/       Stage 1 model tool (stub returns 0.5), counterfactuals
     rag/         Retrieve + rerank, cited generation
     pipeline/    Orchestrates extract -> score -> explain -> alert, re-run rules
-    alerts/      Twilio SMS, red-flag rule
+    alerts/      In-app alerts (toast), red-flag rule
     voice/       Transcribe, translate
     chat/        Grounded chat with tools
     store/       In-memory patients and seed data

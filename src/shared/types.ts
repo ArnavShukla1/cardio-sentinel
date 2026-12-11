@@ -72,7 +72,6 @@ export interface Alert {
   reason: "threshold" | "red_flag";
   message: string;
   sentAt: string;
-  smsDelivered: boolean; // false -> in-app toast fallback
   acknowledgedAt: string | null;
 }
 
