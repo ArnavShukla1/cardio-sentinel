@@ -58,11 +58,8 @@ type Copy = {
   playRecording: string;
   close: string;
   clear: string;
-  latestUpdateTitle: string;
-  noMessagesYet: string;
   historyTitle: string;
   historyEmpty: string;
-  viewHistory: string;
   filterAll: string;
   filterTeam: string;
   filterYou: string;
@@ -120,11 +117,8 @@ export const COPY: Record<Lang, Copy> = {
     playRecording: "Play the recording",
     close: "Close",
     clear: "Clear",
-    latestUpdateTitle: "Latest from your care team",
-    noMessagesYet: "When your doctor or nurse sends a note or voice update, it will appear right here.",
     historyTitle: "Care communication log",
     historyEmpty: "Every update you send and every note from your care team will appear here with timestamps.",
-    viewHistory: "View log",
     filterAll: "All",
     filterTeam: "Care team",
     filterYou: "Sent by you",
@@ -196,11 +190,8 @@ export const COPY: Record<Lang, Copy> = {
     playRecording: "Écouter l'enregistrement",
     close: "Fermer",
     clear: "Effacer",
-    latestUpdateTitle: "Dernier message de votre équipe soignante",
-    noMessagesYet: "Dès que votre médecin ou infirmière enverra une note ou un message vocal, il apparaîtra ici.",
     historyTitle: "Journal des échanges",
     historyEmpty: "Chaque message envoyé et chaque note de votre équipe apparaîtra ici avec l'heure.",
-    viewHistory: "Voir le journal",
     filterAll: "Tout",
     filterTeam: "Équipe soignante",
     filterYou: "Envoyé par vous",
@@ -272,11 +263,8 @@ export const COPY: Record<Lang, Copy> = {
     playRecording: "रिकॉर्डिंग सुनें",
     close: "बंद करें",
     clear: "साफ़ करें",
-    latestUpdateTitle: "आपकी देखभाल टीम का ताज़ा संदेश",
-    noMessagesYet: "जब आपके डॉक्टर या नर्स कोई संदेश या आवाज़ भेजेंगे, तो वह यहीं दिखाई देगा।",
     historyTitle: "बातचीत का रिकॉर्ड",
     historyEmpty: "आपका भेजा हर अपडेट और देखभाल टीम का हर संदेश यहाँ समय के साथ दिखाई देगा।",
-    viewHistory: "रिकॉर्ड देखें",
     filterAll: "सभी",
     filterTeam: "देखभाल टीम",
     filterYou: "आपने भेजा",
@@ -348,11 +336,8 @@ export const COPY: Record<Lang, Copy> = {
     playRecording: "ਰਿਕਾਰਡਿੰਗ ਸੁਣੋ",
     close: "ਬੰਦ ਕਰੋ",
     clear: "ਸਾਫ਼ ਕਰੋ",
-    latestUpdateTitle: "ਤੁਹਾਡੀ ਦੇਖਭਾਲ ਟੀਮ ਦਾ ਤਾਜ਼ਾ ਸੁਨੇਹਾ",
-    noMessagesYet: "ਜਦੋਂ ਤੁਹਾਡੇ ਡਾਕਟਰ ਜਾਂ ਨਰਸ ਕੋਈ ਸੁਨੇਹਾ ਜਾਂ ਆਵਾਜ਼ ਭੇਜਣਗੇ, ਤਾਂ ਉਹ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇਗਾ।",
     historyTitle: "ਗੱਲਬਾਤ ਦਾ ਰਿਕਾਰਡ",
     historyEmpty: "ਤੁਹਾਡਾ ਭੇਜਿਆ ਹਰ ਅਪਡੇਟ ਅਤੇ ਟੀਮ ਦਾ ਹਰ ਸੁਨੇਹਾ ਇੱਥੇ ਸਮੇਂ ਸਮੇਤ ਦਰਜ ਹੋਵੇਗਾ।",
-    viewHistory: "ਰਿਕਾਰਡ ਦੇਖੋ",
     filterAll: "ਸਾਰੇ",
     filterTeam: "ਦੇਖਭਾਲ ਟੀਮ",
     filterYou: "ਤੁਸੀਂ ਭੇਜਿਆ",
