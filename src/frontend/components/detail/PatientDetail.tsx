@@ -107,7 +107,7 @@ function DetailBody({
                 onClick={onBack}
                 className="rounded-md px-1.5 py-1 text-sm font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900"
               >
-                ← See next
+                ← Queue
               </button>
             ) : (
               <Link
@@ -199,7 +199,7 @@ function DetailBody({
               onClick={() => onAckAlert(openAlerts[openAlerts.length - 1].id)}
               className="h-9 shrink-0 rounded-lg bg-[#c83322] px-3.5 text-xs font-semibold text-white hover:bg-[#a82819]"
             >
-              Acknowledge
+              Mark seen
             </button>
           </div>
         )}

@@ -12,8 +12,8 @@ export async function notifyPhone(alert: Alert, bed?: string): Promise<boolean> 
   const body =
     alert.reason === "red_flag"
       ? `Bed ${bedLabel}: patient reported red-flag symptoms. Assess now.`
-      : `Bed ${bedLabel}: heart attack risk is now high. Review in Cardio Sentinel.`;
-  return pushToPhone({ title: "Cardio Sentinel - Nurse alert", body, patientId: alert.patientId, priority: "high", tags: "rotating_light" });
+      : `Bed ${bedLabel}: heart attack risk is now high. Review in OneWard.`;
+  return pushToPhone({ title: "OneWard - Nurse alert", body, patientId: alert.patientId, priority: "high", tags: "rotating_light" });
 }
 
 /**
@@ -30,7 +30,8 @@ export async function pushToPhone(push: {
 }): Promise<boolean> {
   const appUrl = process.env.APP_URL ?? "http://localhost:3000";
   const link = `${appUrl}${push.path ?? `/patients/${push.patientId}`}`;
-  void sendIMessage(`${push.title.replace("Cardio Sentinel - ", "Cardio Sentinel: ")}\n${push.body}\n${link}`);
+  // No link in the text: it points at this machine's localhost, which a phone cannot open
+  void sendIMessage(`${push.title.replace("OneWard - ", "OneWard: ")}\n${push.body}`);
   const topic = process.env.NTFY_TOPIC;
   if (!topic) return false;
   try {
@@ -49,7 +50,7 @@ export async function pushToPhone(push: {
 
 /**
  * Demo only: the same push as an iMessage, sent by the Messages app on the Mac running the server, to
- * IMESSAGE_TO (a phone number or Apple ID; keep it in .env.local, never in the repo). Needs macOS, Messages
+ * IMESSAGE_TO: one or more phone numbers or Apple IDs, comma-separated (keep it in .env.local, never in the repo). Needs macOS, Messages
  * signed in to iMessage, and the one-time "allow Terminal to control Messages" prompt. Unset: does nothing.
  * The text goes to osascript as an argument, never into the script, so it cannot inject AppleScript.
  */
@@ -62,13 +63,27 @@ const IMESSAGE_SCRIPT = [
   "end run",
 ];
 
-export function sendIMessage(text: string): Promise<boolean> {
-  const to = process.env.IMESSAGE_TO;
-  if (!to || process.platform !== "darwin") return Promise.resolve(false);
-  return new Promise((resolve) => {
-    execFile("osascript", [...IMESSAGE_SCRIPT.flatMap((l) => ["-e", l]), text, to], { timeout: 10_000 }, (err) => {
-      if (err) console.error("iMessage failed (is Messages signed in, and allowed in Privacy & Security > Automation?)", err.message);
-      resolve(!err);
-    });
-  });
+let warnedOff = false;
+
+export async function sendIMessage(text: string): Promise<boolean> {
+  const to = (process.env.IMESSAGE_TO ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+  if (!to.length || process.platform !== "darwin") {
+    if (!warnedOff) console.log(`iMessage off: ${to.length ? "only works on macOS" : "IMESSAGE_TO is not set (add it to .env.local and restart the server)"}`);
+    warnedOff = true;
+    return false;
+  }
+  const sent = await Promise.all(
+    to.map(
+      (recipient, i) =>
+        new Promise<boolean>((resolve) => {
+          execFile("osascript", [...IMESSAGE_SCRIPT.flatMap((l) => ["-e", l]), text, recipient], { timeout: 15_000 }, (err, _out, stderr) => {
+            // Log the position, never the number
+            if (err) console.error(`iMessage to recipient ${i + 1} failed (are they on iMessage? Messages signed in and allowed under Privacy & Security > Automation?)`, stderr || err.message);
+            else console.log(`iMessage sent to recipient ${i + 1}`);
+            resolve(!err);
+          });
+        }),
+    ),
+  );
+  return sent.every(Boolean);
 }

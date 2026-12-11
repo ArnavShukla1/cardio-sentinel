@@ -34,7 +34,7 @@ export function NurseStation() {
     <div className="min-h-screen bg-[#f5f4f0]">
       <header className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-3.5">
         <div className="flex items-center gap-3">
-          <span className="text-[15px] font-semibold text-stone-900">Cardio Sentinel</span>
+          <span className="text-[15px] font-semibold text-stone-900">OneWard</span>
           <span className="text-sm text-stone-500">Nurse station · Ward 4/5</span>
         </div>
         <div className="flex items-center gap-3">

@@ -123,6 +123,7 @@ export interface Alert {
 export interface Patient {
   id: string;
   bed: string;
+  name?: string; // synthetic display name; absent for notes admitted without one
   age: number | null;
   sex: "M" | "F" | null;
   admissionReason: string;
@@ -185,6 +186,7 @@ export interface OrderUpdate {
 export interface AdmitRequest {
   note: string;
   bed?: string;
+  name?: string;
 }
 
 // POST /api/patients/[id]/updates

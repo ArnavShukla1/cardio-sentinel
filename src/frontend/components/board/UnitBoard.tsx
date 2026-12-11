@@ -67,6 +67,7 @@ export function PasteNoteModal({
 }) {
   const [bed, setBed] = useState(initialBed && openBeds.includes(initialBed) ? initialBed : openBeds[0] ?? "");
   const [note, setNote] = useState("");
+  const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,7 +77,7 @@ export function PasteNoteModal({
     setSubmitting(true);
     setError(null);
     try {
-      const patient = await admitPatient({ note: note.trim(), bed });
+      const patient = await admitPatient({ note: note.trim(), bed, name: name.trim() || undefined });
       onAdmitted(patient);
       onClose();
     } catch (err) {
@@ -129,6 +130,20 @@ export function PasteNoteModal({
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="mb-3 flex flex-col gap-1.5">
+          <label htmlFor="admit-name" className="text-xs font-semibold text-stone-600">
+            Patient name (optional)
+          </label>
+          <input
+            id="admit-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={80}
+            placeholder="e.g. Anita Desai"
+            className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900 focus:border-blue-600 focus:outline-none"
+          />
         </div>
 
         <div className="mb-3 flex flex-col gap-1.5">
@@ -250,17 +265,20 @@ export function UnitBoard({
         key={bed}
         type="button"
         onClick={() => onSelect?.(p.id)}
-        aria-label={`Bed ${bed}, ${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
+        aria-label={`Bed ${bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
         className={`cs-room cs-room--${side} flex flex-col justify-between rounded-md border-[1.5px] px-3 py-2 text-left transition hover:border-stone-500 hover:shadow-sm ${surface} ${
           selected ? "ring-2 ring-stone-900 ring-offset-0" : ""
         }`}
       >
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex min-w-0 items-center gap-1.5">
           <span className="font-mono text-xs font-semibold text-stone-600">{bed}</span>
-          <span className="min-w-0 flex-1 truncate text-xs font-semibold text-stone-900">
-            {p.age != null ? `${p.age}${p.sex ?? ""} · ` : ""}
-            {p.admissionReason || "Admitted"}
-          </span>
+          {p.age != null && (
+            <span className="text-xs text-stone-500">
+              {p.age}
+              {p.sex ?? ""}
+            </span>
+          )}
+          <span className="flex-1" />
           {isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-blue-600" title="New update" />}
           {openOrders(p).length > 0 && (
             <span
@@ -281,11 +299,14 @@ export function UnitBoard({
             </span>
           )}
         </div>
-
-        <div className={`mt-1.5 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-semibold leading-tight text-stone-900">{p.name ?? `Bed ${bed} patient`}</p>
+          <p className="truncate text-[13px] leading-tight text-stone-700">{p.admissionReason || "Admitted"}</p>
+        </div>
+        <div className={`mt-1 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
           <BedSvg side={side} tier={tier} hasAlert={alerts.length > 0} />
           <div className={`flex flex-col leading-tight ${side === "east" ? "items-start" : "items-end"}`}>
-            <span className={`font-mono text-xl font-semibold ${pctColor}`}>
+            <span className={`font-mono text-2xl font-semibold ${pctColor}`}>
               {formatPct(p.model?.probability)}
             </span>
             {Math.abs(delta) >= 0.5 && (
@@ -338,7 +359,7 @@ export function UnitBoard({
       <div className="flex items-center justify-between gap-2 pt-1">
         {openAlertCount > 0 ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c83322] px-3 py-1 text-xs font-semibold text-white">
-            {openAlertCount} unacknowledged alert{openAlertCount > 1 ? "s" : ""}
+            {openAlertCount} alert{openAlertCount > 1 ? "s" : ""} not seen yet
           </span>
         ) : (
           <span className="text-xs text-stone-500">{WARD_BEDS.length - counts.open}/{WARD_BEDS.length} beds occupied</span>

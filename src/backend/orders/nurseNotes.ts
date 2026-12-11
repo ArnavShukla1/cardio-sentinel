@@ -20,8 +20,8 @@ export function sendNurseNote(patientId: string, input: unknown): NurseNote {
   savePatient({ ...patient, nurseNotes: [...(patient.nurseNotes ?? []), note] });
   // Bed and action only (ntfy topics are public); the note itself is in the app behind the link
   void pushToPhone({
-    title: "Cardio Sentinel - Note for nurse",
-    body: `Bed ${patient.bed}: new note from ${note.from}. Open Cardio Sentinel to read it.`,
+    title: "OneWard - Note for nurse",
+    body: `Bed ${patient.bed}: new note from ${note.from}. Open OneWard to read it.`,
     patientId,
     priority: "default",
     tags: "memo",

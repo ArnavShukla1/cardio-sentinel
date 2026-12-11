@@ -266,6 +266,6 @@ export const TIER_LABEL: Record<RiskLevel, string> = {
 
 export function patientTitle(p: Patient): string {
   const demo = [p.age != null ? String(p.age) : null, p.sex].filter(Boolean).join("");
-  if (demo && p.admissionReason) return `${demo} · ${p.admissionReason}`;
-  return p.admissionReason || demo || `Bed ${p.bed}`;
+  const rest = demo && p.admissionReason ? `${demo} · ${p.admissionReason}` : p.admissionReason || demo || `Bed ${p.bed}`;
+  return p.name ? `${p.name} · ${rest}` : rest;
 }

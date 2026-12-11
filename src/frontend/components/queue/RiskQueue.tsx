@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import type { Patient } from "@/shared/types";
 import { riskLevel } from "@/shared/risk";
 import {
@@ -13,7 +13,54 @@ import {
   unackedAlerts,
 } from "@/frontend/lib/api";
 
-/** Default Right Pane: Prioritized "See next" queue sorted by alerts, MI risk, and recent rise. */
+const ORDER_KEY = "cardio-sentinel:queue-order";
+const ORDER_EVENT = "cardio-sentinel:queue-order-changed";
+
+// The saved order lives in localStorage (this browser only); read it as an external store so the server render
+// and the first client render agree.
+const orderStore = {
+  subscribe(cb: () => void) {
+    window.addEventListener("storage", cb);
+    window.addEventListener(ORDER_EVENT, cb);
+    return () => {
+      window.removeEventListener("storage", cb);
+      window.removeEventListener(ORDER_EVENT, cb);
+    };
+  },
+  get: () => localStorage.getItem(ORDER_KEY),
+  getServer: () => null,
+  set(ids: string[] | null) {
+    if (ids) localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
+    else localStorage.removeItem(ORDER_KEY);
+    window.dispatchEvent(new Event(ORDER_EVENT));
+  },
+};
+
+function parseOrder(raw: string | null): string[] | null {
+  try {
+    const v = JSON.parse(raw ?? "null");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The clinician's own order, if they moved anyone: their list first, and any patient not in it (newly admitted)
+ * slotted in by urgency, just before the first patient they outrank.
+ */
+function applyManualOrder(auto: Patient[], manual: string[], score: (p: Patient) => number): Patient[] {
+  const byId = new Map(auto.map((p) => [p.id, p]));
+  const out = manual.filter((id) => byId.has(id)).map((id) => byId.get(id)!);
+  for (const p of auto) {
+    if (manual.includes(p.id)) continue;
+    const at = out.findIndex((q) => score(q) < score(p));
+    out.splice(at === -1 ? out.length : at, 0, p);
+  }
+  return out;
+}
+
+/** Default Right Pane: the prioritized Queue sorted by alerts, MI risk, and recent rise. */
 export function RiskQueue({
   patients = [],
   lastSeen = {},
@@ -26,6 +73,9 @@ export function RiskQueue({
   onAckAlert?: (alertId: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | "urgent">("all");
+  const rawOrder = useSyncExternalStore(orderStore.subscribe, orderStore.get, orderStore.getServer);
+  const manual = useMemo(() => parseOrder(rawOrder), [rawOrder]);
+  const saveOrder = orderStore.set;
 
   const urgencyScore = (p: Patient) => {
     const al = unackedAlerts(p);
@@ -36,7 +86,8 @@ export function RiskQueue({
     return hasRed + hasAlert + prob + rise;
   };
 
-  const sorted = [...patients].sort((a, b) => urgencyScore(b) - urgencyScore(a));
+  const auto = [...patients].sort((a, b) => urgencyScore(b) - urgencyScore(a));
+  const sorted = manual ? applyManualOrder(auto, manual, urgencyScore) : auto;
   const needsAttention = (p: Patient) => {
     const level = riskLevel(p.model?.probability);
     return level === "high" || level === "elevated" || unackedAlerts(p).length > 0;
@@ -44,10 +95,31 @@ export function RiskQueue({
   const urgentCount = sorted.filter(needsAttention).length;
   const visible = filter === "urgent" ? sorted.filter(needsAttention) : sorted;
   const pinned = sorted.filter((p) => unackedAlerts(p).length > 0);
+  // Swap with the neighbour the clinician can see (the filter may hide patients in between)
+  const move = (id: string, dir: -1 | 1) => {
+    const i = visible.findIndex((p) => p.id === id);
+    const other = visible[i + dir];
+    if (!other) return;
+    const ids = sorted.map((p) => p.id);
+    const a = ids.indexOf(id);
+    const b = ids.indexOf(other.id);
+    [ids[a], ids[b]] = [ids[b], ids[a]];
+    saveOrder(ids);
+  };
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-6 py-3.5">
-        <h1 className="text-lg font-semibold text-stone-900">See next</h1>
+        <div className="flex items-baseline gap-2.5">
+          <h1 className="text-lg font-semibold text-stone-900">Queue</h1>
+          {manual && (
+            <span className="text-xs text-stone-500">
+              Your order ·{" "}
+              <button type="button" onClick={() => saveOrder(null)} className="font-medium text-blue-700 hover:underline">
+                Reset to auto
+              </button>
+            </span>
+          )}
+        </div>
         <div className="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-0.5" role="group" aria-label="Filter queue">
           <button
             type="button"
@@ -71,7 +143,7 @@ export function RiskQueue({
       </header>
 
       {pinned.length > 0 && (
-        <div className="flex flex-col gap-2 px-6 pt-3" role="region" aria-label="Unacknowledged alerts">
+        <div className="flex flex-col gap-2 px-6 pt-3" role="region" aria-label="Alerts not seen yet">
           {pinned.map((p) => {
             const al = unackedAlerts(p);
             const latest = al[al.length - 1];
@@ -97,7 +169,7 @@ export function RiskQueue({
                   onClick={() => onAckAlert?.(latest.id)}
                   className="h-8 shrink-0 rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-900 hover:bg-stone-50"
                 >
-                  Acknowledge
+                  Seen
                 </button>
               </div>
             );
@@ -145,12 +217,35 @@ export function RiskQueue({
                 >
                   <span className={`absolute bottom-0 left-0 top-0 w-1.5 ${stripe}`} />
 
+                  <div className="flex shrink-0 flex-col items-center">
+                    <button
+                      type="button"
+                      onClick={() => move(p.id, -1)}
+                      disabled={idx === 0}
+                      aria-label={`Move bed ${p.bed} up`}
+                      title="Move up"
+                      className="h-5 w-6 rounded text-[10px] leading-none text-stone-500 hover:bg-stone-900/10 hover:text-stone-900 disabled:opacity-25"
+                    >
+                      ▲
+                    </button>
+                    <span className="font-mono text-xs text-stone-500">{idx + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => move(p.id, 1)}
+                      disabled={idx === visible.length - 1}
+                      aria-label={`Move bed ${p.bed} down`}
+                      title="Move down"
+                      className="h-5 w-6 rounded text-[10px] leading-none text-stone-500 hover:bg-stone-900/10 hover:text-stone-900 disabled:opacity-25"
+                    >
+                      ▼
+                    </button>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => onSelect?.(p.id)}
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   >
-                    <span className="w-5 shrink-0 text-center font-mono text-xs text-stone-500">{idx + 1}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded bg-stone-900 px-2 py-0.5 font-mono text-xs font-semibold text-white">
@@ -201,7 +296,7 @@ export function RiskQueue({
                         onClick={() => onAckAlert?.(alerts[alerts.length - 1].id)}
                         className="h-9 rounded-lg bg-[#c83322] px-3 text-xs font-semibold text-white hover:bg-[#a82819]"
                       >
-                        Ack
+                        Seen
                       </button>
                     )}
                     <button

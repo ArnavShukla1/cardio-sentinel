@@ -5,8 +5,14 @@ import type { PatientFeatures } from "@/shared/features";
 // Records are written by hand (no extraction), so a restart costs no Cohere calls; they are scored lazily
 // by the local model service the first time the board is listed (scoreUnscored in pipeline/run.ts).
 
+// Invented names so the board reads like a ward; any resemblance to a real person is coincidental
+const NAMES: Record<string, string> = {
+  p1: "Margaret Chen", p2: "Rajesh Patel", p3: "David Okafor", p4: "Eleanor Roy",
+  p5: "Harjit Gill", p6: "Sunita Sharma", p7: "Michel Tremblay",
+};
+
 const seed = (id: string, bed: string, admissionReason: string, note: string, features: PatientFeatures): Patient => ({
-  id, bed, admissionReason, note, features,
+  id, bed, name: NAMES[id], admissionReason, note, features,
   age: features.age, sex: features.sex,
   events: [], reports: [], riskHistory: [], model: null, analysis: null, alerts: [],
 });

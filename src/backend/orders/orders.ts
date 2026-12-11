@@ -34,8 +34,8 @@ export function createOrder(patientId: string, input: z.input<typeof OrderReques
   });
   // Bed and action only (ntfy topics are public); the test and the note are in the app behind the link
   void pushToPhone({
-    title: "Cardio Sentinel - Test to collect",
-    body: `Bed ${patient.bed}: ${order.priority === "stat" ? "STAT test" : "test"} ordered. Open Cardio Sentinel to collect.`,
+    title: "OneWard - Test to collect",
+    body: `Bed ${patient.bed}: ${order.priority === "stat" ? "STAT test" : "test"} ordered. Open OneWard to collect.`,
     patientId,
     priority: order.priority === "stat" ? "urgent" : "default",
     tags: "test_tube",

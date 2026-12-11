@@ -3,11 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Alert, Patient } from "@/shared/types";
-import { ALERT_THRESHOLD } from "@/shared/risk";
 import {
   WARD_BEDS,
   acknowledgePatientAlerts,
-  formatPct,
   latestActivityIso,
   readLastSeen,
   unackedAlerts,
@@ -90,12 +88,9 @@ export function ClinicianWorkspace() {
       <header className="flex items-center justify-between gap-4 border-b border-stone-200 bg-white px-5">
         <div className="flex items-center gap-3">
           <span className="grid h-7 w-7 place-items-center rounded-md bg-stone-900 font-mono text-xs font-bold text-white">
-            CS
+            OW
           </span>
-          <span className="text-[15px] font-semibold text-stone-900">Cardio Sentinel</span>
-          <span className="text-sm text-stone-500">Ward 4/5</span>
-          <span className="h-4 w-px bg-stone-200" />
-          <span className="font-mono text-xs text-stone-500">Alert ≥ {formatPct(ALERT_THRESHOLD)}</span>
+          <span className="text-[15px] font-semibold text-stone-900">OneWard</span>
         </div>
 
         <div className="flex items-center gap-2.5">
