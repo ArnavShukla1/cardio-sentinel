@@ -15,6 +15,13 @@ export interface CitedText {
   citations: Citation[];
 }
 
+// A guideline-based treatment option. Benefit and caution come only from cited guideline text, never from the model.
+export interface TreatmentItem {
+  treatment: CitedText; // drug/dose or intervention, and when it applies
+  benefit: CitedText | null; // outcome benefit the guideline reports
+  caution: CitedText | null; // guideline caution relevant to this patient (bleeding, renal dosing, ...)
+}
+
 export interface Driver {
   feature: string;
   value: number | string | null;
