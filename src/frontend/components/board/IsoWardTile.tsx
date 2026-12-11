@@ -11,6 +11,7 @@ import {
   unackedAlerts,
 } from "@/frontend/lib/api";
 import { PatientAvatar } from "@/frontend/components/PatientAvatar";
+import { hospitalTriageCode, usePriorityOrder } from "@/frontend/lib/priority";
 
 function shortPatientName(name: string | undefined, bed: string): string {
   if (!name?.trim()) return `Bed ${bed}`;
@@ -639,6 +640,8 @@ export function IsoWardTile({
   };
 
   const byBed = new Map(patients.map((p) => [p.bed, p]));
+  const { topPatient, rankById } = usePriorityOrder(patients);
+  const topTriage = topPatient ? hospitalTriageCode(topPatient.model?.probability) : null;
   const westBeds = WARD_BEDS.filter((b) => b.startsWith("4")); // 4A..4D
   const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5")); // 5A..5D
   const hasUrgent = patients.some(
@@ -662,9 +665,12 @@ export function IsoWardTile({
     const tier = p ? bandLevel(p.model?.probability) : null;
     const alerting = p ? (p.model?.probability ?? 0) > 0.8 && unackedAlerts(p).length > 0 : false;
     const col = tierColors(tier);
+    const rank = p ? rankById.get(p.id) ?? null : null;
+    const isTopPriority = rank === 1;
+    const triage = p ? hospitalTriageCode(p.model?.probability) : null;
     const isHovered = hoveredBed === bed;
     const isSelected = Boolean(p && selectedId === p.id);
-    const lift = isHovered || isSelected ? -5 : 0;
+    const lift = isHovered || isSelected ? -6 : isTopPriority ? -2 : 0;
 
     return (
       <g key={bed}>
@@ -702,7 +708,7 @@ export function IsoWardTile({
           }}
           className="cursor-pointer outline-none"
         >
-          {/* Room recessed floor pad (pulses on unacknowledged alert) */}
+          {/* Room recessed floor pad (pulses on unacknowledged alert; crisp target frame on #1 priority bed) */}
           <IsoQuad
             x={bx + 4}
             y={by + 4}
@@ -711,10 +717,31 @@ export function IsoWardTile({
             dy={BAY_D - 8}
             fill={p ? col.floor : "rgba(255,254,251,0.72)"}
             flashFill={p && alerting ? col.floorFlash : undefined}
-            stroke={isHovered || isSelected ? "#3c241c" : p ? col.floorStroke : "#d8c2b9"}
-            strokeWidth={isHovered || isSelected ? 2 : 1.1}
+            stroke={
+              isHovered || isSelected
+                ? "#3c241c"
+                : isTopPriority && triage
+                ? triage.frameStroke
+                : p
+                ? col.floorStroke
+                : "#d8c2b9"
+            }
+            strokeWidth={isHovered || isSelected || isTopPriority ? 2.2 : 1.1}
             dashed={!p}
           />
+          {isTopPriority && triage && (
+            <IsoQuad
+              x={bx + 7}
+              y={by + 7}
+              z={0.7}
+              dx={BAY_W - 15}
+              dy={BAY_D - 14}
+              fill="none"
+              stroke={triage.frameStroke}
+              strokeWidth={1}
+              dashed
+            />
+          )}
 
           {/* Corridor half-wall with open doorway gap */}
           {wing === "west" ? (
@@ -791,6 +818,9 @@ export function IsoWardTile({
     const tier = bandLevel(p.model?.probability);
     const alerting = (p.model?.probability ?? 0) > 0.8 && unackedAlerts(p).length > 0;
     const col = tierColors(tier);
+    const rank = rankById.get(p.id) ?? null;
+    const isTopPriority = rank === 1;
+    const triage = hospitalTriageCode(p.model?.probability);
     const delta = recentDeltaPct(p);
     const orders = openOrders(p).length;
     const pct = formatPct(p.model?.probability);
@@ -805,16 +835,9 @@ export function IsoWardTile({
         : tier === "low"
         ? "bg-[#275e3e]"
         : "bg-[#8e6d63]";
-    const bandBadge =
-      alerting
-        ? { cls: "bg-[#fdeceb] text-[#b42318]", text: "Alert" }
-        : tier === "high"
-        ? { cls: "bg-[#fdeceb] text-[#b42318]", text: "≥80%" }
-        : tier === "elevated"
-        ? { cls: "bg-[#fdf6e3] text-[#7a4600]", text: "40–80%" }
-        : tier === "low"
-        ? { cls: "bg-[#edf6f0] text-[#275e3e]", text: "<40%" }
-        : null;
+    const bandBadge = alerting
+      ? { cls: "border border-[#e4aba3] bg-[#fdeceb] text-[#991b1b]", text: `${triage.code} · Alert` }
+      : { cls: triage.badgeCls, text: `${triage.code} · ${triage.label}` };
 
     return (
       <button
@@ -825,28 +848,42 @@ export function IsoWardTile({
         onMouseLeave={() => setHoveredBed((cur) => (cur === bed ? null : cur))}
         onFocus={() => setHoveredBed(bed)}
         onBlur={() => setHoveredBed((cur) => (cur === bed ? null : cur))}
-        aria-label={`Bed ${bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, MI risk ${pct}`}
+        aria-label={`${rank ? `Priority #${rank}, ` : ""}Bed ${bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, ${triage.code} ${triage.label}, MI risk ${pct}`}
         style={{
           left: `${leftPct}%`,
           top: `${topPct}%`,
-          borderColor: isExpanded || isSelected ? "#3c241c" : col.pillBorder,
+          borderColor: isExpanded || isSelected ? "#3c241c" : isTopPriority ? triage.frameStroke : col.pillBorder,
         }}
         className={`absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border bg-[#fffefb]/96 text-left backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
           alerting && !isExpanded ? "[--flash:#f8d3cc] tile-flash" : ""
         } ${
           isExpanded
-            ? "z-40 w-[278px] -translate-y-[58%] rounded-[22px] px-3.5 py-3 shadow-[0_18px_38px_rgba(60,36,28,0.16)]"
-            : "z-20 w-[156px] rounded-[18px] px-2 py-1 shadow-[0_4px_12px_rgba(60,36,28,0.10)]"
+            ? "z-40 w-[286px] -translate-y-[58%] rounded-[22px] px-3.5 py-3 shadow-[0_18px_38px_rgba(60,36,28,0.16)]"
+            : isTopPriority
+            ? "z-30 w-[192px] rounded-[18px] px-2 py-1 shadow-[0_8px_20px_rgba(60,36,28,0.15)] ring-1 ring-[#3c241c]/10"
+            : "z-20 w-[186px] rounded-[18px] px-2 py-1 shadow-[0_4px_12px_rgba(60,36,28,0.10)]"
         }`}
       >
-        {/* Compact always-visible row (shows bed + short name + risk %, smoothly expands with face portrait) */}
+        {/* Compact always-visible row (shows priority rank + bed + short name + risk %, smoothly expands with portrait) */}
         <div className="flex items-center justify-between gap-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
             {isExpanded && (
               <PatientAvatar name={p.name} sex={p.sex} age={p.age} size={34} />
             )}
             <div className="min-w-0">
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-1">
+                {rank != null && (
+                  <span
+                    className={`inline-flex h-5 shrink-0 items-center rounded-full px-1.5 font-mono text-[10px] font-bold ${
+                      isTopPriority
+                        ? `${triage.rank1Bg} ${triage.rank1Text}`
+                        : "bg-[#efebe3] text-[#5c433a]"
+                    }`}
+                    title={isTopPriority ? "See first (#1 priority)" : `Priority #${rank}`}
+                  >
+                    #{rank}
+                  </span>
+                )}
                 <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[#3c241c] px-1.5 font-mono text-[10px] font-bold text-[#fffefb]">
                   {bed}
                 </span>
@@ -856,6 +893,7 @@ export function IsoWardTile({
               </div>
               {isExpanded && (
                 <p className="mt-0.5 truncate text-[10.5px] text-[#6b5852]">
+                  {isTopPriority && <span className="font-semibold text-[#241a17]">See first · </span>}
                   {p.age != null ? `${p.age}${p.sex ?? ""} · ` : ""}
                   {p.admissionReason || "Admitted"}
                 </p>
@@ -1332,6 +1370,62 @@ export function IsoWardTile({
           )}
         </div>
       </div>
+
+      {/* Bottom-Left Floating Hospital-Code "See First" Clinical Callout (Floor 1) */}
+      {floor === 1 && topPatient && topTriage && (
+        <button
+          type="button"
+          onClick={() => onSelect?.(topPatient.id)}
+          onMouseEnter={() => setHoveredBed(topPatient.bed)}
+          onMouseLeave={() => setHoveredBed((cur) => (cur === topPatient.bed ? null : cur))}
+          onFocus={() => setHoveredBed(topPatient.bed)}
+          onBlur={() => setHoveredBed((cur) => (cur === topPatient.bed ? null : cur))}
+          aria-label={`See first: Priority #1, Bed ${topPatient.bed}, ${topPatient.name ?? "patient"}, ${topTriage.code} ${topTriage.label}, MI risk ${formatPct(topPatient.model?.probability)}`}
+          className={`group absolute bottom-4 left-4 z-30 flex max-w-[calc(100%-2rem)] items-center gap-3 rounded-2xl border border-[#d8d1c5] bg-[#fffefb]/95 px-3.5 py-2.5 text-left shadow-[0_10px_28px_rgba(60,36,28,0.11)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3c241c] hover:shadow-[0_14px_32px_rgba(60,36,28,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] sm:bottom-5 sm:left-6 ${
+            (topPatient.model?.probability ?? 0) > 0.8 && unackedAlerts(topPatient).length > 0
+              ? "[--flash:#f8d3cc] tile-flash"
+              : ""
+          }`}
+        >
+          <span
+            className={`inline-flex shrink-0 flex-col items-center justify-center rounded-xl px-2.5 py-1.5 font-mono leading-none ${topTriage.rank1Bg} ${topTriage.rank1Text}`}
+          >
+            <span className="text-[9px] font-semibold uppercase tracking-wider opacity-85">See 1st</span>
+            <span className="mt-0.5 text-sm font-bold">#1</span>
+          </span>
+
+          <PatientAvatar name={topPatient.name} sex={topPatient.sex} age={topPatient.age} size={34} />
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="rounded bg-[#3c241c] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#fffefb]">
+                Bed {topPatient.bed}
+              </span>
+              <span className="truncate text-[13px] font-semibold text-[#241a17]">
+                {topPatient.name ?? `Bed ${topPatient.bed}`}
+              </span>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${topTriage.badgeCls}`}>
+                {topTriage.code} · {topTriage.label}
+              </span>
+            </div>
+            <p className="mt-0.5 truncate text-[11px] text-[#6b5852]">
+              {topPatient.admissionReason || "Inpatient"}
+              {topPatient.model?.topDrivers?.[0]
+                ? ` · ${topPatient.model.topDrivers[0].feature}`
+                : ""}
+            </p>
+          </div>
+
+          <div className="ml-1 flex shrink-0 items-center gap-2 border-l border-[#e3ddd3] pl-3">
+            <span className={`font-mono text-lg font-bold tracking-tight ${topTriage.pctText}`}>
+              {formatPct(topPatient.model?.probability)}
+            </span>
+            <span className="text-xs font-semibold text-[#3c241c] transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </div>
+        </button>
+      )}
     </div>
   );
 }

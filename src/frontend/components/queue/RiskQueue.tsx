@@ -1,60 +1,11 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import type { Patient } from "@/shared/types";
 import { riskLevel } from "@/shared/risk";
 import { BedTile } from "@/frontend/components/board/UnitBoard";
-import {
-  recentDeltaPct,
-  unackedAlerts,
-} from "@/frontend/lib/api";
-
-const ORDER_KEY = "cardio-sentinel:queue-order";
-const ORDER_EVENT = "cardio-sentinel:queue-order-changed";
-
-// The saved order lives in localStorage (this browser only); read it as an external store so the server render
-// and the first client render agree.
-const orderStore = {
-  subscribe(cb: () => void) {
-    window.addEventListener("storage", cb);
-    window.addEventListener(ORDER_EVENT, cb);
-    return () => {
-      window.removeEventListener("storage", cb);
-      window.removeEventListener(ORDER_EVENT, cb);
-    };
-  },
-  get: () => localStorage.getItem(ORDER_KEY),
-  getServer: () => null,
-  set(ids: string[] | null) {
-    if (ids) localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
-    else localStorage.removeItem(ORDER_KEY);
-    window.dispatchEvent(new Event(ORDER_EVENT));
-  },
-};
-
-function parseOrder(raw: string | null): string[] | null {
-  try {
-    const v = JSON.parse(raw ?? "null");
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The clinician's own order, if they moved anyone: their list first, and any patient not in it (newly admitted)
- * slotted in by urgency, just before the first patient they outrank.
- */
-function applyManualOrder(auto: Patient[], manual: string[], score: (p: Patient) => number): Patient[] {
-  const byId = new Map(auto.map((p) => [p.id, p]));
-  const out = manual.filter((id) => byId.has(id)).map((id) => byId.get(id)!);
-  for (const p of auto) {
-    if (manual.includes(p.id)) continue;
-    const at = out.findIndex((q) => score(q) < score(p));
-    out.splice(at === -1 ? out.length : at, 0, p);
-  }
-  return out;
-}
+import { unackedAlerts } from "@/frontend/lib/api";
+import { hospitalTriageCode, usePriorityOrder } from "@/frontend/lib/priority";
 
 /** Default Right Pane: the prioritized Queue sorted by alerts, MI risk, and recent rise. */
 export function RiskQueue({
@@ -67,21 +18,7 @@ export function RiskQueue({
   const [filter, setFilter] = useState<"all" | "urgent">("all");
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
-  const rawOrder = useSyncExternalStore(orderStore.subscribe, orderStore.get, orderStore.getServer);
-  const manual = useMemo(() => parseOrder(rawOrder), [rawOrder]);
-  const saveOrder = orderStore.set;
-
-  const urgencyScore = (p: Patient) => {
-    const al = unackedAlerts(p);
-    const hasRed = al.some((a) => a.reason === "red_flag") ? 1000 : 0;
-    const hasAlert = al.length > 0 ? 500 : 0;
-    const prob = (p.model?.probability ?? -0.01) * 100;
-    const rise = Math.max(0, recentDeltaPct(p)) * 1.5;
-    return hasRed + hasAlert + prob + rise;
-  };
-
-  const auto = [...patients].sort((a, b) => urgencyScore(b) - urgencyScore(a));
-  const sorted = manual ? applyManualOrder(auto, manual, urgencyScore) : auto;
+  const { sorted, manual, saveOrder } = usePriorityOrder(patients);
   const needsAttention = (p: Patient) => {
     const level = riskLevel(p.model?.probability);
     return level === "high" || level === "elevated" || unackedAlerts(p).length > 0;
@@ -188,7 +125,16 @@ export function RiskQueue({
                     >
                       ▲
                     </button>
-                    <span className="font-mono text-[11px]">{idx + 1}</span>
+                    <span
+                      className={`inline-flex h-5 min-w-6 items-center justify-center rounded-md px-1 font-mono text-[11px] font-bold ${
+                        idx === 0
+                          ? `${hospitalTriageCode(p.model?.probability).rank1Bg} ${hospitalTriageCode(p.model?.probability).rank1Text}`
+                          : "text-[#6b5852]"
+                      }`}
+                      title={idx === 0 ? "See first (#1 priority)" : `Priority #${idx + 1}`}
+                    >
+                      #{idx + 1}
+                    </span>
                     <button
                       type="button"
                       onClick={() => move(p.id, 1)}
