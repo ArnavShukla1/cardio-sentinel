@@ -4,82 +4,121 @@ import type { BodyRegionId } from "@/shared/bodyMap";
 
 export type Side = "front" | "back";
 
-type Shape =
-  | { id: BodyRegionId; kind: "circle"; cx: number; cy: number; r: number }
-  | { id: BodyRegionId; kind: "ellipse"; cx: number; cy: number; rx: number; ry: number }
-  | { id: BodyRegionId; kind: "rect"; x: number; y: number; w: number; h: number; rx: number };
+interface Hotspot {
+  id: BodyRegionId;
+  /** percentage coordinates on /body-map.jpg (572x632, front left half, back right half) */
+  x: number;
+  y: number;
+}
 
-// Front view faces the viewer, so the patient's left is on the viewer's right. Back view: left is on the left.
-const SHAPES: Record<Side, Shape[]> = {
-  front: [
-    { id: "head", kind: "circle", cx: 100, cy: 38, r: 24 },
-    { id: "jaw_neck", kind: "rect", x: 86, y: 54, w: 28, h: 22, rx: 8 },
-    { id: "arm_right", kind: "rect", x: 35, y: 104, w: 20, h: 132, rx: 10 },
-    { id: "arm_left", kind: "rect", x: 145, y: 104, w: 20, h: 132, rx: 10 },
-    { id: "chest_right", kind: "rect", x: 70, y: 80, w: 21, h: 50, rx: 9 },
-    { id: "chest_center", kind: "rect", x: 91, y: 80, w: 18, h: 50, rx: 6 },
-    { id: "chest_left", kind: "rect", x: 109, y: 80, w: 21, h: 50, rx: 9 },
-    { id: "shoulder_right", kind: "ellipse", cx: 57, cy: 90, rx: 13, ry: 12 },
-    { id: "shoulder_left", kind: "ellipse", cx: 143, cy: 90, rx: 13, ry: 12 },
-    { id: "upper_abdomen", kind: "rect", x: 70, y: 132, w: 60, h: 36, rx: 12 },
-    { id: "lower_abdomen", kind: "rect", x: 68, y: 170, w: 64, h: 34, rx: 14 },
-  ],
-  back: [
-    { id: "head", kind: "circle", cx: 100, cy: 38, r: 24 },
-    { id: "neck_back", kind: "rect", x: 86, y: 54, w: 28, h: 22, rx: 8 },
-    { id: "arm_left", kind: "rect", x: 35, y: 104, w: 20, h: 132, rx: 10 },
-    { id: "arm_right", kind: "rect", x: 145, y: 104, w: 20, h: 132, rx: 10 },
-    { id: "back_upper_left", kind: "rect", x: 70, y: 80, w: 30, h: 56, rx: 10 },
-    { id: "back_upper_right", kind: "rect", x: 100, y: 80, w: 30, h: 56, rx: 10 },
-    { id: "shoulder_left", kind: "ellipse", cx: 57, cy: 90, rx: 13, ry: 12 },
-    { id: "shoulder_right", kind: "ellipse", cx: 143, cy: 90, rx: 13, ry: 12 },
-    { id: "back_lower", kind: "rect", x: 68, y: 138, w: 64, h: 66, rx: 14 },
-  ],
-};
-
-const SILHOUETTE =
-  "M88,62 L112,62 L113,74 C130,76 146,80 152,92 C158,104 160,130 162,160 L166,232 C167,242 160,246 155,240 L150,170 L146,120 L142,140 C141,168 140,186 138,204 L136,250 L132,380 C131,390 118,390 117,380 L106,244 L94,244 L83,380 C82,390 69,390 68,380 L64,250 L62,204 C60,186 59,168 58,140 L54,120 L50,170 L45,240 C40,246 33,242 34,232 L38,160 C40,130 42,104 48,92 C54,80 70,76 87,74 Z";
+// Front faces viewer (patient's left is viewer's right); back faces away (patient's left is viewer's left).
+const HOTSPOTS: Hotspot[] = [
+  { id: "head", x: 27.6, y: 10.5 },
+  { id: "jaw_neck", x: 27.6, y: 17.8 },
+  { id: "chest_right", x: 21.5, y: 27.8 },
+  { id: "chest_center", x: 27.6, y: 28.5 },
+  { id: "chest_left", x: 33.8, y: 27.8 },
+  { id: "shoulder_right", x: 16.8, y: 24.5 },
+  { id: "shoulder_left", x: 38.4, y: 24.5 },
+  { id: "arm_right", x: 14.8, y: 36.8 },
+  { id: "arm_left", x: 40.4, y: 36.8 },
+  { id: "upper_abdomen", x: 27.6, y: 38.5 },
+  { id: "lower_abdomen", x: 27.6, y: 47.0 },
+  { id: "neck_back", x: 73.2, y: 18.0 },
+  { id: "back_upper_left", x: 68.5, y: 27.0 },
+  { id: "back_upper_right", x: 78.0, y: 27.0 },
+  { id: "back_lower", x: 73.2, y: 44.5 },
+];
 
 export function BodyMap({
-  side,
   selected,
   onToggle,
   labels,
+  frontLabel = "Front",
+  backLabel = "Back",
 }: {
-  side: Side;
   selected: readonly string[];
   onToggle: (id: BodyRegionId) => void;
   labels: Record<BodyRegionId, string>;
+  frontLabel?: string;
+  backLabel?: string;
 }) {
   return (
-    <svg viewBox="0 0 200 395" className="mx-auto block h-[min(52vh,460px)] w-auto touch-manipulation select-none" role="group">
-      <circle cx={100} cy={38} r={24} fill="#EFE4D8" />
-      <path d={SILHOUETTE} fill="#EFE4D8" />
-      {side === "back" && <path d="M100,80 L100,204" stroke="#E2D3C3" strokeWidth={1.5} strokeLinecap="round" />}
-      {SHAPES[side].map((s) => {
-        const on = selected.includes(s.id);
-        const common = {
-          role: "button",
-          tabIndex: 0,
-          "aria-label": labels[s.id],
-          "aria-pressed": on,
-          onClick: () => onToggle(s.id),
-          onKeyDown: (e: React.KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onToggle(s.id);
-            }
-          },
-          className: `cursor-pointer outline-none transition-colors duration-150 focus-visible:stroke-[#2B2622] ${
-            on ? "fill-[#E07A5F]/45 stroke-[#C8553D]" : "fill-transparent stroke-[#D9C7B5] hover:fill-[#E07A5F]/15"
-          }`,
-          strokeWidth: on ? 2 : 1,
-          strokeDasharray: on ? undefined : "3 3",
-        };
-        if (s.kind === "circle") return <circle key={s.id} cx={s.cx} cy={s.cy} r={s.r} {...common} />;
-        if (s.kind === "ellipse") return <ellipse key={s.id} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} {...common} />;
-        return <rect key={s.id} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} {...common} />;
-      })}
-    </svg>
+    <div className="flex flex-col items-center gap-3">
+      <div
+        role="group"
+        aria-label="Interactive front and back anatomical body map"
+        className="relative w-full max-w-[440px] overflow-hidden rounded-2xl border border-stone-200 bg-white select-none"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/body-map.jpg"
+          alt="Front and back anatomical body map"
+          className="block h-auto w-full"
+          draggable={false}
+        />
+
+        <span className="pointer-events-none absolute bottom-2 left-[27%] -translate-x-1/2 rounded-full border border-stone-200 bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-stone-600">
+          {frontLabel}
+        </span>
+        <span className="pointer-events-none absolute bottom-2 left-[73%] -translate-x-1/2 rounded-full border border-stone-200 bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-stone-600">
+          {backLabel}
+        </span>
+
+        {HOTSPOTS.map((h) => {
+          const active = selected.includes(h.id);
+          return (
+            <button
+              key={h.id}
+              type="button"
+              onClick={() => onToggle(h.id)}
+              aria-label={labels[h.id]}
+              aria-pressed={active}
+              title={labels[h.id]}
+              style={{ left: `${h.x}%`, top: `${h.y}%` }}
+              className={`group absolute grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center rounded-full border-2 transition ${
+                active
+                  ? "z-20 border-[#c83322] bg-[#c83322]/30 shadow-[0_0_0_5px_rgba(200,51,34,0.18)]"
+                  : "z-10 border-stone-800/25 bg-white/55 hover:z-30 hover:scale-110 hover:border-[#c83322] hover:bg-[#c83322]/20"
+              }`}
+            >
+              <span
+                className={`rounded-full transition ${
+                  active ? "h-3.5 w-3.5 bg-[#c83322]" : "h-2.5 w-2.5 bg-stone-700/45 group-hover:bg-[#c83322]"
+                }`}
+              />
+              <span
+                className={`pointer-events-none absolute bottom-[115%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-stone-900 px-2 py-0.5 text-[11px] font-medium text-white transition ${
+                  active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                }`}
+              >
+                {labels[h.id]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {selected.length > 0 && (
+        <div className="flex flex-wrap justify-center gap-1.5">
+          {selected.map((id) => (
+            <span
+              key={id}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#efb8b0] bg-[#fff1ef] px-3 py-1 text-xs font-semibold text-[#a22417]"
+            >
+              {labels[id as BodyRegionId] ?? id}
+              <button
+                type="button"
+                aria-label={`Remove ${labels[id as BodyRegionId] ?? id}`}
+                onClick={() => onToggle(id as BodyRegionId)}
+                className="text-sm leading-none hover:text-stone-900"
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
