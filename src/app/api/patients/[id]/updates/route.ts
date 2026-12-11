@@ -38,7 +38,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/patients/[id]/u
   savePatient({ ...patient, events: [...patient.events, event] });
 
   try {
-    return Response.json(await rescore(id));
+    return Response.json(await rescore(id, patient));
   } catch (e) {
     console.error("rescore failed", e);
     return Response.json({ error: "result saved, but scoring failed; is the model service running?" }, { status: 502 });

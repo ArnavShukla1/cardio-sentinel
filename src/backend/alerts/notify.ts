@@ -28,7 +28,8 @@ export async function notifyPhone(alert: Alert, bed?: string): Promise<boolean> 
       signal: AbortSignal.timeout(4000),
     });
     return res.ok;
-  } catch {
+  } catch (e) {
+    console.error("phone push failed", e);
     return false;
   }
 }
