@@ -44,3 +44,12 @@ body {
 .cs-room--east::after {
   left: -3px;
 }
+
+/* Bed tile with an unacknowledged alert: the background pulses to --flash (set per tile colour) */
+@keyframes tile-flash {
+  50% { background-color: var(--flash); }
+}
+.tile-flash { animation: tile-flash 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .tile-flash { animation: none; background-color: var(--flash); }
+}
