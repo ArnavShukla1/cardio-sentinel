@@ -46,7 +46,7 @@ export function Inbox({
   useEffect(() => {
     if (unseen) onSeen(unseen.split(","));
   }, [unseen, onSeen]);
-  useEffect(() => () => speechSynthesis?.cancel(), []);
+  useEffect(() => () => void (typeof speechSynthesis !== "undefined" && speechSynthesis.cancel()), []);
 
   return (
     <div className="rounded-[28px] bg-white p-6 shadow-[0_1px_2px_rgba(43,38,34,0.06),0_12px_40px_rgba(43,38,34,0.08)] sm:p-8">
@@ -62,7 +62,7 @@ export function Inbox({
           return (
             <li key={m.id} lang={m.language} className="rounded-2xl bg-[#FBF7F2] p-5 ring-1 ring-[#EADFD3]">
               <p className="mb-2 text-[15px] font-medium text-[#7D7168]">
-                {new Date(m.sentAt).toLocaleTimeString(LOCALE[m.language] ?? undefined, { hour: "numeric", minute: "2-digit" })}
+                {m.from} · {new Date(m.sentAt).toLocaleTimeString(LOCALE[m.language] ?? undefined, { hour: "numeric", minute: "2-digit" })}
               </p>
               <p className="text-[22px] leading-relaxed">{m.translatedText}</p>
               {(speak || m.hasAudio) && (
