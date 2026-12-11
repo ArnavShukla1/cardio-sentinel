@@ -15,7 +15,6 @@ export type Lang = (typeof LANGUAGES)[number]["code"];
 type Copy = {
   chooseLanguage: string;
   bed: string;
-  safety: string;
   feelTitle: string;
   tapToSpeak: string;
   listening: string;
@@ -73,7 +72,6 @@ export const COPY: Record<Lang, Copy> = {
   en: {
     chooseLanguage: "Choose your language",
     bed: "Bed {bed}",
-    safety: "Feeling worse? Press your call button now.",
     feelTitle: "How are you feeling right now?",
     tapToSpeak: "Tap to speak",
     listening: "Listening… tap to stop",
@@ -100,7 +98,7 @@ export const COPY: Record<Lang, Copy> = {
     recording: "Voice recording",
     areas: "Areas",
     none: "None",
-    send: "Send to my care team",
+    send: "Send",
     sending: "Sending…",
     sentTitle: "Your care team has received your update",
     sentBody: "Someone from your team will check on you. Thank you.",
@@ -145,7 +143,6 @@ export const COPY: Record<Lang, Copy> = {
   fr: {
     chooseLanguage: "Choisissez votre langue",
     bed: "Lit {bed}",
-    safety: "Vous vous sentez plus mal ? Appuyez sur la sonnette maintenant.",
     feelTitle: "Comment vous sentez-vous en ce moment ?",
     tapToSpeak: "Appuyez pour parler",
     listening: "À l'écoute… appuyez pour arrêter",
@@ -172,7 +169,7 @@ export const COPY: Record<Lang, Copy> = {
     recording: "Enregistrement vocal",
     areas: "Zones",
     none: "Aucune",
-    send: "Envoyer à mon équipe soignante",
+    send: "Envoyer",
     sending: "Envoi…",
     sentTitle: "Votre équipe soignante a reçu votre message",
     sentBody: "Un membre de l'équipe viendra vous voir. Merci.",
@@ -217,7 +214,6 @@ export const COPY: Record<Lang, Copy> = {
   hi: {
     chooseLanguage: "अपनी भाषा चुनें",
     bed: "बिस्तर {bed}",
-    safety: "तबीयत ज़्यादा खराब लगे? अभी कॉल बटन दबाएँ।",
     feelTitle: "आप अभी कैसा महसूस कर रहे हैं?",
     tapToSpeak: "बोलने के लिए दबाएँ",
     listening: "सुन रहे हैं… रोकने के लिए दबाएँ",
@@ -244,7 +240,7 @@ export const COPY: Record<Lang, Copy> = {
     recording: "आवाज़ की रिकॉर्डिंग",
     areas: "जगहें",
     none: "कोई नहीं",
-    send: "मेरी देखभाल टीम को भेजें",
+    send: "भेजें",
     sending: "भेजा जा रहा है…",
     sentTitle: "आपकी देखभाल टीम को आपकी जानकारी मिल गई है",
     sentBody: "आपकी टीम का कोई सदस्य आपको देखने आएगा। धन्यवाद।",
@@ -289,7 +285,6 @@ export const COPY: Record<Lang, Copy> = {
   pa: {
     chooseLanguage: "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ",
     bed: "ਬਿਸਤਰਾ {bed}",
-    safety: "ਤਬੀਅਤ ਹੋਰ ਖ਼ਰਾਬ ਲੱਗੇ? ਹੁਣੇ ਕਾਲ ਬਟਨ ਦਬਾਓ।",
     feelTitle: "ਤੁਸੀਂ ਹੁਣ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰ ਰਹੇ ਹੋ?",
     tapToSpeak: "ਬੋਲਣ ਲਈ ਦਬਾਓ",
     listening: "ਸੁਣ ਰਹੇ ਹਾਂ… ਰੋਕਣ ਲਈ ਦਬਾਓ",
@@ -316,7 +311,7 @@ export const COPY: Record<Lang, Copy> = {
     recording: "ਆਵਾਜ਼ ਦੀ ਰਿਕਾਰਡਿੰਗ",
     areas: "ਥਾਵਾਂ",
     none: "ਕੋਈ ਨਹੀਂ",
-    send: "ਮੇਰੀ ਦੇਖਭਾਲ ਟੀਮ ਨੂੰ ਭੇਜੋ",
+    send: "ਭੇਜੋ",
     sending: "ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
     sentTitle: "ਤੁਹਾਡੀ ਦੇਖਭਾਲ ਟੀਮ ਨੂੰ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਮਿਲ ਗਈ ਹੈ",
     sentBody: "ਤੁਹਾਡੀ ਟੀਮ ਦਾ ਕੋਈ ਮੈਂਬਰ ਤੁਹਾਨੂੰ ਦੇਖਣ ਆਵੇਗਾ। ਧੰਨਵਾਦ।",

@@ -346,18 +346,17 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                         if (rec.state === "recording") rec.stop();
                         else rec.start();
                       }}
-                      className={`flex min-h-[64px] shrink-0 items-center justify-center gap-2 rounded-2xl border-2 px-4 text-base font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+                      aria-label={t.tapToSpeak}
+                      className={`grid min-h-[64px] shrink-0 place-items-center rounded-2xl border-2 px-4 text-base font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
                         rec.state === "recording"
-                          ? "border-[#b42318] bg-[#b42318] text-white"
-                          : "border-[#d8a797] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
+                          ? "w-auto border-[#b42318] bg-[#b42318] text-white"
+                          : "w-[64px] border-[#d8a797] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
                       }`}
                     >
                       {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
-                      <span>
-                        {rec.state === "recording"
-                          ? `${t.listening} · ${fmtDuration(rec.seconds)}`
-                          : t.tapToSpeak}
-                      </span>
+                      {rec.state === "recording" && (
+                        <span>{`${t.listening} · ${fmtDuration(rec.seconds)}`}</span>
+                      )}
                     </button>
                   )}
 
@@ -407,10 +406,6 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                   {error}
                 </p>
               )}
-
-              <p className="rounded-xl bg-[#f5e5df] px-4 py-3 text-center text-sm font-medium text-[#4a322a] sm:text-base">
-                {t.safety}
-              </p>
             </section>
 
             {/* 2. Two-Way Audit Trail: Care Communication Log */}
