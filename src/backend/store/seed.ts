@@ -1,3 +1,4 @@
+import panels from "../../../data/seed-panels.json";
 import type { Patient } from "@/shared/types";
 import type { PatientFeatures } from "@/shared/features";
 
@@ -8,7 +9,9 @@ import type { PatientFeatures } from "@/shared/features";
 const seed = (id: string, bed: string, admissionReason: string, note: string, features: PatientFeatures): Patient => ({
   id, bed, admissionReason, note, features,
   age: features.age, sex: features.sex,
-  events: [], reports: [], riskHistory: [], model: null, analysis: null, alerts: [],
+  events: [], reports: [], riskHistory: [], model: null, alerts: [],
+  // Panels generated once by scripts/seed-panels.ts and pruned by hand: no Cohere calls for seeded patients.
+  ...(panels as unknown as Record<string, Pick<Patient, "analysis" | "treatmentPlan">>)[id],
 });
 
 const lab = (test: PatientFeatures["labs"][number]["test"], value: number, collected_h = 0, available_h = 1) => ({ test, value, collected_h, available_h });
