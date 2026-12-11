@@ -5,7 +5,6 @@ import type { Patient } from "@/shared/types";
 import { riskLevel } from "@/shared/risk";
 import { BedTile } from "@/frontend/components/board/UnitBoard";
 import {
-  latestActivityIso,
   recentDeltaPct,
   unackedAlerts,
 } from "@/frontend/lib/api";
@@ -60,11 +59,9 @@ function applyManualOrder(auto: Patient[], manual: string[], score: (p: Patient)
 /** Default Right Pane: the prioritized Queue sorted by alerts, MI risk, and recent rise. */
 export function RiskQueue({
   patients = [],
-  lastSeen = {},
   onSelect,
 }: {
   patients?: Patient[];
-  lastSeen?: Record<string, string>;
   onSelect?: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | "urgent">("all");
@@ -154,8 +151,6 @@ export function RiskQueue({
         ) : (
           <ol className="mx-auto flex min-w-0 max-w-3xl flex-col gap-2.5">
             {visible.map((p, idx) => {
-              const lastIso = latestActivityIso(p);
-              const isNew = !!lastIso && (!lastSeen[p.id] || lastIso > lastSeen[p.id]);
               return (
                 <li
                   key={p.id}
@@ -206,7 +201,7 @@ export function RiskQueue({
                     </button>
                   </div>
                   <div className="min-w-0 flex-1 [&>button]:cursor-grab [&>button]:active:cursor-grabbing">
-                    <BedTile patient={p} isNew={isNew} onSelect={onSelect} />
+                    <BedTile patient={p} onSelect={onSelect} />
                   </div>
                 </li>
               );

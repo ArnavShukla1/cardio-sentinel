@@ -122,7 +122,6 @@ export function ClinicianWorkspace() {
               <UnitBoard
                 patients={patients}
                 selectedId={selectedId}
-                lastSeen={lastSeen}
                 onSelect={(id) => selectPatient(id)}
                 onAdmitClick={(bed) => setPasteBed(bed)}
               />
@@ -131,7 +130,6 @@ export function ClinicianWorkspace() {
         ) : (
           <RiskQueue
             patients={patients}
-            lastSeen={lastSeen}
             onSelect={(id) => selectPatient(id)}
           />
         )}
