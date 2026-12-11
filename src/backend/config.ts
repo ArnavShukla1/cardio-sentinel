@@ -1,7 +1,7 @@
 import { ALERT_THRESHOLD } from "@/shared/risk";
 
 export const config = {
-  chatModel: process.env.COHERE_CHAT_MODEL ?? "command-a-plus-05-2026",
+  chatModel: process.env.COHERE_CHAT_MODEL ?? "command-a-03-2025",
   embedModel: process.env.COHERE_EMBED_MODEL ?? "embed-v5.0-pro",
   rerankModel: process.env.COHERE_RERANK_MODEL ?? "rerank-v5.0-pro",
   parseModel: process.env.COHERE_PARSE_MODEL ?? "parse-v5.0",
