@@ -19,6 +19,10 @@ export function createAlert(patient: Patient, reason: Alert["reason"], detail?: 
   const parts = [`Bed ${patient.bed}`];
   if (reason === "red_flag") {
     parts.push(`Red flag reported: ${detail ?? "see patient report"}`, "Assess at bedside now");
+  } else if (reason === "clinical_concern") {
+    const p = patient.model?.probability;
+    parts.push(`Patient report: ${detail ?? "see patient report"}`);
+    if (p != null) parts.push(`MI risk ${pct(p)}`);
   } else {
     const p = patient.model?.probability;
     if (p != null) parts.push(`MI risk ${pct(p)} (high)`);

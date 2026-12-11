@@ -1,43 +1,131 @@
 "use client";
 
-// Language picker, voice check-in, body map, translated confirmation. No queue position.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BodyRegionId } from "@/shared/bodyMap";
-import { BodyMap, type Side } from "./BodyMap";
-import { COPY, LANGUAGES, type Lang } from "./i18n";
+import type { CareTeamMessage, PatientReport } from "@/shared/types";
 import { canSpeak, REPORT_AUDIO_MIME, type TranscribeResponse } from "@/shared/voice";
+import { BodyMap } from "./BodyMap";
+import { COPY, LANGUAGES, type Lang } from "./i18n";
 import { blobToBase64, buildReport } from "./report";
+import { useInbox, useReadAloud } from "./useInbox";
 import { useRecorder } from "./useRecorder";
-import { EnvelopeIcon, Inbox, InboxBanner } from "./Inbox";
-import { useInbox } from "./useInbox";
 import { toWav } from "./wav";
 
-type Step = "language" | "feel" | "where" | "review" | "sent";
-const STEPS: Step[] = ["feel", "where", "review"];
+const LOCALE: Record<Lang, string> = { en: "en-CA", fr: "fr-CA", hi: "hi-IN", pa: "pa-IN" };
+const fmtDuration = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-const ink = "text-[#2B2622]";
-const muted = "text-[#7D7168]";
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+function fmtClock(iso: string, lang: Lang): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString(LOCALE[lang] ?? undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
 
+type AuditFilter = "all" | "team" | "you";
+
+type AuditEntry =
+  | { kind: "team"; at: string; id: string; message: CareTeamMessage }
+  | { kind: "you"; at: string; id: string; report: PatientReport };
+
+/**
+ * Accessible Bedside Patient View:
+ * - Top bar: Bed badge + large 4-language buttons (no wizard wall)
+ * - Top spotlight: Latest note/voice message from the care team (large type, read-aloud, audio player)
+ * - Middle: Large voice/text symptom check-in + clean clinical front/back body map
+ * - Bottom: Chronological two-way Care Communication Log (audit trail of care team notes & patient check-ins)
+ * - Never displays MI risk score or queue position.
+ */
 export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string; fontClass?: string }) {
   const [lang, setLang] = useState<Lang>("en");
-  const [step, setStep] = useState<Step>("language");
   const [bed, setBed] = useState<string | null>(null);
+  const [reports, setReports] = useState<PatientReport[]>([]);
   const [missing, setMissing] = useState(false);
-  const [typingChosen, setTyping] = useState(false);
+  const [auditFilter, setAuditFilter] = useState<AuditFilter>("all");
+
   const [text, setText] = useState("");
-  const [side, setSide] = useState<Side>("front");
   const [regions, setRegions] = useState<BodyRegionId[]>([]);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // After each recording the tablet asks what Cohere heard and shows it to the patient to confirm or correct
   const [heard, setHeard] = useState<"idle" | "checking" | "ok" | "unclear">("idle");
-  const wav = useRef<string | null>(null); // the converted recording, reused when sending
-  const check = useRef(0); // ignore a transcript that arrives after the patient recorded again
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const wav = useRef<string | null>(null);
+  const check = useRef(0);
+  const langInitialized = useRef(false);
+  const logRef = useRef<HTMLElement | null>(null);
+
+  const inbox = useInbox(patientId);
+  const readAloudIn = useReadAloud();
+
+  // Mark incoming care-team messages read as soon as they appear on screen
+  const unseenIds = inbox.unread.map((m) => m.id).join(",");
+  useEffect(() => {
+    if (unseenIds) inbox.markRead(unseenIds.split(","));
+  }, [unseenIds, inbox]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    };
+  }, []);
+
+  const refreshPatient = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}`, { cache: "no-store" });
+      if (!res.ok) {
+        setMissing(true);
+        return;
+      }
+      const p = (await res.json()) as {
+        bed: string;
+        language?: string;
+        reports?: PatientReport[];
+      };
+      setBed(p.bed);
+      setReports(p.reports ?? []);
+      if (!langInitialized.current && p.language && LANGUAGES.some((l) => l.code === p.language)) {
+        langInitialized.current = true;
+        setLang(p.language as Lang);
+      }
+    } catch {
+      // keep existing state on transient network hiccup
+    }
+  }, [patientId]);
+
+  useEffect(() => {
+    let live = true;
+    const load = () => {
+      fetch(`/api/patients/${encodeURIComponent(patientId)}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((p: { bed: string; language?: string; reports?: PatientReport[] }) => {
+          if (!live) return;
+          setBed(p.bed);
+          setReports(p.reports ?? []);
+          if (!langInitialized.current && p.language && LANGUAGES.some((l) => l.code === p.language)) {
+            langInitialized.current = true;
+            setLang(p.language as Lang);
+          }
+        })
+        .catch(() => {
+          if (live && !bed) setMissing(true);
+        });
+    };
+    load();
+    const timer = setInterval(load, 8000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [patientId, bed]);
+
   async function checkRecording(blob: Blob) {
     const id = ++check.current;
     setHeard("checking");
-    setText("");
+    setSent(false);
+    setError(null);
     try {
       const audioBase64 = await blobToBase64(await toWav(blob));
       if (id !== check.current) return;
@@ -52,70 +140,70 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
       if (json && !json.unclear && json.text) {
         setText(json.text);
         setHeard("ok");
-      } else setHeard("unclear");
+      } else {
+        setHeard("unclear");
+      }
     } catch {
       if (id === check.current) setHeard("unclear");
     }
   }
+
   const rec = useRecorder(60, (r) => void checkRecording(r.blob));
   const t = COPY[lang];
-  const inbox = useInbox(patientId);
-  const [inboxOpen, setInboxOpen] = useState(false);
-  const voice = canSpeak(lang); // the transcriber only handles some languages (shared/voice.ts); the rest type
-  const typing = typingChosen || !voice || rec.state === "blocked"; // or no microphone
+  const voiceSupported = canSpeak(lang) && rec.state !== "blocked";
 
-  const redo = () => {
+  function switchLanguage(next: Lang) {
+    langInitialized.current = true;
+    if (next === lang) return;
+    check.current++;
+    wav.current = null;
+    rec.reset();
+    setHeard("idle");
+    setLang(next);
+  }
+
+  function toggleRegion(id: BodyRegionId) {
+    setSent(false);
+    setError(null);
+    setRegions((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function resetCheckIn() {
     check.current++;
     wav.current = null;
     rec.reset();
     setText("");
-    setHeard("idle");
-  };
-
-  useEffect(() => {
-    fetch(`/api/patients/${encodeURIComponent(patientId)}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((p: { bed: string; language?: string }) => {
-        setBed(p.bed);
-        // A returning patient starts in the language they last checked in with
-        const known = LANGUAGES.find((l) => l.code === p.language);
-        if (known) setLang(known.code);
-      })
-      .catch(() => setMissing(true));
-  }, [patientId]);
-
-
-  const toggle = (id: BodyRegionId) => setRegions((r) => (r.includes(id) ? r.filter((x) => x !== id) : [...r, id]));
-  const go = (s: Step) => {
-    setError(null);
-    if (rec.state === "recording") rec.stop();
-    setStep(s);
-  };
-  const restart = () => {
-    redo();
     setRegions([]);
-    setTyping(false);
-    setSide("front");
-    go("feel");
-  };
+    setHeard("idle");
+    setSent(false);
+    setError(null);
+  }
 
-  async function send() {
+  async function handleSend() {
+    if (sending) return;
     setSending(true);
     setError(null);
     try {
-      // Voice: text is the transcript the patient confirmed; the recording goes along for the record.
-      // An unclear recording is not sent at all.
-      const recording = !typing && heard === "ok" && rec.recording ? rec.recording.blob : null;
-      const audio = recording ? { base64: wav.current ?? (await blobToBase64(await toWav(recording))), mimeType: REPORT_AUDIO_MIME } : null;
+      const recording = heard === "ok" && rec.recording ? rec.recording.blob : null;
+      const audio = recording
+        ? { base64: wav.current ?? (await blobToBase64(await toWav(recording))), mimeType: REPORT_AUDIO_MIME }
+        : null;
       const body = buildReport({ language: lang, text, audio, bodyMap: regions });
-      if (!body) return setError(t.emptyReport);
+      if (!body) {
+        setError(t.emptyReport);
+        return;
+      }
       const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/updates`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error(String(res.status));
-      setStep("sent");
+      setSent(true);
+      wav.current = null;
+      rec.reset();
+      setHeard("idle");
+      void refreshPatient();
     } catch {
       setError(t.error);
     } finally {
@@ -123,365 +211,504 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
     }
   }
 
-  const hasWords = text.trim() || (!typing && heard === "checking");
-  const stepIndex = STEPS.indexOf(step);
+  const latestMessage = inbox.messages.length > 0 ? inbox.messages[inbox.messages.length - 1] : null;
+  const latestSpeak = latestMessage ? readAloudIn(latestMessage.language) : null;
+
+  const auditEntries = useMemo<AuditEntry[]>(() => {
+    const items: AuditEntry[] = [
+      ...inbox.messages.map(
+        (m): AuditEntry => ({ kind: "team", at: m.sentAt, id: `m:${m.id}`, message: m }),
+      ),
+      ...reports.map(
+        (r): AuditEntry => ({ kind: "you", at: r.submittedAt, id: `r:${r.id}`, report: r }),
+      ),
+    ];
+    items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+    return items;
+  }, [inbox.messages, reports]);
+
+  const filteredAudit = useMemo(() => {
+    if (auditFilter === "team") return auditEntries.filter((e) => e.kind === "team");
+    if (auditFilter === "you") return auditEntries.filter((e) => e.kind === "you");
+    return auditEntries;
+  }, [auditEntries, auditFilter]);
+
+  const canSend = Boolean(text.trim() || regions.length > 0) && heard !== "checking" && !sending;
 
   return (
     <div
       lang={lang}
-      className={`${fontClass} flex min-h-dvh flex-col bg-[#FBF7F2] ${ink}`}
+      className={`${fontClass} flex min-h-dvh flex-col overflow-x-hidden bg-[#fcefea] text-[#241a17]`}
       style={{ fontFamily: "var(--font-tablet), var(--font-deva), var(--font-guru), system-ui, sans-serif" }}
     >
-      <header className="flex items-center justify-between px-6 pb-2 pt-5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6DCD2] text-[#B24A32]">
-            <HeartIcon />
-          </span>
-          <span className="text-[17px] font-semibold">{bed ? t.bed.replace("{bed}", bed) : " "}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {inbox.messages.length > 0 && !inboxOpen && (
-            <button
-              onClick={() => setInboxOpen(true)}
-              aria-label={t.messagesTitle}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-[0_1px_2px_rgba(43,38,34,0.08)] ring-1 ring-[#EADFD3] active:scale-[0.98]"
-            >
-              <EnvelopeIcon />
-              {inbox.unread.length > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E07A5F] px-1 text-[12px] font-bold text-white">
-                  {inbox.unread.length}
-                </span>
-              )}
-            </button>
-          )}
-          {step !== "language" && (
-            <button
-              onClick={() => go("language")}
-              className="flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[16px] font-medium shadow-[0_1px_2px_rgba(43,38,34,0.08)] ring-1 ring-[#EADFD3] active:scale-[0.98]"
-            >
-              <GlobeIcon />
-              {LANGUAGES.find((l) => l.code === lang)?.name}
-            </button>
-          )}
+      {/* Top Bar: Large Bed Badge + Accessible Pixel Tonal 4-Language Switcher */}
+      <header className="border-b border-[#e8d6cf] bg-[#f5e5df] px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#3c241c] font-mono text-sm font-bold text-[#fffbf9]">
+              CS
+            </span>
+            <span className="text-xl font-semibold tracking-tight text-[#241a17]">
+              {bed ? t.bed.replace("{bed}", bed) : "Bedside tablet"}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2" role="group" aria-label={COPY.en.chooseLanguage}>
+            {LANGUAGES.map((l) => (
+              <button
+                key={l.code}
+                type="button"
+                onClick={() => switchLanguage(l.code)}
+                className={`min-h-[48px] rounded-xl border px-4 text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] sm:px-5 ${
+                  lang === l.code
+                    ? "border-[#e3b7a8] bg-[#fbdad0] text-[#3e1d13]"
+                    : "border-[#e4d0c8] bg-[#fffbf9] text-[#4a322a] hover:border-[#cbb0a6] hover:bg-[#fdf5f1]"
+                }`}
+              >
+                {l.name}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-5 py-4">
-        <div className="flex w-full max-w-[580px] flex-col">
-          {!missing && !inboxOpen && <InboxBanner count={inbox.unread.length} t={t} onOpen={() => setInboxOpen(true)} />}
-          {missing ? (
-            <Card>
-              <p className="py-10 text-center text-[20px] leading-relaxed">{t.notFound}</p>
-            </Card>
-          ) : inboxOpen ? (
-            <Inbox patientId={patientId} messages={inbox.messages} t={t} onSeen={inbox.markRead} onClose={() => setInboxOpen(false)} />
-          ) : step === "language" ? (
-            <Card>
-              <div className="mb-6 space-y-1">
-                <h1 className="text-[30px] font-semibold leading-tight">{COPY.en.chooseLanguage}</h1>
-                <p className={`text-[17px] leading-relaxed ${muted}`}>
-                  {LANGUAGES.filter((l) => l.code !== "en").map((l) => COPY[l.code].chooseLanguage).join(" · ")}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {LANGUAGES.map((l) => (
-                  <button
-                    key={l.code}
-                    onClick={() => {
-                      if (l.code !== lang) redo(); // a transcript in the old language would be wrong
-                      setLang(l.code);
-                      go("feel");
-                    }}
-                    className={`flex h-24 items-center justify-center rounded-2xl text-[24px] font-semibold ring-1 transition active:scale-[0.98] ${
-                      lang === l.code ? "bg-[#FBE3DC] text-[#9A3A24] ring-[#E9A391]" : "bg-[#FBF7F2] ring-[#EADFD3] hover:bg-[#F6EEE5]"
-                    }`}
-                  >
-                    {l.name}
-                  </button>
-                ))}
-              </div>
-            </Card>
-          ) : step === "sent" ? (
-            <Card>
-              <div className="flex flex-col items-center py-8 text-center">
-                <span className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#E3F1E7] text-[#2F7A4A]">
-                  <CheckIcon size={48} />
-                </span>
-                <h1 className="mb-3 text-[28px] font-semibold leading-snug">{t.sentTitle}</h1>
-                <p className={`mb-10 text-[19px] leading-relaxed ${muted}`}>{t.sentBody}</p>
-                <SecondaryButton onClick={restart}>{t.another}</SecondaryButton>
-              </div>
-            </Card>
-          ) : (
-            <>
-              <Progress index={stepIndex} />
-              <Card>
-                {step === "feel" && (
-                  <>
-                    <Title title={t.feelTitle} hint={typing ? undefined : t.feelHint} />
-                    {typing ? (
-                      <div className="space-y-3">
-                        {rec.state === "blocked" && <p className="text-[16px] text-[#9A3A24]">{t.micBlocked}</p>}
-                        <textarea
-                          autoFocus
-                          value={text}
-                          onChange={(e) => setText(e.target.value)}
-                          placeholder={t.typePlaceholder}
-                          rows={5}
-                          className="w-full resize-none rounded-2xl bg-[#FBF7F2] p-4 text-[19px] leading-relaxed outline-none ring-1 ring-[#EADFD3] placeholder:text-[#A99C91] focus:ring-2 focus:ring-[#E07A5F]"
-                        />
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center py-4">
-                        {rec.state !== "done" ? (
-                          <>
-                            <button
-                              onClick={() => (rec.state === "recording" ? rec.stop() : rec.start())}
-                              aria-label={rec.state === "recording" ? t.listening : t.tapToSpeak}
-                              className="relative flex h-40 w-40 items-center justify-center rounded-full bg-[#E07A5F] text-white shadow-[0_10px_30px_rgba(224,122,95,0.35)] transition active:scale-[0.97]"
-                            >
-                              {rec.state === "recording" && (
-                                <span className="absolute inset-0 animate-ping rounded-full bg-[#E07A5F]/40" aria-hidden />
-                              )}
-                              {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
-                            </button>
-                            <p className="mt-5 text-[20px] font-medium" aria-live="polite">
-                              {rec.state === "recording" ? `${t.listening} · ${fmt(rec.seconds)}` : t.tapToSpeak}
-                            </p>
-                          </>
-                        ) : (
-                          <div className="w-full space-y-4" aria-live="polite">
-                            {heard === "checking" && (
-                              <p className="flex items-center justify-center gap-3 py-8 text-[20px] font-medium">
-                                <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-[#EADFD3] border-t-[#E07A5F]" aria-hidden />
-                                {t.checking}
-                              </p>
-                            )}
-                            {heard === "unclear" && (
-                              <p className="rounded-2xl bg-[#FBE3DC] p-4 text-[18px] leading-relaxed text-[#9A3A24]">{t.unclear}</p>
-                            )}
-                            {heard === "ok" && (
-                              <div>
-                                <label htmlFor="heard" className="mb-2 block text-[21px] font-semibold">
-                                  {t.heardTitle}
-                                </label>
-                                <textarea
-                                  id="heard"
-                                  value={text}
-                                  onChange={(e) => setText(e.target.value)}
-                                  rows={4}
-                                  className="w-full resize-none rounded-2xl bg-[#FBF7F2] p-4 text-[20px] leading-relaxed outline-none ring-1 ring-[#EADFD3] focus:ring-2 focus:ring-[#E07A5F]"
-                                />
-                                <p className={`mt-2 text-[16px] ${muted}`}>{t.heardHint}</p>
-                              </div>
-                            )}
-                            <div className="flex flex-wrap items-center justify-center gap-3">
-                              {rec.recording && <audio controls src={rec.recording.url} className="w-full max-w-[320px]" />}
-                              <button onClick={redo} className="h-12 rounded-full px-4 text-[17px] font-medium text-[#B24A32] underline-offset-4 hover:underline">
-                                {t.redo}
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    {voice && rec.state !== "blocked" && (
-                      <div className="mt-2 flex justify-center">
-                        <button
-                          onClick={() => {
-                            if (rec.state === "recording") rec.stop();
-                            setTyping(!typing);
-                          }}
-                          className={`h-11 rounded-full px-4 text-[17px] font-medium underline-offset-4 hover:underline ${muted}`}
-                        >
-                          {typing ? t.speakInstead : t.typeInstead}
-                        </button>
-                      </div>
-                    )}
-                    <Nav back={() => go("language")} next={() => go("where")} nextLabel={hasWords ? t.next : t.skip} t={t} />
-                  </>
-                )}
-
-                {step === "where" && (
-                  <>
-                    <Title title={t.whereTitle} hint={t.whereHint} />
-                    <div className="mx-auto mb-3 flex w-full max-w-[300px] rounded-2xl bg-[#F3EBE2] p-1">
-                      {(["front", "back"] as const).map((s) => (
-                        <button
-                          key={s}
-                          onClick={() => setSide(s)}
-                          aria-pressed={side === s}
-                          className={`h-12 flex-1 rounded-xl text-[18px] font-medium transition ${
-                            side === s ? "bg-white shadow-[0_1px_3px_rgba(43,38,34,0.12)]" : muted
-                          }`}
-                        >
-                          {s === "front" ? t.sideFront : t.sideBack}
-                        </button>
-                      ))}
-                    </div>
-                    <BodyMap side={side} selected={regions} onToggle={toggle} labels={t.regions} />
-                    <div className="mt-4 flex min-h-12 flex-wrap justify-center gap-2" aria-live="polite">
-                      {regions.length === 0 ? (
-                        <span className={`py-3 text-[17px] ${muted}`}>{t.nothingSelected}</span>
-                      ) : (
-                        regions.map((id) => (
-                          <button
-                            key={id}
-                            onClick={() => toggle(id)}
-                            className="flex h-12 items-center gap-2 rounded-full bg-[#FBE3DC] pl-4 pr-3 text-[17px] font-medium text-[#9A3A24] active:scale-[0.98]"
-                          >
-                            {t.regions[id]}
-                            <XIcon />
-                          </button>
-                        ))
+      {/* Main Bedside Workspace */}
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-5 sm:px-6 sm:py-6">
+        {missing ? (
+          <div className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-10 text-center text-xl text-[#5c433a]">
+            {t.notFound}
+          </div>
+        ) : (
+          <>
+            {/* 1. Spotlight: Latest Note / Voice Update from Care Team */}
+            <section
+              aria-label={t.latestUpdateTitle}
+              className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#fbdad0] text-[#3e1d13]">
+                    <SpeakerIcon />
+                  </span>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-lg font-semibold text-[#241a17] sm:text-xl">
+                        {t.latestUpdateTitle}
+                      </h2>
+                      {latestMessage && (
+                        <span className="rounded-md bg-[#fbdad0] px-2.5 py-0.5 text-xs font-semibold text-[#3e1d13]">
+                          {t.latestBadge}
+                        </span>
                       )}
                     </div>
-                    <Nav back={() => go("feel")} next={() => go("review")} nextLabel={regions.length ? t.next : t.skip} t={t} />
-                  </>
-                )}
-
-                {step === "review" && (
-                  <>
-                    <Title title={t.reviewTitle} />
-                    <dl className="mb-6 space-y-4">
-                      <div className="rounded-2xl bg-[#FBF7F2] p-4 ring-1 ring-[#EADFD3]">
-                        <dt className={`mb-1 text-[15px] font-medium ${muted}`}>{t.yourWords}</dt>
-                        <dd className="text-[19px] leading-relaxed">
-                          {text.trim() || t.none}
-                        </dd>
-                      </div>
-                      <div className="rounded-2xl bg-[#FBF7F2] p-4 ring-1 ring-[#EADFD3]">
-                        <dt className={`mb-2 text-[15px] font-medium ${muted}`}>{t.areas}</dt>
-                        <dd className="flex flex-wrap gap-2">
-                          {regions.length ? (
-                            regions.map((id) => (
-                              <span key={id} className="rounded-full bg-[#FBE3DC] px-3 py-1.5 text-[16px] font-medium text-[#9A3A24]">
-                                {t.regions[id]}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="text-[19px]">{t.none}</span>
-                          )}
-                        </dd>
-                      </div>
-                    </dl>
-                    {error && (
-                      <p role="alert" className="mb-4 rounded-2xl bg-[#FBE3DC] p-4 text-[17px] font-medium text-[#9A3A24]">
-                        {error}
+                    {latestMessage && (
+                      <p className="text-sm text-[#6b5852]">
+                        <span className="font-semibold text-[#241a17]">{latestMessage.from}</span>
+                        <span className="mx-1.5 text-[#baa49c]">·</span>
+                        <span className="font-mono">{fmtClock(latestMessage.sentAt, lang)}</span>
+                        {latestMessage.readAt && (
+                          <>
+                            <span className="mx-1.5 text-[#baa49c]">·</span>
+                            <span>{t.seenAt.replace("{time}", fmtClock(latestMessage.readAt, lang))}</span>
+                          </>
+                        )}
                       </p>
                     )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {latestMessage && latestSpeak && (
                     <button
-                      onClick={send}
-                      disabled={sending}
-                      className="h-16 w-full rounded-2xl bg-[#E07A5F] text-[20px] font-semibold text-white shadow-[0_8px_24px_rgba(224,122,95,0.3)] transition hover:bg-[#D56C51] active:scale-[0.99] disabled:opacity-70"
+                      type="button"
+                      onClick={() => latestSpeak(latestMessage.translatedText)}
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#8e4a36] px-5 text-base font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36]"
                     >
-                      {sending ? t.sending : t.send}
+                      <SpeakerIcon />
+                      <span>{t.readAloud}</span>
                     </button>
-                    <div className="mt-3 flex justify-center">
-                      <SecondaryButton onClick={() => go("where")} quiet>
-                        {t.back}
-                      </SecondaryButton>
+                  )}
+                  {auditEntries.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => logRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#dfcac2] bg-[#fffbf9] px-4 text-base font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
+                    >
+                      <span>{t.viewHistory}</span>
+                      <span className="rounded-md bg-[#f5e5df] px-2 py-0.5 font-mono text-sm text-[#4a322a]">
+                        {auditEntries.length}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {latestMessage ? (
+                <div lang={latestMessage.language} className="mt-4 space-y-4">
+                  <p className="rounded-xl border border-[#eddcd6] bg-[#fcf4f0] px-5 py-4 text-xl leading-relaxed font-medium text-[#241a17] sm:text-[22px]">
+                    {latestMessage.translatedText}
+                  </p>
+
+                  {latestMessage.hasAudio && (
+                    <div className="rounded-xl border border-[#eddcd6] bg-[#f7ebe6] p-3.5">
+                      <div className="mb-2 text-sm font-semibold text-[#4a322a]">{t.playRecording}</div>
+                      <audio
+                        controls
+                        preload="none"
+                        src={`/api/patients/${encodeURIComponent(patientId)}/messages/${encodeURIComponent(
+                          latestMessage.id,
+                        )}/audio`}
+                        className="h-12 w-full"
+                      />
                     </div>
-                  </>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-3 text-base leading-relaxed text-[#6b5852] sm:text-lg">
+                  {t.noMessagesYet}
+                </p>
+              )}
+            </section>
+
+            {/* 2. Primary Check-In Workspace: Voice/Text + Clinical Body Map */}
+            <div className="grid items-start gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+              {/* Left: Large Voice + Text Symptom Input */}
+              <section className="space-y-4 rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6">
+                <div>
+                  <h1 className="text-xl font-semibold tracking-tight text-[#241a17] sm:text-2xl">
+                    {t.feelTitle}
+                  </h1>
+                  <p className="mt-1 text-base text-[#6b5852]">{t.feelHint}</p>
+                </div>
+
+                {voiceSupported ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSent(false);
+                      setError(null);
+                      if (rec.state === "recording") rec.stop();
+                      else rec.start();
+                    }}
+                    className={`flex min-h-[80px] w-full items-center justify-center gap-3.5 rounded-2xl border-2 px-5 text-xl font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+                      rec.state === "recording"
+                        ? "border-[#b42318] bg-[#b42318] text-white"
+                        : "border-[#d8a797] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
+                    }`}
+                  >
+                    {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
+                    <span>
+                      {rec.state === "recording"
+                        ? `${t.listening} · ${fmtDuration(rec.seconds)}`
+                        : t.tapToSpeak}
+                    </span>
+                  </button>
+                ) : (
+                  rec.state === "blocked" && (
+                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-medium text-amber-900">
+                      {t.micBlocked}
+                    </p>
+                  )
                 )}
-              </Card>
-            </>
-          )}
-        </div>
+
+                {heard === "checking" && (
+                  <p className="text-base font-medium text-[#8e4a36]" aria-live="polite">
+                    {t.checking}
+                  </p>
+                )}
+                {heard === "unclear" && (
+                  <p
+                    className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base text-amber-900"
+                    aria-live="polite"
+                  >
+                    {t.unclear}
+                  </p>
+                )}
+
+                <textarea
+                  rows={4}
+                  value={text}
+                  onChange={(e) => {
+                    setSent(false);
+                    setError(null);
+                    setText(e.target.value);
+                  }}
+                  placeholder={t.typePlaceholder}
+                  aria-label={t.feelTitle}
+                  className="w-full resize-y rounded-xl border border-[#dfcac2] bg-[#fcf4f0] p-4 text-lg leading-relaxed text-[#241a17] placeholder:text-[#9a837b] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
+                />
+
+                {error && (
+                  <p
+                    className="rounded-xl border border-[#e5b3ae] bg-[#fef3f2] px-4 py-3 text-base font-medium text-[#b42318]"
+                    role="alert"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                {sent ? (
+                  <div
+                    role="status"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#b7d9c3] bg-[#edf6f0] px-5 py-4 text-[#1d5230]"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="text-lg font-semibold">{t.sentTitle}</div>
+                      <div className="text-base opacity-90">{t.sentBody}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={resetCheckIn}
+                      className="min-h-[48px] rounded-xl border border-[#9ec8ad] bg-[#fffbf9] px-4 text-base font-semibold text-[#1d5230] transition hover:bg-stone-50"
+                    >
+                      {t.another}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!canSend}
+                    onClick={() => void handleSend()}
+                    className="flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-[#8e4a36] px-6 text-lg font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] disabled:opacity-45"
+                  >
+                    {sending ? t.sending : t.send}
+                  </button>
+                )}
+
+                <p className="rounded-xl bg-[#f5e5df] px-4 py-3 text-center text-sm font-medium text-[#4a322a] sm:text-base">
+                  {t.safety}
+                </p>
+              </section>
+
+              {/* Right: Larger Accessible Clinical Body Map */}
+              <section className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6">
+                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-semibold tracking-tight text-[#241a17] sm:text-2xl">
+                      {t.whereTitle}
+                    </h2>
+                    <p className="mt-1 text-base text-[#6b5852]">{t.whereHint}</p>
+                  </div>
+                  {regions.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setRegions([])}
+                      className="min-h-[44px] shrink-0 rounded-xl border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
+                    >
+                      {t.clear} ({regions.length})
+                    </button>
+                  )}
+                </div>
+
+                <BodyMap
+                  selected={regions}
+                  onToggle={toggleRegion}
+                  labels={t.regions}
+                  frontLabel={t.sideFront}
+                  backLabel={t.sideBack}
+                />
+              </section>
+            </div>
+
+            {/* 3. Two-Way Audit Trail: Care Communication Log */}
+            <section
+              ref={logRef}
+              id="care-log"
+              aria-label={t.historyTitle}
+              className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6"
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#f5e5df] text-[#4a322a]">
+                    <ClockIcon />
+                  </span>
+                  <h2 className="text-xl font-semibold tracking-tight text-[#241a17]">
+                    {t.historyTitle}
+                  </h2>
+                </div>
+
+                <div
+                  className="inline-flex flex-wrap rounded-xl border border-[#e8d6cf] bg-[#f5e5df] p-1"
+                  role="group"
+                  aria-label={t.historyTitle}
+                >
+                  {(
+                    [
+                      ["all", `${t.filterAll} (${auditEntries.length})`],
+                      ["team", `${t.filterTeam} (${inbox.messages.length})`],
+                      ["you", `${t.filterYou} (${reports.length})`],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setAuditFilter(key)}
+                      className={`min-h-[42px] rounded-lg px-3.5 text-sm font-semibold transition sm:px-4 ${
+                        auditFilter === key
+                          ? "bg-[#fbdad0] text-[#3e1d13]"
+                          : "text-[#6b5852] hover:text-[#241a17]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {filteredAudit.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-[#dfc8bf] bg-[#fcf4f0] px-5 py-7 text-center text-base text-[#6b5852]">
+                  {t.historyEmpty}
+                </p>
+              ) : (
+                <ol className="space-y-3">
+                  {filteredAudit.map((entry) => {
+                    if (entry.kind === "team") {
+                      const m = entry.message;
+                      const speak = readAloudIn(m.language);
+                      const isNewestTeam = latestMessage?.id === m.id;
+                      return (
+                        <li
+                          key={entry.id}
+                          lang={m.language}
+                          className="rounded-xl border border-[#ead9d2] bg-[#fcf4f0] p-4 sm:p-5"
+                        >
+                          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2 text-sm text-[#6b5852]">
+                              <span className="rounded-md bg-[#3c241c] px-2.5 py-0.5 text-xs font-semibold text-[#fffbf9]">
+                                {m.from}
+                              </span>
+                              <span className="font-mono font-medium text-[#4a322a]">
+                                {fmtClock(m.sentAt, lang)}
+                              </span>
+                              {isNewestTeam && (
+                                <span className="rounded-md bg-[#fbdad0] px-2 py-0.5 text-xs font-semibold text-[#3e1d13]">
+                                  {t.latestBadge}
+                                </span>
+                              )}
+                              {m.readAt && (
+                                <span className="text-xs text-[#7b6760]">
+                                  · {t.seenAt.replace("{time}", fmtClock(m.readAt, lang))}
+                                </span>
+                              )}
+                            </div>
+
+                            {speak && (
+                              <button
+                                type="button"
+                                onClick={() => speak(m.translatedText)}
+                                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3.5 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
+                              >
+                                <SpeakerIcon />
+                                <span>{t.readAloud}</span>
+                              </button>
+                            )}
+                          </div>
+
+                          <p className="text-lg leading-relaxed text-[#241a17]">{m.translatedText}</p>
+
+                          {m.hasAudio && (
+                            <div className="mt-3">
+                              <div className="mb-1.5 text-sm font-medium text-[#6b5852]">
+                                {t.playRecording}
+                              </div>
+                              <audio
+                                controls
+                                preload="none"
+                                src={`/api/patients/${encodeURIComponent(patientId)}/messages/${encodeURIComponent(
+                                  m.id,
+                                )}/audio`}
+                                className="h-11 w-full"
+                              />
+                            </div>
+                          )}
+                        </li>
+                      );
+                    }
+
+                    const r = entry.report;
+                    return (
+                      <li
+                        key={entry.id}
+                        className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4 sm:p-5"
+                      >
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2 text-sm text-[#6b5852]">
+                            <span className="rounded-md bg-[#f5e5df] px-2.5 py-0.5 text-xs font-semibold text-[#4a322a]">
+                              {t.youSent}
+                            </span>
+                            <span className="font-mono font-medium text-[#4a322a]">
+                              {fmtClock(r.submittedAt, lang)}
+                            </span>
+                          </div>
+
+                          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#cfe2d6] bg-[#edf6f0] px-2.5 py-1 text-xs font-semibold text-[#275e3e]">
+                            <CheckIcon />
+                            <span>{t.receivedByTeam}</span>
+                          </span>
+                        </div>
+
+                        {(r.originalText || r.englishText) && (
+                          <p className="text-lg leading-relaxed text-[#241a17]">
+                            {r.originalText || r.englishText}
+                          </p>
+                        )}
+
+                        {r.bodyMap.length > 0 && (
+                          <div className="mt-2.5 flex flex-wrap gap-2">
+                            {r.bodyMap.map((regionId) => (
+                              <span
+                                key={regionId}
+                                className="rounded-full border border-[#e5b3ae] bg-[#fef3f2] px-3 py-1 text-sm font-medium text-[#b42318]"
+                              >
+                                {t.regions[regionId as BodyRegionId] ?? regionId}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
+          </>
+        )}
       </main>
-
-      <footer className="px-5 pb-5">
-        <div className="mx-auto flex max-w-[580px] items-center gap-3 rounded-2xl bg-[#FCEFD5] px-5 py-4 text-[#7A4B0B]">
-          <BellIcon />
-          <p className="text-[17px] font-medium leading-snug">{t.safety}</p>
-        </div>
-      </footer>
     </div>
-  );
-}
-
-function Card({ children }: { children: React.ReactNode }) {
-  return <section className="rounded-[28px] bg-white p-6 shadow-[0_1px_2px_rgba(43,38,34,0.06),0_8px_32px_rgba(43,38,34,0.06)] sm:p-8">{children}</section>;
-}
-
-function Title({ title, hint }: { title: string; hint?: string }) {
-  return (
-    <div className="mb-6">
-      <h1 className="text-[28px] font-semibold leading-tight">{title}</h1>
-      {hint && <p className={`mt-2 text-[18px] leading-relaxed ${muted}`}>{hint}</p>}
-    </div>
-  );
-}
-
-function Progress({ index }: { index: number }) {
-  return (
-    <div className="mb-4 flex justify-center gap-2" aria-hidden>
-      {STEPS.map((s, i) => (
-        <span key={s} className={`h-2 rounded-full transition-all ${i === index ? "w-8 bg-[#E07A5F]" : i < index ? "w-2 bg-[#E9A391]" : "w-2 bg-[#E6DACD]"}`} />
-      ))}
-    </div>
-  );
-}
-
-function Nav({ back, next, nextLabel, t }: { back: () => void; next: () => void; nextLabel: string; t: (typeof COPY)[Lang] }) {
-  return (
-    <div className="mt-8 flex gap-3">
-      <button onClick={back} className="h-14 rounded-2xl bg-[#F3EBE2] px-6 text-[18px] font-medium active:scale-[0.98]">
-        {t.back}
-      </button>
-      <button onClick={next} className="h-14 flex-1 rounded-2xl bg-[#2B2622] text-[18px] font-semibold text-white active:scale-[0.99]">
-        {nextLabel}
-      </button>
-    </div>
-  );
-}
-
-function SecondaryButton({ children, onClick, quiet }: { children: React.ReactNode; onClick: () => void; quiet?: boolean }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`h-14 rounded-2xl px-6 text-[18px] font-medium active:scale-[0.98] ${quiet ? muted : "bg-[#F3EBE2]"}`}
-    >
-      {children}
-    </button>
   );
 }
 
 const svg = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const HeartIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" {...svg} aria-hidden>
-    <path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6Z" />
+
+const MicIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" {...svg} aria-hidden>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
   </svg>
 );
-const GlobeIcon = () => (
+
+const StopIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+    <rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" />
+  </svg>
+);
+
+const SpeakerIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" {...svg} aria-hidden>
+    <path d="M11 5 6 9H3v6h3l5 4z" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+  </svg>
+);
+
+const ClockIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" {...svg} aria-hidden>
     <circle cx="12" cy="12" r="9" />
-    <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    <path d="M12 7v5l3 2" />
   </svg>
 );
-const MicIcon = () => (
-  <svg width="56" height="56" viewBox="0 0 24 24" {...svg} aria-hidden>
-    <rect x="9" y="3" width="6" height="11" rx="3" />
-    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-  </svg>
-);
-const StopIcon = () => (
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-    <rect x="6" y="6" width="12" height="12" rx="2.5" />
-  </svg>
-);
-const CheckIcon = ({ size = 24 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" {...svg} strokeWidth={2.5} aria-hidden>
-    <path d="m5 12 5 5L20 7" />
-  </svg>
-);
-const XIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" {...svg} aria-hidden>
-    <path d="M18 6 6 18M6 6l12 12" />
-  </svg>
-);
-const BellIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" {...svg} className="shrink-0" aria-hidden>
-    <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+
+const CheckIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" {...svg} aria-hidden>
+    <path d="M20 6 9 17l-5-5" />
   </svg>
 );

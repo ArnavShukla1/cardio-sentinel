@@ -114,7 +114,7 @@ export interface RiskPoint {
 export interface Alert {
   id: string;
   patientId: string;
-  reason: "threshold" | "red_flag";
+  reason: "threshold" | "red_flag" | "clinical_concern"; // clinical_concern: the LLM judge of a patient report
   message: string;
   sentAt: string;
   acknowledgedAt: string | null;
@@ -134,6 +134,7 @@ export interface Patient {
   riskHistory: RiskPoint[];
   model: ModelResult | null;
   analysis: Analysis | null;
+  analysisError?: string | null; // set when the last analysis run failed; the UI shows "unavailable" instead of loading
   treatmentPlan?: TreatmentItem[] | null; // proposeTreatment (rag/treatment.ts); [] when low risk or nothing verified
   alerts: Alert[];
   language?: string; // the patient's language, from their latest tablet check-in; messages are translated into it
