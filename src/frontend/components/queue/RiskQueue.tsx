@@ -68,6 +68,8 @@ export function RiskQueue({
   onSelect?: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | "urgent">("all");
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
   const rawOrder = useSyncExternalStore(orderStore.subscribe, orderStore.get, orderStore.getServer);
   const manual = useMemo(() => parseOrder(rawOrder), [rawOrder]);
   const saveOrder = orderStore.set;
@@ -98,6 +100,14 @@ export function RiskQueue({
     const a = ids.indexOf(id);
     const b = ids.indexOf(other.id);
     [ids[a], ids[b]] = [ids[b], ids[a]];
+    saveOrder(ids);
+  };
+  // Drag and drop: the dragged patient takes the target's place (the target shifts down or up)
+  const dropOn = (targetId: string) => {
+    if (!dragId || dragId === targetId) return;
+    const ids = sorted.map((p) => p.id).filter((id) => id !== dragId);
+    const down = sorted.findIndex((p) => p.id === dragId) < sorted.findIndex((p) => p.id === targetId);
+    ids.splice(ids.indexOf(targetId) + (down ? 1 : 0), 0, dragId);
     saveOrder(ids);
   };
   return (
@@ -147,7 +157,31 @@ export function RiskQueue({
               const lastIso = latestActivityIso(p);
               const isNew = !!lastIso && (!lastSeen[p.id] || lastIso > lastSeen[p.id]);
               return (
-                <li key={p.id} className="flex min-w-0 items-center gap-2">
+                <li
+                  key={p.id}
+                  draggable
+                  onDragStart={(e) => {
+                    setDragId(p.id);
+                    e.dataTransfer.effectAllowed = "move";
+                  }}
+                  onDragOver={(e) => {
+                    if (!dragId) return;
+                    e.preventDefault();
+                    setOverId(p.id);
+                  }}
+                  onDragLeave={() => setOverId((o) => (o === p.id ? null : o))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    dropOn(p.id);
+                  }}
+                  onDragEnd={() => {
+                    setDragId(null);
+                    setOverId(null);
+                  }}
+                  className={`flex min-w-0 cursor-grab items-center gap-2 rounded-lg transition active:cursor-grabbing ${
+                    dragId === p.id ? "opacity-40" : ""
+                  } ${overId === p.id && dragId !== p.id ? "ring-2 ring-[#8e4a36] ring-offset-2 ring-offset-[#fdf5f1]" : ""}`}
+                >
                   <div className="flex shrink-0 flex-col items-center text-[#6b5852]">
                     <button
                       type="button"
