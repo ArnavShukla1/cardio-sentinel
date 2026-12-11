@@ -1,7 +1,7 @@
 import type { Patient } from "@/shared/types";
 import { extractFeatures } from "@/backend/extraction/extract";
 import { predict } from "@/backend/model/predict";
-import { getPatient, savePatient } from "@/backend/store/store";
+import { getPatient, listPatients, savePatient } from "@/backend/store/store";
 import { alertsFor, dispatch } from "@/backend/alerts/alert";
 import { config } from "@/backend/config";
 import { withUpdates } from "./updates";
@@ -70,6 +70,21 @@ export async function rescore(patientId: string, prev?: Patient): Promise<Patien
 
 /** The scored record: note features plus posted results (patient_report events are not scored). */
 const record = (p: Patient) => JSON.stringify([p.features, p.events.flatMap((e) => e.update ?? [])]);
+
+let scoring: Promise<void> | null = null;
+
+/**
+ * Scores every patient with a record but no model result yet: the seeded board on first listing, or an admission
+ * whose scoring failed. Local model service only, no Cohere. Never throws: if the service is down they stay
+ * unscored and the next listing retries. Concurrent callers share one run, so riskHistory gets one point each.
+ */
+export function scoreUnscored(): Promise<void> {
+  const todo = listPatients().filter((p) => p.features && !p.model);
+  if (!todo.length) return Promise.resolve();
+  return (scoring ??= Promise.all(todo.map((p) => rescore(p.id).catch((e) => console.error(`scoring bed ${p.bed} failed:`, (e as Error).message))))
+    .then(() => {})
+    .finally(() => (scoring = null)));
+}
 
 /** True when risk moved by config.rerunRiskDelta, crossed the alert threshold (either way), or the scored record changed. */
 export function shouldRerunLlm(before: Patient, after: Patient): boolean {
