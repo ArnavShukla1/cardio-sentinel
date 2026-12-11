@@ -8,6 +8,8 @@ import { COPY, LANGUAGES, type Lang } from "./i18n";
 import { canSpeak, REPORT_AUDIO_MIME, type TranscribeResponse } from "@/shared/voice";
 import { blobToBase64, buildReport } from "./report";
 import { useRecorder } from "./useRecorder";
+import { EnvelopeIcon, Inbox, InboxBanner } from "./Inbox";
+import { useInbox } from "./useInbox";
 import { toWav } from "./wav";
 
 type Step = "language" | "feel" | "where" | "review" | "sent";
@@ -57,6 +59,8 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
   }
   const rec = useRecorder(60, (r) => void checkRecording(r.blob));
   const t = COPY[lang];
+  const inbox = useInbox(patientId);
+  const [inboxOpen, setInboxOpen] = useState(false);
   const voice = canSpeak(lang); // the transcriber only handles some languages (shared/voice.ts); the rest type
   const typing = typingChosen || !voice || rec.state === "blocked"; // or no microphone
 
@@ -71,7 +75,12 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
   useEffect(() => {
     fetch(`/api/patients/${encodeURIComponent(patientId)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((p: { bed: string }) => setBed(p.bed))
+      .then((p: { bed: string; language?: string }) => {
+        setBed(p.bed);
+        // A returning patient starts in the language they last checked in with
+        const known = LANGUAGES.find((l) => l.code === p.language);
+        if (known) setLang(known.code);
+      })
       .catch(() => setMissing(true));
   }, [patientId]);
 
@@ -130,23 +139,42 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
           </span>
           <span className="text-[17px] font-semibold">{bed ? t.bed.replace("{bed}", bed) : " "}</span>
         </div>
-        {step !== "language" && (
-          <button
-            onClick={() => go("language")}
-            className="flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[16px] font-medium shadow-[0_1px_2px_rgba(43,38,34,0.08)] ring-1 ring-[#EADFD3] active:scale-[0.98]"
-          >
-            <GlobeIcon />
-            {LANGUAGES.find((l) => l.code === lang)?.name}
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {inbox.messages.length > 0 && !inboxOpen && (
+            <button
+              onClick={() => setInboxOpen(true)}
+              aria-label={t.messagesTitle}
+              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-[0_1px_2px_rgba(43,38,34,0.08)] ring-1 ring-[#EADFD3] active:scale-[0.98]"
+            >
+              <EnvelopeIcon />
+              {inbox.unread.length > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E07A5F] px-1 text-[12px] font-bold text-white">
+                  {inbox.unread.length}
+                </span>
+              )}
+            </button>
+          )}
+          {step !== "language" && (
+            <button
+              onClick={() => go("language")}
+              className="flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[16px] font-medium shadow-[0_1px_2px_rgba(43,38,34,0.08)] ring-1 ring-[#EADFD3] active:scale-[0.98]"
+            >
+              <GlobeIcon />
+              {LANGUAGES.find((l) => l.code === lang)?.name}
+            </button>
+          )}
+        </div>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-5 py-4">
         <div className="flex w-full max-w-[580px] flex-col">
+          {!missing && !inboxOpen && <InboxBanner count={inbox.unread.length} t={t} onOpen={() => setInboxOpen(true)} />}
           {missing ? (
             <Card>
               <p className="py-10 text-center text-[20px] leading-relaxed">{t.notFound}</p>
             </Card>
+          ) : inboxOpen ? (
+            <Inbox patientId={patientId} messages={inbox.messages} t={t} onSeen={inbox.markRead} onClose={() => setInboxOpen(false)} />
           ) : step === "language" ? (
             <Card>
               <div className="mb-6 space-y-1">

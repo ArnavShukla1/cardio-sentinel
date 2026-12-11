@@ -51,6 +51,12 @@ type Copy = {
   error: string;
   notFound: string;
   emptyReport: string;
+  messagesTitle: string;
+  newMessage: string;
+  openMessages: string;
+  readAloud: string;
+  playRecording: string;
+  close: string;
   regions: Record<BodyRegionId, string>;
 };
 
@@ -94,6 +100,12 @@ export const COPY: Record<Lang, Copy> = {
     error: "This couldn't be sent. Please tell your nurse.",
     notFound: "This tablet isn't linked to a bed. Please tell your nurse.",
     emptyReport: "Tell us how you feel or tap an area first.",
+    messagesTitle: "Messages from your care team",
+    newMessage: "You have a new message from your care team",
+    openMessages: "Open",
+    readAloud: "Read aloud",
+    playRecording: "Play the recording",
+    close: "Close",
     regions: {
       head: "Head",
       jaw_neck: "Jaw and neck",
@@ -151,6 +163,12 @@ export const COPY: Record<Lang, Copy> = {
     error: "L'envoi a échoué. Prévenez votre infirmière.",
     notFound: "Cette tablette n'est liée à aucun lit. Prévenez votre infirmière.",
     emptyReport: "Dites-nous comment vous vous sentez ou touchez d'abord une zone.",
+    messagesTitle: "Messages de votre équipe soignante",
+    newMessage: "Vous avez un nouveau message de votre équipe soignante",
+    openMessages: "Ouvrir",
+    readAloud: "Lire à voix haute",
+    playRecording: "Écouter l'enregistrement",
+    close: "Fermer",
     regions: {
       head: "Tête",
       jaw_neck: "Mâchoire et cou",
@@ -208,6 +226,12 @@ export const COPY: Record<Lang, Copy> = {
     error: "यह भेजा नहीं जा सका। कृपया अपनी नर्स को बताएँ।",
     notFound: "यह टैबलेट किसी बिस्तर से जुड़ा नहीं है। कृपया अपनी नर्स को बताएँ।",
     emptyReport: "पहले बताइए आप कैसा महसूस कर रहे हैं या कोई जगह चुनें।",
+    messagesTitle: "आपकी देखभाल टीम के संदेश",
+    newMessage: "आपकी देखभाल टीम से एक नया संदेश आया है",
+    openMessages: "खोलें",
+    readAloud: "पढ़कर सुनाएँ",
+    playRecording: "रिकॉर्डिंग सुनें",
+    close: "बंद करें",
     regions: {
       head: "सिर",
       jaw_neck: "जबड़ा और गर्दन",
@@ -265,6 +289,12 @@ export const COPY: Record<Lang, Copy> = {
     error: "ਇਹ ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਨਰਸ ਨੂੰ ਦੱਸੋ।",
     notFound: "ਇਹ ਟੈਬਲੇਟ ਕਿਸੇ ਬਿਸਤਰੇ ਨਾਲ ਨਹੀਂ ਜੁੜਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਨਰਸ ਨੂੰ ਦੱਸੋ।",
     emptyReport: "ਪਹਿਲਾਂ ਦੱਸੋ ਤੁਸੀਂ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰ ਰਹੇ ਹੋ ਜਾਂ ਕੋਈ ਥਾਂ ਚੁਣੋ।",
+    messagesTitle: "ਤੁਹਾਡੀ ਦੇਖਭਾਲ ਟੀਮ ਦੇ ਸੁਨੇਹੇ",
+    newMessage: "ਤੁਹਾਡੀ ਦੇਖਭਾਲ ਟੀਮ ਵੱਲੋਂ ਨਵਾਂ ਸੁਨੇਹਾ ਆਇਆ ਹੈ",
+    openMessages: "ਖੋਲ੍ਹੋ",
+    readAloud: "ਪੜ੍ਹ ਕੇ ਸੁਣਾਓ",
+    playRecording: "ਰਿਕਾਰਡਿੰਗ ਸੁਣੋ",
+    close: "ਬੰਦ ਕਰੋ",
     regions: {
       head: "ਸਿਰ",
       jaw_neck: "ਜਬਾੜਾ ਅਤੇ ਗਰਦਨ",
