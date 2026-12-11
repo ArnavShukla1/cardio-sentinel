@@ -115,7 +115,7 @@ export function PatientVoiceNote({ patientId, report: r, featured = false }: { p
         )}
       </p>
       {r.bodyMap.length > 0 && (
-        <p className="mt-1 text-[11px] font-semibold text-[#8e4a36]">Points to: {r.bodyMap.map(bodyRegionLabel).join(", ")}</p>
+        <p className="mt-1 text-[11px] font-semibold text-[#3c241c]">Points to: {r.bodyMap.map(bodyRegionLabel).join(", ")}</p>
       )}
       {error && <p className="mt-1 text-[11px] text-[#9a5b00]">{error}</p>}
     </div>

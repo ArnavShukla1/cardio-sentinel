@@ -61,7 +61,7 @@ function Cites({ citations, onCite }: { citations: Citation[]; onCite: (c: Citat
         type="button"
         onClick={() => onCite(c)}
         title={c.source}
-        className="ml-1 align-super text-[10px] font-semibold text-[#8e4a36] hover:underline"
+        className="ml-1 align-super text-[10px] font-semibold text-[#3c241c] hover:underline"
       >
         [{j + 1}]
       </button>
@@ -185,7 +185,7 @@ function DetailBody({
               onClick={() => setTab(id)}
               className={`relative py-3 text-sm transition ${
                 tab === id
-                  ? "font-semibold text-[#241a17] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#8e4a36]"
+                  ? "font-semibold text-[#241a17] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#3c241c]"
                   : "font-medium text-[#6b5852] hover:text-[#241a17]"
               }`}
             >
@@ -224,7 +224,7 @@ function DetailBody({
                           <span className="relative h-2 rounded bg-[#f5e5df]">
                             <span className="absolute -bottom-0.5 -top-0.5 left-1/2 w-px bg-[#b89a90]" />
                             <span
-                              className={`absolute bottom-0 top-0 rounded ${positive ? "bg-[#8e4a36]" : "bg-[#2d66a3]"}`}
+                              className={`absolute bottom-0 top-0 rounded ${positive ? "bg-[#3c241c]" : "bg-[#2d66a3]"}`}
                               style={{
                                 width: `${widthPct}%`,
                                 ...(positive ? { left: "50%" } : { right: "50%" }),
@@ -233,7 +233,7 @@ function DetailBody({
                           </span>
                           <span
                             className={`text-right font-mono font-medium ${
-                              positive ? "text-[#8e4a36]" : "text-[#2d66a3]"
+                              positive ? "text-[#3c241c]" : "text-[#2d66a3]"
                             }`}
                           >
                             {positive ? "+" : "−"}
@@ -246,7 +246,7 @@ function DetailBody({
               )}
               <div className="mt-3 grid gap-3 border-t border-[#f0e2dc] pt-3 md:grid-cols-2">
                 <div>
-                  <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#8e4a36]">Why it may be MI</h3>
+                  <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#3c241c]">Why it may be MI</h3>
                   <CitedBullets items={panel("whyMi")} onCite={setCite} />
                 </div>
                 <div>
@@ -360,7 +360,7 @@ function DetailBody({
                   <button
                     type="button"
                     onClick={() => setNotesOpen((o) => !o)}
-                    className="mt-1.5 text-[11px] font-medium text-[#8e4a36] hover:underline"
+                    className="mt-1.5 text-[11px] font-medium text-[#3c241c] hover:underline"
                   >
                     {notesOpen ? "Show fewer" : `Show all ${conversation.length}`}
                   </button>
@@ -439,7 +439,7 @@ function DetailBody({
               ✕
             </button>
           </div>
-          <blockquote className="my-3 border-l-2 border-[#8e4a36] bg-[#fdf5f1] px-3.5 py-3 text-sm leading-relaxed text-[#3c241c]">
+          <blockquote className="my-3 border-l-2 border-[#3c241c] bg-[#fdf5f1] px-3.5 py-3 text-sm leading-relaxed text-[#3c241c]">
             {cite.text || cite.passage}
           </blockquote>
           {cite.text && cite.passage && cite.passage !== cite.text && (

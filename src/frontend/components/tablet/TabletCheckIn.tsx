@@ -257,9 +257,9 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                 key={l.code}
                 type="button"
                 onClick={() => switchLanguage(l.code)}
-                className={`min-h-[48px] rounded-xl border px-4 text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] sm:px-5 ${
+                className={`min-h-[48px] rounded-xl border px-4 text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] sm:px-5 ${
                   lang === l.code
-                    ? "border-[#e3b7a8] bg-[#fbdad0] text-[#3e1d13]"
+                    ? "border-[#dfcac2] bg-[#fffbf9] text-[#241a17] shadow-sm"
                     : "border-[#e4d0c8] bg-[#fffbf9] text-[#4a322a] hover:border-[#cbb0a6] hover:bg-[#fdf5f1]"
                 }`}
               >
@@ -344,10 +344,10 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                         else rec.start();
                       }}
                       aria-label={t.tapToSpeak}
-                      className={`grid min-h-[64px] shrink-0 place-items-center rounded-2xl border-2 px-4 text-base font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+                      className={`grid min-h-[64px] shrink-0 place-items-center rounded-2xl border-2 px-4 text-base font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
                         rec.state === "recording"
                           ? "w-auto border-[#3c241c] bg-[#3c241c] text-white"
-                          : "w-[64px] border-[#d8a797] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
+                          : "w-[64px] border-[#dfcac2] bg-[#fffbf9] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
                       }`}
                     >
                       {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
@@ -367,14 +367,14 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                     }}
                     placeholder={t.typePlaceholder}
                     aria-label={t.feelTitle}
-                    className="min-w-[240px] flex-1 resize-y rounded-xl border border-[#dfcac2] bg-[#fcf4f0] p-4 text-lg leading-relaxed text-[#241a17] placeholder:text-[#9a837b] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
+                    className="min-w-[240px] flex-1 resize-y rounded-xl border border-[#dfcac2] bg-[#fcf4f0] p-4 text-lg leading-relaxed text-[#241a17] placeholder:text-[#9a837b] focus:border-[#3c241c] focus:bg-[#fffbf9] focus:outline-none"
                   />
 
                   <button
                     type="button"
                     disabled={!canSend}
                     onClick={() => void handleSend()}
-                    className="flex min-h-[64px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#8e4a36] px-6 text-lg font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] disabled:opacity-45"
+                    className="flex min-h-[64px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#3c241c] px-6 text-lg font-semibold text-[#fffbf9] transition hover:bg-[#24140f] disabled:opacity-45"
                   >
                     {sending ? t.sending : t.send}
                   </button>
@@ -382,7 +382,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
               )}
 
               {heard === "checking" && (
-                <p className="text-base font-medium text-[#8e4a36]" aria-live="polite">
+                <p className="text-base font-medium text-[#3c241c]" aria-live="polite">
                   {t.checking}
                 </p>
               )}
@@ -439,7 +439,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                       onClick={() => setAuditFilter(key)}
                       className={`min-h-[42px] rounded-lg px-3.5 text-sm font-semibold transition sm:px-4 ${
                         auditFilter === key
-                          ? "bg-[#fbdad0] text-[#3e1d13]"
+                          ? "bg-[#fffbf9] text-[#241a17] shadow-sm"
                           : "text-[#6b5852] hover:text-[#241a17]"
                       }`}
                     >
@@ -475,7 +475,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                                 {fmtClock(m.sentAt, lang)}
                               </span>
                               {isNewestTeam && (
-                                <span className="rounded-md bg-[#fbdad0] px-2 py-0.5 text-xs font-semibold text-[#3e1d13]">
+                                <span className="rounded-md bg-[#fffbf9] px-2 py-0.5 text-xs font-semibold text-[#3e1d13]">
                                   {t.latestBadge}
                                 </span>
                               )}
@@ -552,7 +552,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                             {r.bodyMap.map((regionId) => (
                               <span
                                 key={regionId}
-                                className="rounded-full border border-[#dfc1b6] bg-[#f5e5df] px-3 py-1 text-sm font-medium text-[#8e4a36]"
+                                className="rounded-full border border-[#dfcac2] bg-[#f5e5df] px-3 py-1 text-sm font-medium text-[#3c241c]"
                               >
                                 {t.regions[regionId as BodyRegionId] ?? regionId}
                               </span>

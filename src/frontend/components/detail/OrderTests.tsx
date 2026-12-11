@@ -69,7 +69,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
             aria-label="Test"
             value={test}
             onChange={(e) => setTest(e.target.value as OrderableTest)}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2 text-sm text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2 text-sm text-[#241a17] focus:border-[#3c241c] focus:outline-none"
           >
             {ORDERABLE_TESTS.map((t) => (
               <option key={t.name} value={t.name}>
@@ -104,18 +104,18 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
               onChange={(e) => setNote(e.target.value)}
               maxLength={300}
               placeholder="Note for the nurse"
-              className="h-8 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
+              className="h-8 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#3c241c] focus:outline-none"
             />
             <input
               aria-label="Ordered by"
               value={orderedBy}
               onChange={(e) => setOrderedBy(e.target.value)}
               maxLength={60}
-              className="h-8 w-28 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
+              className="h-8 w-28 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#3c241c] focus:outline-none"
             />
           </div>
         ) : (
-          <button type="button" onClick={() => setShowNote(true)} className="text-[11px] font-medium text-[#8e4a36] hover:underline">
+          <button type="button" onClick={() => setShowNote(true)} className="text-[11px] font-medium text-[#3c241c] hover:underline">
             + note for the nurse
           </button>
         )}
