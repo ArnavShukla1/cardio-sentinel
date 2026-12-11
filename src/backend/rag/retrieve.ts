@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { co, withBackoff } from "@/backend/cohere/client";
 import { config } from "@/backend/config";
-import { INDEX_PATH, type Audience, type GuidelineChunk, type IndexedChunk } from "./guidelines";
+import { INDEX_PATH, type GuidelineChunk, type IndexedChunk } from "./guidelines";
 
 export type { GuidelineChunk } from "./guidelines";
 
@@ -25,8 +25,8 @@ const cosine = (a: number[], b: number[]) => {
 };
 
 /** Embed the query, take the 25 nearest chunks, rerank, keep the top N. */
-export async function retrieve(query: string, topN = 4, audience: Audience = "clinician"): Promise<GuidelineChunk[]> {
-  const chunks = load().filter((c) => c.audience === audience);
+export async function retrieve(query: string, topN = 4): Promise<GuidelineChunk[]> {
+  const chunks = load();
   const res = await withBackoff(() => co.embed({ model: config.embedModel, texts: [query], inputType: "search_query", embeddingTypes: ["float"] }));
   const q = res.embeddings.float![0];
   const candidates = chunks
@@ -34,7 +34,7 @@ export async function retrieve(query: string, topN = 4, audience: Audience = "cl
     .sort((a, b) => b.s - a.s)
     .slice(0, 25)
     .map((x) => x.c);
-  if (!candidates.length) return []; // e.g. no patient guide indexed; rerank rejects an empty list
+  if (!candidates.length) return []; // empty index; rerank rejects an empty list
   const ranked = await withBackoff(() =>
     co.rerank({ model: config.rerankModel, query, documents: candidates.map((c) => `${c.source}\n${c.section}\n\n${c.text}`), topN }),
   );
