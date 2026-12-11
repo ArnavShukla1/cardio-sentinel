@@ -37,6 +37,7 @@ export async function extractFeatures(note: string): Promise<ExtractionResult> {
   const res = await withBackoff(() =>
     co.chat({
       model: config.chatModel,
+      temperature: 0, // same note -> same features on every run
       messages: [
         { role: "system", content: SYSTEM },
         { role: "user", content: note },

@@ -1,4 +1,5 @@
 // Usage: npx tsx --env-file=.env.local scripts/extract-note.ts [data/notes/shah.txt]
+// data/notes/shah-pasted.txt is the same note as raw text copied out of the challenge PDF.
 import { readFileSync } from "node:fs";
 import { extractFeatures } from "@/backend/extraction/extract";
 
