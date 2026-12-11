@@ -10,7 +10,11 @@ export async function GET() {
   return Response.json(listPatients());
 }
 
-const AdmitRequest = z.object({ note: z.string().trim().min(1).max(50_000), bed: z.string().min(1).optional() });
+const AdmitRequest = z.object({
+  note: z.string().trim().min(1).max(50_000),
+  bed: z.string().min(1).optional(),
+  name: z.string().trim().max(80).optional(),
+});
 
 // Admit from a pasted note into the requested bed or the first empty one. Body: AdmitRequest. Returns Patient.
 export async function POST(req: Request) {
@@ -27,6 +31,7 @@ export async function POST(req: Request) {
   const patient: Patient = {
     id: crypto.randomUUID(),
     bed,
+    ...(body.data.name ? { name: body.data.name } : {}),
     age: null,
     sex: null,
     admissionReason: "",

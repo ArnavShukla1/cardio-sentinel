@@ -79,6 +79,15 @@ export interface PatientReport {
   englishText: string;
   bodyMap: string[]; // body region ids
   submittedAt: string;
+  hasAudio?: boolean; // the patient's recording: GET /api/patients/[id]/reports/[reportId]/audio
+  riskBefore?: number | null; // MI probability just before this report, and after the re-score it caused
+  riskAfter?: number | null;
+}
+
+// POST /api/translate -> { text }: English text into a VOICE_LANGUAGES language, for the clinician to read
+export interface TranslateRequest {
+  text: string;
+  to: string;
 }
 
 /**
@@ -114,6 +123,7 @@ export interface Alert {
 export interface Patient {
   id: string;
   bed: string;
+  name?: string; // synthetic display name; absent for notes admitted without one
   age: number | null;
   sex: "M" | "F" | null;
   admissionReason: string;
@@ -129,12 +139,55 @@ export interface Patient {
   alerts: Alert[];
   language?: string; // the patient's language, from their latest tablet check-in; messages are translated into it
   messages?: CareTeamMessage[]; // care team -> patient, newest last
+  orders?: TestOrder[]; // tests the clinician ordered for the nurse to collect, newest last
+  nurseNotes?: NurseNote[]; // clinician -> nurse, English, newest last
+}
+
+/** A note from the clinician to the nurse about this patient (English, not translated). Phone push + queue. */
+export interface NurseNote {
+  id: string;
+  from: string;
+  text: string;
+  sentAt: string;
+  seenAt: string | null; // the nurse tapped "Seen"
+}
+
+// POST /api/patients/[id]/nurse-notes -> 201 NurseNote; POST /api/patients/[id]/nurse-notes/[noteId] marks it seen
+export interface NurseNoteRequest {
+  text: string;
+  from?: string; // default "Clinician"
+}
+
+/** A test the clinician ordered from the patient's page; the nurse sees it on the board and gets a phone push. */
+export interface TestOrder {
+  id: string;
+  test: string; // a name from ORDERABLE_TESTS (shared/tests.ts)
+  priority: "stat" | "routine";
+  note: string; // instructions for the nurse, may be ""
+  orderedBy: string;
+  orderedAt: string;
+  status: "ordered" | "done" | "cancelled";
+  updatedAt: string;
+}
+
+// POST /api/patients/[id]/orders -> 201 TestOrder
+export interface OrderRequest {
+  test: string;
+  priority?: "stat" | "routine"; // default routine
+  note?: string;
+  orderedBy?: string;
+}
+
+// POST /api/patients/[id]/orders/[orderId] -> 200 TestOrder
+export interface OrderUpdate {
+  status: "done" | "cancelled";
 }
 
 // POST /api/patients
 export interface AdmitRequest {
   note: string;
   bed?: string;
+  name?: string;
 }
 
 // POST /api/patients/[id]/updates
@@ -155,6 +208,7 @@ export interface MessageRequest {
   text?: string; // English
   audioBase64?: string; // REPORT_AUDIO_MIME (16 kHz WAV), base64 without the data: prefix
   audioMimeType?: string;
+  language?: string; // VOICE_LANGUAGES code to translate into; defaults to the patient's language from check-in
 }
 
 // POST /api/patients/[id]/chat

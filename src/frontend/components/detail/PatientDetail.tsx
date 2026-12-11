@@ -2,132 +2,116 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Citation, CitedText, Patient } from "@/shared/types";
-import { TREATMENT_PLAN_HEADER } from "@/shared/types";
-import { ALERT_THRESHOLD, riskLevel } from "@/shared/risk";
-import { bodyRegionLabel } from "@/shared/bodyMap";
+import { TREATMENT_PLAN_HEADER, type Citation, type CitedText, type Patient } from "@/shared/types";
+import { riskLevel } from "@/shared/risk";
 import {
   TIER_LABEL,
-  acknowledgePatientAlerts,
   formatClock,
   formatPct,
-  isNearThreshold,
   isNonCardiacMismatch,
+  openOrders,
   patientTitle,
   recentDeltaPct,
-  unackedAlerts,
   usePatient,
 } from "@/frontend/lib/api";
 import { RiskChart } from "./RiskChart";
 import { CareTeamVoiceComposer } from "./CareTeamVoiceComposer";
+import { OrderTests } from "./OrderTests";
+import { PatientVoiceNote } from "./PatientVoiceNote";
 
-type Tab = "plan" | "reports" | "timeline";
-
-function InlineCitations({
-  citations,
-  onOpen,
-}: {
-  citations: Citation[];
-  onOpen: (c: Citation) => void;
-}) {
-  if (!citations.length) return null;
-  const seen = new Set<string>();
-  const unique = citations.filter((c) => {
-    const key = `${c.sourceId}:${c.source}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  return (
-    <span className="ml-1 inline-flex flex-wrap gap-1">
-      {unique.map((c) => (
-        <button
-          key={c.sourceId + c.source}
-          type="button"
-          onClick={() => onOpen(c)}
-          className="text-xs font-medium text-[#8e4a36] hover:underline"
-          title={c.source}
-        >
-          [{c.source}]
-        </button>
-      ))}
-    </span>
-  );
-}
+type Tab = "patient" | "timeline";
+const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", hi: "Hindi", pa: "Punjabi" };
+const languageName = (code: string) => LANGUAGE_NAMES[code] ?? code;
 
 function Loading({ label }: { label: string }) {
   return (
-    <p className="flex items-center gap-2 text-sm text-stone-500" role="status">
-      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-stone-300 border-t-stone-600" aria-hidden />
+    <p className="flex items-center gap-2 text-xs text-[#6b5852]" role="status">
+      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#dfcac2] border-t-[#6b5852]" aria-hidden />
       {label}
     </p>
   );
 }
 
-/** undefined = still loading (spinner), null = failed, [] = nothing found in the guidelines. */
-function CitedBulletList({
-  items,
-  onCite,
-}: {
-  items: CitedText[] | null | undefined;
-  onCite: (c: Citation) => void;
-}) {
+/** undefined = still running (spinner), null = the analysis failed, [] = nothing found in the guidelines. */
+function CitedBullets({ items, onCite }: { items: CitedText[] | null | undefined; onCite: (c: Citation) => void }) {
   if (items === undefined) return <Loading label="Checking the guidelines…" />;
-  if (items === null) return <p className="text-sm text-stone-500">Guideline reasoning unavailable.</p>;
-  if (items.length === 0) {
-    return <p className="text-sm text-stone-500">None found in the guidelines.</p>;
-  }
+  if (items === null) return <p className="text-xs text-[#6b5852]">Guideline reasoning unavailable.</p>;
+  if (!items.length) return <p className="text-xs text-[#6b5852]">None found in the guidelines.</p>;
   return (
-    <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-stone-800">
+    <ul className="list-disc space-y-1 pl-4 text-sm leading-snug text-[#3c241c]">
       {items.map((item, i) => (
         <li key={i}>
           {item.text}
-          <InlineCitations citations={item.citations} onOpen={onCite} />
+          <Cites citations={item.citations} onCite={onCite} />
         </li>
       ))}
     </ul>
   );
 }
 
+/** Numbered citation marks for one statement (one per source); each opens the guideline passage. */
+function Cites({ citations, onCite }: { citations: Citation[]; onCite: (c: Citation) => void }) {
+  const seen = new Set<string>();
+  return citations
+    .filter((c) => !seen.has(c.sourceId) && seen.add(c.sourceId))
+    .map((c, j) => (
+      <button
+        key={c.sourceId}
+        type="button"
+        onClick={() => onCite(c)}
+        title={c.source}
+        className="ml-1 align-super text-[10px] font-semibold text-[#8e4a36] hover:underline"
+      >
+        [{j + 1}]
+      </button>
+    ));
+}
+
 function DetailBody({
   patient: p,
   onBack,
-  onAckAlert,
 }: {
   patient: Patient;
   onBack?: () => void;
-  onAckAlert: (alertId: string) => void;
 }) {
-  const [tab, setTab] = useState<Tab>("plan");
+  const [tab, setTab] = useState<Tab>("patient");
   const [cite, setCite] = useState<Citation | null>(null);
-  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const prob = p.model?.probability ?? null;
   const tier = riskLevel(prob);
-  // A section: its items, null if the analysis failed, undefined while it is still running.
+  // A reasoning section: its items, null if the analysis failed, undefined while it is still running.
   const panel = (k: "whyMi" | "whyNotMi" | "actions") => (p.analysis ? p.analysis[k] : p.analysisError ? null : undefined);
   const delta = recentDeltaPct(p);
   const mismatch = isNonCardiacMismatch(p);
-  const nearThresh = isNearThreshold(prob);
-  const openAlerts = unackedAlerts(p);
   const drivers = p.model?.topDrivers ?? [];
   const maxAbsShap = Math.max(0.01, ...drivers.map((d) => Math.abs(d.shap)));
   const events = [...p.events].sort((a, b) => (a.availableAt < b.availableAt ? 1 : -1));
-  const reports = [...p.reports].reverse();
+  const pendingTests = openOrders(p).length;
+  const latestReport = p.reports.at(-1);
+  // The conversation with the patient: their tablet reports and the care team's notes, newest first
+  const conversation = [
+    ...p.reports.slice(0, -1).map((r) => ({ kind: "from" as const, at: r.submittedAt, r })), // latest is shown on top
+    ...(p.messages ?? []).map((m) => ({ kind: "to" as const, at: m.sentAt, m })),
+    ...(p.nurseNotes ?? []).map((n) => ({ kind: "nurse" as const, at: n.sentAt, n })),
+  ].sort((a, b) => (a.at < b.at ? 1 : -1));
 
+  const topBorder =
+    tier === "high" ? "border-t-[#c83322]" : tier === "elevated" ? "border-t-[#b86e00]" : "border-t-[#4f8c66]";
   const pctTone =
-    tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-stone-900";
+    tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
   const pillTone =
     tier === "high"
-      ? "border border-[#f1cac4] bg-[#fef3f2] text-[#b42318]"
+      ? "bg-[#b42318] text-[#fffbf9]"
       : tier === "elevated"
-      ? "border border-[#eedcb4] bg-[#fef9ec] text-[#9a5b00]"
-      : "border border-[#cfe2d6] bg-[#f2f8f4] text-[#2d6344]";
+      ? "bg-[#b86e00] text-[#fffbf9]"
+      : "bg-[#edf6f0] text-[#2d6344]";
 
   return (
-    <div className="relative flex h-full min-h-0 min-w-0 flex-col bg-[#fdf5f1]">
+    <div className="relative flex h-full min-h-0 flex-col bg-[#fdf5f1]">
       {/* Calm Patient Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8d6cf] bg-[#fffbf9] px-4 py-3 @[520px]:px-6 @[520px]:py-3.5">
+      <header className={`flex flex-wrap items-center justify-between gap-4 border-b border-[#e8d6cf] border-t-4 bg-[#fffbf9] px-6 py-3.5 ${topBorder}`}>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             {onBack ? (
@@ -136,7 +120,7 @@ function DetailBody({
                 onClick={onBack}
                 className="rounded-md px-1.5 py-1 text-sm font-semibold text-[#6b5852] hover:bg-[#f5e5df] hover:text-[#241a17]"
               >
-                ← See next
+                ← Back
               </button>
             ) : (
               <Link
@@ -147,14 +131,14 @@ function DetailBody({
               </Link>
             )}
             <span className="h-4 w-px bg-[#e8d6cf]" />
-            <span className="rounded bg-[#3c241c] px-2 py-0.5 font-mono text-xs font-semibold text-[#fffbf9]">
+            <span className="rounded bg-[#3c241c] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#fffbf9]">
               Bed {p.bed}
             </span>
             <h1 className="text-lg font-semibold text-[#241a17]">{patientTitle(p)}</h1>
           </div>
           {mismatch && (
             <div className="mt-1.5">
-              <span className="inline-flex items-center rounded-full border border-[#efb8b0] bg-[#fff1ef] px-2.5 py-0.5 text-xs font-semibold text-[#a22417]">
+              <span className="inline-flex items-center rounded-full border border-[#e6c4be] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#b42318]">
                 Non-cardiac admission · High MI risk
               </span>
             </div>
@@ -165,16 +149,16 @@ function DetailBody({
           <span className={`font-mono text-3xl font-semibold ${pctTone}`}>{formatPct(prob)}</span>
           <div className="flex flex-col items-end gap-0.5">
             {tier ? (
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${pillTone}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${pillTone}`}>
                 {TIER_LABEL[tier]}
               </span>
             ) : (
-              <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-500">
+              <span className="rounded-full bg-[#f5e5df] px-2.5 py-0.5 text-[11px] font-medium text-[#6b5852]">
                 Unscored
               </span>
             )}
             {Math.abs(delta) >= 0.5 && (
-              <span className={`font-mono text-xs ${delta > 0 ? "text-[#a22417]" : "text-blue-700"}`}>
+              <span className={`font-mono text-[11px] ${delta > 0 ? "text-[#b42318]" : "text-[#8e4a36]"}`}>
                 {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`} pts
               </span>
             )}
@@ -183,12 +167,11 @@ function DetailBody({
       </header>
 
       {/* Clean Underline Tabs */}
-      <div className="flex items-center justify-between overflow-x-auto border-b border-[#e8d6cf] bg-[#fffbf9] px-4 @[520px]:px-6">
-        <div className="flex gap-5 whitespace-nowrap" role="tablist" aria-label="Patient sections">
+      <div className="flex items-center justify-between border-b border-[#e8d6cf] bg-[#fffbf9] px-6">
+        <div className="flex gap-5" role="tablist" aria-label="Patient sections">
           {(
             [
-              ["plan", "Assessment & Plan"],
-              ["reports", `Patient Reports (${p.reports.length})`],
+              ["patient", pendingTests ? `Patient · ${pendingTests} test${pendingTests > 1 ? "s" : ""} pending` : "Patient"],
               ["timeline", `Timeline (${p.events.length})`],
             ] as const
           ).map(([id, label]) => (
@@ -211,74 +194,94 @@ function DetailBody({
       </div>
 
       {/* Main Scrollable Body */}
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 @[520px]:px-6">
-        {openAlerts.length > 0 && (
-          <div className="flex items-center gap-3 rounded-xl border border-[#efb8b0] bg-[#fff1ef] px-4 py-3 text-sm text-[#a22417]">
-            <div className="flex-1 space-y-1">
-              {openAlerts.map((a) => (
-                <div key={a.id}>
-                  <b>
-                    {a.reason === "red_flag" ? "Red flag" : a.reason === "clinical_concern" ? "Clinical concern" : "Threshold alert"} ({formatClock(a.sentAt)}):
-                  </b>{" "}
-                  {a.message}
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => onAckAlert(openAlerts[openAlerts.length - 1].id)}
-              className="h-9 shrink-0 rounded-lg bg-[#c83322] px-3.5 text-xs font-semibold text-white hover:bg-[#a82819]"
-            >
-              Acknowledge
-            </button>
-          </div>
-        )}
-
-        {tab === "plan" && (
+      <div className="flex-1 space-y-4 overflow-auto px-6 py-4">
+        {tab === "patient" && (
           <>
-            {/* Plain Static Guideline-Cited Plan + Counterfactual Next Test */}
+            {latestReport && <PatientVoiceNote key={latestReport.id} patientId={p.id} report={latestReport} featured />}
+
+            {/* 1. Why: the model's own top drivers for this score */}
             <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
-              <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Recommended plan</h2>
-              <CitedBulletList
-                items={panel("actions")}
-                onCite={setCite}
-              />
-
-              {p.analysis?.nextTest && (
-                <div className="mt-3 border-t border-dashed border-stone-200 pt-3 text-sm">
-                  <span className="font-semibold text-stone-900">Which test next: </span>
-                  <span className="font-medium text-stone-800">{p.analysis.nextTest.test}</span>
-                  <span className="ml-2 text-xs text-stone-600">
-                    If high → <b className="font-mono text-stone-900">{formatPct(p.analysis.nextTest.ifHigh)}</b> · If
-                    normal → <b className="font-mono text-stone-900">{formatPct(p.analysis.nextTest.ifNormal)}</b>
-                  </span>
-                </div>
+              <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">
+                Why the risk is {tier ? TIER_LABEL[tier].toLowerCase() : "not scored yet"}
+              </h2>
+              {drivers.length === 0 ? (
+                <p className="text-[11px] text-[#6b5852]">No model drivers available yet.</p>
+              ) : (
+                  <ul className="space-y-1.5">
+                    {drivers.slice(0, 5).map((d) => {
+                      const widthPct = Math.min(50, (Math.abs(d.shap) / maxAbsShap) * 50);
+                      const positive = d.shap >= 0;
+                      return (
+                        <li key={d.feature} className="grid grid-cols-[1.5fr_1fr_44px] items-center gap-2 text-[11px]">
+                          <span className="truncate text-[#3c241c]">
+                            <b>{d.feature}</b>
+                            {d.value != null && d.value !== "" && (
+                              <span className="text-[#6b5852]"> {String(d.value)}</span>
+                            )}
+                          </span>
+                          <span className="relative h-2 rounded bg-[#f5e5df]">
+                            <span className="absolute -bottom-0.5 -top-0.5 left-1/2 w-px bg-[#b89a90]" />
+                            <span
+                              className={`absolute bottom-0 top-0 rounded ${positive ? "bg-[#b42318]" : "bg-[#2d66a3]"}`}
+                              style={{
+                                width: `${widthPct}%`,
+                                ...(positive ? { left: "50%" } : { right: "50%" }),
+                              }}
+                            />
+                          </span>
+                          <span
+                            className={`text-right font-mono font-medium ${
+                              positive ? "text-[#b42318]" : "text-[#2d66a3]"
+                            }`}
+                          >
+                            {positive ? "+" : "−"}
+                            {Math.abs(d.shap).toFixed(2)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
               )}
+              <div className="mt-3 grid gap-3 border-t border-[#f0e2dc] pt-3 md:grid-cols-2">
+                <div>
+                  <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#b42318]">Why it may be MI</h3>
+                  <CitedBullets items={panel("whyMi")} onCite={setCite} />
+                </div>
+                <div>
+                  <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#6b5852]">Why it may not be MI</h3>
+                  <CitedBullets items={panel("whyNotMi")} onCite={setCite} />
+                </div>
+              </div>
+            </section>
 
+            {/* 2. What to do: guideline-cited actions from the reasoning pipeline */}
+            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
+              <h2 className="mb-2 text-sm font-semibold text-[#241a17]">Recommended actions</h2>
+              <CitedBullets items={panel("actions")} onCite={setCite} />
               {p.model && riskLevel(p.model.probability) !== "low" && p.treatmentPlan == null && (
-                <div className="mt-3 border-t border-dashed border-stone-200 pt-3">
+                <div className="mt-3 border-t border-dashed border-[#e8d6cf] pt-3">
                   <Loading label="Finding guideline treatment options…" />
                 </div>
               )}
               {!!p.treatmentPlan?.length && (
-                <div className="mt-3 border-t border-dashed border-stone-200 pt-3">
-                  <h3 className="text-sm font-semibold text-stone-900">Treatment options</h3>
-                  <p className="mb-2 text-xs text-stone-600">{TREATMENT_PLAN_HEADER}</p>
-                  <ul className="list-disc space-y-2 pl-4 text-sm leading-relaxed text-stone-800">
+                <div className="mt-3 border-t border-dashed border-[#e8d6cf] pt-3">
+                  <h3 className="text-sm font-semibold text-[#241a17]">Treatment options</h3>
+                  <p className="mb-2 text-xs text-[#6b5852]">{TREATMENT_PLAN_HEADER}</p>
+                  <ul className="list-disc space-y-2 pl-4 text-sm leading-snug text-[#3c241c]">
                     {p.treatmentPlan.map((t, i) => (
                       <li key={i}>
                         {t.treatment.text}
-                        <InlineCitations citations={t.treatment.citations} onOpen={setCite} />
+                        <Cites citations={t.treatment.citations} onCite={setCite} />
                         {t.benefit && (
-                          <div className="text-xs text-stone-700">
+                          <div className="text-xs text-[#4a322a]">
                             <b>Reported benefit:</b> {t.benefit.text}
-                            <InlineCitations citations={t.benefit.citations} onOpen={setCite} />
+                            <Cites citations={t.benefit.citations} onCite={setCite} />
                           </div>
                         )}
                         {t.caution && (
-                          <div className="text-xs text-[#864f00]">
+                          <div className="text-xs text-[#9a5b00]">
                             <b>Caution:</b> {t.caution.text}
-                            <InlineCitations citations={t.caution.citations} onOpen={setCite} />
+                            <Cites citations={t.caution.citations} onCite={setCite} />
                           </div>
                         )}
                       </li>
@@ -288,180 +291,101 @@ function DetailBody({
               )}
             </section>
 
-            <div className="grid gap-4 @[640px]:grid-cols-2">
-              {/* Clinical Reasoning */}
-              <section
-                className={`rounded-xl border bg-[#fffbf9] p-4 ${
-                  nearThresh ? "border-[#e5ce98] ring-1 ring-[#e5ce98]" : "border-[#e8d6cf]"
-                }`}
-              >
-                <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Clinical reasoning</h2>
-                {nearThresh && (
-                  <p className="mb-3 rounded-lg bg-[#fef7e8] px-3 py-1.5 text-xs font-medium text-[#864f00]">
-                    Close to the {formatPct(ALERT_THRESHOLD)} alert threshold — weigh alternative causes.
-                  </p>
+            {/* 3 and 4: compact */}
+            <div className="grid gap-3 xl:grid-cols-2">
+              <OrderTests patient={p} />
+
+              <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-3.5">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-[#241a17]">
+                    Notes{conversation.length ? ` (${conversation.length})` : ""}
+                  </h2>
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      href={`/tablet/${encodeURIComponent(p.id)}`}
+                      className="rounded-md px-2 py-1 text-[11px] font-medium text-[#6b5852] hover:bg-[#f5e5df] hover:text-[#241a17]"
+                    >
+                      Tablet →
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setComposerOpen((o) => !o)}
+                      className={`h-8 rounded-lg px-3 text-[11px] font-semibold ${
+                        composerOpen ? "bg-[#3c241c] text-[#fffbf9]" : "border border-[#dfcac2] bg-[#fffbf9] text-[#241a17] hover:bg-[#f5e5df]"
+                      }`}
+                    >
+                      {composerOpen ? "Close" : "New note"}
+                    </button>
+                  </div>
+                </div>
+
+                {composerOpen && (
+                  <div className="mb-2.5">
+                    <CareTeamVoiceComposer patientId={p.id} bed={p.bed} patientLanguage={p.language} />
+                  </div>
                 )}
 
-                <div className="space-y-3">
-                  <div>
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#a22417]">
-                      Why it may be MI
-                    </div>
-                    <CitedBulletList
-                      items={panel("whyMi")}
-                      onCite={setCite}
-                    />
-                  </div>
-                  <div className="border-t border-stone-100 pt-3">
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                      Why it may not be MI
-                    </div>
-                    <CitedBulletList
-                      items={panel("whyNotMi")}
-                      onCite={setCite}
-                    />
-                  </div>
-                </div>
-              </section>
-
-              {/* Risk Trend & Top Model Drivers */}
-              <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
-                <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Risk trend &amp; top drivers</h2>
-                <RiskChart history={p.riskHistory} />
-
-                <div className="mt-3 border-t border-stone-100 pt-3">
-                  {drivers.length === 0 ? (
-                    <p className="text-xs text-stone-500">No model drivers available yet.</p>
-                  ) : (
-                    <ul className="space-y-2">
-                      {drivers.slice(0, 5).map((d) => {
-                        const widthPct = Math.min(50, (Math.abs(d.shap) / maxAbsShap) * 50);
-                        const positive = d.shap >= 0;
-                        return (
-                          <li key={d.feature} className="grid grid-cols-[1.5fr_1fr_44px] items-center gap-2 text-xs">
-                            <span className="truncate text-stone-800">
-                              <b>{d.feature}</b>
-                              {d.value != null && d.value !== "" && (
-                                <span className="text-stone-500"> {String(d.value)}</span>
-                              )}
-                            </span>
-                            <span className="relative h-2 rounded bg-stone-100">
-                              <span className="absolute -bottom-0.5 -top-0.5 left-1/2 w-px bg-stone-400" />
-                              <span
-                                className={`absolute bottom-0 top-0 rounded ${positive ? "bg-[#c83322]" : "bg-[#2d66a3]"}`}
-                                style={{
-                                  width: `${widthPct}%`,
-                                  ...(positive ? { left: "50%" } : { right: "50%" }),
-                                }}
-                              />
-                            </span>
-                            <span
-                              className={`text-right font-mono font-medium ${
-                                positive ? "text-[#a22417]" : "text-[#2d66a3]"
-                              }`}
-                            >
-                              {positive ? "+" : "−"}
-                              {Math.abs(d.shap).toFixed(2)}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
+                {conversation.length === 0 ? (
+                  <p className="text-[11px] text-[#6b5852]">No notes yet.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {(notesOpen ? conversation : conversation.slice(0, 2)).map((c) =>
+                      c.kind === "from" ? (
+                        <li key={c.r.id}>
+                          <PatientVoiceNote patientId={p.id} report={c.r} />
+                        </li>
+                      ) : c.kind === "nurse" ? (
+                        <li key={c.n.id} className="rounded-lg bg-[#fffaf0] px-3 py-2 text-[11px]">
+                          <span className="text-[#9a5b00]">
+                            <b>To nurse</b> · {formatClock(c.n.sentAt)}
+                            {c.n.seenAt ? ` · seen ${formatClock(c.n.seenAt)}` : " · not seen yet"}
+                          </span>
+                          <p className="mt-0.5 text-sm text-[#241a17]">{c.n.text}</p>
+                        </li>
+                      ) : (
+                        <li key={c.m.id} className="rounded-lg bg-[#f1f6fc] px-3 py-2 text-[11px]">
+                          <span className="text-[#4a6a90]">
+                            <b className="text-[#1d4f8a]">To patient</b> · in {languageName(c.m.language)} · {formatClock(c.m.sentAt)}
+                            {c.m.readAt ? " · read" : " · not read yet"}
+                          </span>
+                          <p className="mt-0.5 text-sm text-[#241a17]">“{c.m.originalText}”</p>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                )}
+                {conversation.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => setNotesOpen((o) => !o)}
+                    className="mt-1.5 text-[11px] font-medium text-[#8e4a36] hover:underline"
+                  >
+                    {notesOpen ? "Show fewer" : `Show all ${conversation.length}`}
+                  </button>
+                )}
               </section>
             </div>
           </>
         )}
 
-        {tab === "reports" && (
-          <div className="grid gap-4 @[640px]:grid-cols-2">
-            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-stone-900">From patient</h2>
-                <Link
-                  href={`/tablet/${encodeURIComponent(p.id)}`}
-                  className="inline-flex h-9 items-center rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-                >
-                  Open bedside tablet →
-                </Link>
-              </div>
-              {reports.length === 0 ? (
-                <p className="text-sm text-stone-500">No bedside reports submitted for Bed {p.bed} yet.</p>
-              ) : (
-                <div className="space-y-3">
-                  {reports.map((r) => (
-                    <div key={r.id} className="rounded-lg border border-stone-200 bg-stone-50 p-3.5 text-sm">
-                      <div className="mb-1 text-xs text-stone-500">
-                        Language: <b>{r.language}</b> · {formatClock(r.submittedAt)}
-                      </div>
-                      {r.originalText && <p className="font-medium text-stone-900">{r.originalText}</p>}
-                      {r.englishText && r.englishText !== r.originalText && (
-                        <p className="mt-1 text-stone-700">“{r.englishText}”</p>
-                      )}
-                      {r.bodyMap.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {r.bodyMap.map((id) => (
-                            <span
-                              key={id}
-                              className="rounded-full border border-[#efb8b0] bg-[#fff1ef] px-2.5 py-0.5 text-xs font-semibold text-[#a22417]"
-                            >
-                              {bodyRegionLabel(id)}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
-              <h2 className="mb-3 text-sm font-semibold text-stone-900">
-                Sent to patient ({(p.messages ?? []).length})
-              </h2>
-              {!p.messages?.length ? (
-                <p className="text-sm text-stone-500">
-                  Use “Voice note to patient” below to record a translated bedside update.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {[...p.messages].reverse().map((m) => (
-                    <div key={m.id} className="rounded-lg border border-stone-200 bg-stone-50 p-3.5 text-sm">
-                      <div className="mb-1 text-xs text-stone-500">
-                        <b>{m.from}</b> · {m.language} · {formatClock(m.sentAt)}
-                        {m.readAt ? ` · read ${formatClock(m.readAt)}` : " · not read yet"}
-                      </div>
-                      <p className="font-medium text-stone-900">“{m.originalText}”</p>
-                      {m.translatedText !== m.originalText && (
-                        <p className="mt-1 text-xs text-stone-600">{m.translatedText}</p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </div>
-        )}
-
         {tab === "timeline" && (
-          <div className="grid gap-4 @[640px]:grid-cols-2">
+          <>
+            <div className="grid gap-4 lg:grid-cols-2">
             <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
-              <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Clinical timeline</h2>
+              <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">Clinical timeline</h2>
               {events.length === 0 ? (
-                <p className="text-sm text-stone-500">No timeline events recorded yet.</p>
+                <p className="text-sm text-[#6b5852]">No timeline events recorded yet.</p>
               ) : (
-                <ol className="divide-y divide-stone-100 text-sm">
+                <ol className="divide-y divide-[#f0e2dc] text-sm">
                   {events.map((e) => (
                     <li key={e.id} className="flex items-start gap-3 py-2">
-                      <span className="w-12 shrink-0 font-mono text-xs text-stone-500">
+                      <span className="w-12 shrink-0 font-mono text-[11px] text-[#6b5852]">
                         {formatClock(e.availableAt)}
                       </span>
-                      <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-stone-600">
+                      <span className="rounded bg-[#f5e5df] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#6b5852]">
                         {e.kind.replace("_", " ")}
                       </span>
-                      <span className="flex-1 text-stone-800">
+                      <span className="flex-1 text-[#3c241c]">
                         <b>{e.label}</b> {e.value}
                       </span>
                     </li>
@@ -470,54 +394,38 @@ function DetailBody({
               )}
             </section>
 
+              <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
+                <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">Risk trend</h2>
+                <RiskChart history={p.riskHistory} />
+              </section>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
+                <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">Admission note</h2>
+                <p className="max-h-72 overflow-auto whitespace-pre-wrap text-sm leading-relaxed text-[#3c241c]">
+                  {p.note || "No note recorded."}
+                </p>
+              </section>
             <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
-              <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Missing / imputed fields</h2>
+              <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">Missing / imputed fields</h2>
               {p.model?.imputedFields.length ? (
                 <div className="flex flex-wrap gap-1.5">
                   {p.model.imputedFields.map((f) => (
-                    <span key={f} className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-xs text-stone-600">
+                    <span key={f} className="rounded-full border border-[#e8d6cf] bg-[#fdf5f1] px-2.5 py-0.5 text-[11px] text-[#6b5852]">
                       {f}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-stone-500">No imputed fields listed.</p>
+                <p className="text-sm text-[#6b5852]">No imputed fields listed.</p>
               )}
             </section>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
-      {voiceOpen && (
-        <CareTeamVoiceComposer
-          patientId={p.id}
-          bed={p.bed}
-          onClose={() => setVoiceOpen(false)}
-        />
-      )}
-
-      {/* Calm Unified Bottom Bar */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e8d6cf] bg-[#fffbf9] px-4 py-2.5 @[520px]:px-6">
-        <button
-          type="button"
-          onClick={() => setVoiceOpen(!voiceOpen)}
-          className={`h-10 rounded-lg px-4 text-sm font-semibold transition ${
-            voiceOpen
-              ? "bg-[#8e4a36] text-[#fffbf9]"
-              : "border border-[#dfcac2] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
-          }`}
-        >
-          Voice note to patient
-        </button>
-        <Link
-          href={`/tablet/${encodeURIComponent(p.id)}`}
-          className="inline-flex h-10 items-center rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3.5 text-sm font-semibold text-[#3c241c] hover:bg-[#f5e5df]"
-        >
-          Open bedside tablet
-        </Link>
-      </footer>
-
-      {/* Citation Passage Drawer */}
       {cite && (
         <aside
           aria-label="Guideline passage"
@@ -525,19 +433,19 @@ function DetailBody({
         >
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-[#241a17]">{cite.source}</h3>
-            <button
-              type="button"
-              onClick={() => setCite(null)}
-              aria-label="Close passage"
-              className="rounded-md px-2 py-1 text-[#6b5852] hover:bg-[#f5e5df]"
-            >
+            <button type="button" onClick={() => setCite(null)} aria-label="Close passage" className="rounded-md px-2 py-1 text-[#6b5852] hover:bg-[#f5e5df]">
               ✕
             </button>
           </div>
-          <blockquote className="my-3 rounded-lg border border-[#e8d6cf] bg-[#fcf4f0] px-3.5 py-3 text-sm leading-relaxed text-[#241a17]">
-            {cite.passage}
+          <blockquote className="my-3 border-l-2 border-[#8e4a36] bg-[#fdf5f1] px-3.5 py-3 text-sm leading-relaxed text-[#3c241c]">
+            {cite.text || cite.passage}
           </blockquote>
-          <p className="font-mono text-xs text-[#6b5852]">Source ID: {cite.sourceId}</p>
+          {cite.text && cite.passage && cite.passage !== cite.text && (
+            <details className="text-[11px] text-[#6b5852]">
+              <summary className="cursor-pointer font-medium">Full passage</summary>
+              <p className="mt-2 whitespace-pre-wrap leading-relaxed">{cite.passage.replace(/<[^>]+>/g, " ").replace(/\$\^\{[^}]*\}\$/g, "")}</p>
+            </details>
+          )}
         </aside>
       )}
     </div>
@@ -549,30 +457,19 @@ export function PatientDetail({
   patientId,
   patient: propPatient,
   onBack,
-  onAckAlert,
 }: {
   patientId: string;
   patient?: Patient;
   onBack?: () => void;
-  onAckAlert?: (alertId: string) => void;
 }) {
-  const { patient: fetched, loading, error, refresh } = usePatient(propPatient ? null : patientId);
+  const { patient: fetched, loading, error } = usePatient(propPatient ? null : patientId);
   const active = propPatient ?? fetched;
 
-  async function handleAck(alertId: string) {
-    if (onAckAlert) {
-      onAckAlert(alertId);
-      return;
-    }
-    await acknowledgePatientAlerts(active ? [active] : [], alertId);
-    await refresh();
-  }
-
   if (!propPatient && loading) {
-    return <div className="p-8 text-sm text-stone-500">Loading patient…</div>;
+    return <div className="p-8 text-sm text-[#6b5852]">Loading patient…</div>;
   }
   if (!active) {
-    return <div className="p-8 text-sm text-stone-500">{error ?? "Patient not found."}</div>;
+    return <div className="p-8 text-sm text-[#6b5852]">{error ?? "Patient not found."}</div>;
   }
-  return <DetailBody patient={active} onBack={onBack} onAckAlert={(id) => void handleAck(id)} />;
+  return <DetailBody patient={active} onBack={onBack} />;
 }
