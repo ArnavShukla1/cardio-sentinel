@@ -280,13 +280,14 @@ export function BedTile({
       }`}
     >
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className="font-mono text-[11px] font-semibold text-[#6b5852]">{p.bed}</span>
-        {p.age != null && (
-          <span className="text-[11px] text-[#6b5852]">
-            {p.age}
-            {p.sex ?? ""}
-          </span>
-        )}
+        <span className="shrink-0 rounded bg-[#3c241c]/10 px-1.5 py-0.5 font-mono text-[12px] font-bold text-[#3c241c]">
+          {p.bed}
+        </span>
+        <span className="min-w-0 truncate text-[12px] text-[#4a322a]">
+          {p.name && <b className="font-bold text-[#241a17]">{p.name}</b>}
+          {p.name && p.age != null && " · "}
+          {p.age != null && `${p.age}${p.sex ?? ""}`}
+        </span>
         <span className="flex-1" />
         {isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-[#8e4a36]" title="New update" />}
         {openOrders(p).length > 0 && (
@@ -298,10 +299,9 @@ export function BedTile({
           </span>
         )}
       </div>
-      <div className="min-w-0">
-        <p className="truncate text-[15px] font-semibold leading-tight text-[#241a17]">{p.name ?? `Bed ${p.bed} patient`}</p>
-        <p className="truncate text-[13px] leading-tight text-[#4a322a]">{p.admissionReason || "Admitted"}</p>
-      </div>
+      <p className="mt-1.5 line-clamp-2 min-w-0 text-[18px] font-semibold leading-snug tracking-tight text-[#241a17]">
+        {p.admissionReason || "Admitted"}
+      </p>
       <div className={`mt-1 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
         <BedSvg side={side} tier={tier} />
         <div className={`flex flex-col leading-tight ${side === "east" ? "items-start" : "items-end"}`}>
