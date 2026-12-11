@@ -40,7 +40,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/patients/[id]/u
 
   try {
     // One iMessage if the result raised the risk or an alert
-    return Response.json(await watchRisk(id, () => `New result · ${event.label}: ${event.value}`, () => rescore(id, patient)));
+    return Response.json(await watchRisk(id, () => `New ${event.label === "ECG" ? "ECG" : `${event.label.toLowerCase()} result`}`, () => rescore(id, patient)));
   } catch (e) {
     console.error("rescore failed", e);
     return Response.json({ error: "result saved, but scoring failed; is the model service running?" }, { status: 502 });
@@ -59,7 +59,7 @@ function patientReport(id: string, raw: unknown) {
   const { patient, report } = acceptPatientReport(id, body.data);
   // One iMessage once it is processed, if what the patient said raised the risk or an alert
   after(() =>
-    watchRisk(id, (p) => reportCause(p, report.id), () => processPatientReport(id, report.id, body.data)).catch((e) =>
+    watchRisk(id, reportCause, () => processPatientReport(id, report.id, body.data)).catch((e) =>
       console.error("patient report processing failed", e),
     ),
   );

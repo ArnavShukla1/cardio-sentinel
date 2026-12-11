@@ -6,24 +6,27 @@ import { holdIMessages, sendIMessage, who } from "./notify";
 // One iMessage per new piece of information (a patient's tablet message, a lab or vital), sent only after the model
 // has re-scored the patient, and only when the new prediction says so: the MI risk went up, or the Cohere alert
 // judge (alerts/judge.ts, which reads the message with the new risk) raised a clinical_concern. A red-flag keyword
-// match alone does not text; it is listed when a text goes out. Alerts raised meanwhile go into that one message.
+// match alone does not text. Alerts raised meanwhile are folded into that one message (shown in the app, not texted).
 
 const RISE = 0.01; // at least 1 percentage point, so re-scoring noise (3.4% -> 3.5%) stays quiet
 const TIER_RANK = { low: 0, elevated: 1, high: 2 } as const;
 const pct = (p: number) => `${(p * 100).toFixed(p < 0.1 || p >= 0.995 ? 1 : 0)}%`; // 3.5%, 23%, 99.8% (never "100%")
 
-function alertLine(a: Alert): string {
-  if (a.reason === "threshold") return "⚠️ Now above the high-risk alert threshold";
-  return `⚠️ ${a.message.replace(/^Bed \S+ · /, "")}`;
-}
-
+/**
+ * Short on purpose: which bed, what kind of input, and that the risk went up. The patient's words and the details
+ * stay in the app.
+ */
 export function riskChangeText(p: Patient, cause: string, before: number | null, after: number | null, alerts: Alert[]): string {
   const tier = after != null ? riskLevel(after) : null;
+  const tierLabel = tier ? ` (${tier[0].toUpperCase()}${tier.slice(1)})` : "";
   const risk =
     after == null
       ? null
-      : `MI risk ${before != null ? `${pct(before)} → ` : ""}${pct(after)}${tier ? ` (${tier[0].toUpperCase()}${tier.slice(1)})` : ""}${before != null && after > before ? " ↑" : ""}`;
-  return [`OneWard · ${who(p)}`, cause, risk, ...alerts.map(alertLine)].filter(Boolean).join("\n");
+      : before != null && after > before
+        ? `MI risk increased ${pct(before)} → ${pct(after)}${tierLabel}`
+        : `MI risk ${pct(after)}${tierLabel}`;
+  const concern = alerts.some((a) => a.reason === "clinical_concern") ? "Alert judge: assess the patient" : null;
+  return [`OneWard · ${who(p)}`, cause, risk, concern].filter(Boolean).join("\n");
 }
 
 /**
@@ -61,13 +64,7 @@ export async function watchRisk<T>(patientId: string, cause: (p: Patient) => str
   }
 }
 
-const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", hi: "Hindi", pa: "Punjabi" };
-
-/** The cause line for a tablet report: what the patient said, in English. */
-export function reportCause(p: Patient, reportId: string): string {
-  const r = p.reports.find((x) => x.id === reportId);
-  if (!r) return "New patient message";
-  const kind = r.hasAudio ? "voice message" : "message";
-  const lang = r.language !== "en" ? ` (${LANGUAGE_NAMES[r.language] ?? r.language})` : "";
-  return `Patient ${kind}${lang}${r.englishText ? `: "${r.englishText}"` : ""}`;
+/** The cause line for a tablet report. Not what the patient said: that stays in the app. */
+export function reportCause(): string {
+  return "New patient input";
 }
