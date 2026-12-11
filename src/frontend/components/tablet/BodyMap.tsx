@@ -48,7 +48,7 @@ export function BodyMap({
       <div
         role="group"
         aria-label="Interactive front and back anatomical body map"
-        className="relative aspect-square w-full max-w-[480px] overflow-hidden rounded-2xl border border-stone-200 bg-white select-none"
+        className="relative aspect-square w-full max-w-[480px] overflow-hidden rounded-2xl border border-[#e8d6cf] bg-white select-none"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -60,10 +60,10 @@ export function BodyMap({
           draggable={false}
         />
 
-        <span className="pointer-events-none absolute bottom-3 left-[29.4%] -translate-x-1/2 rounded-full border border-stone-200 bg-white/95 px-3 py-1 text-sm font-medium text-stone-700">
+        <span className="pointer-events-none absolute bottom-3 left-[29.4%] -translate-x-1/2 rounded-full border border-[#e8d6cf] bg-[#fffbf9]/95 px-3 py-1 text-sm font-medium text-[#5c433a]">
           {frontLabel}
         </span>
-        <span className="pointer-events-none absolute bottom-3 left-[70.6%] -translate-x-1/2 rounded-full border border-stone-200 bg-white/95 px-3 py-1 text-sm font-medium text-stone-700">
+        <span className="pointer-events-none absolute bottom-3 left-[70.6%] -translate-x-1/2 rounded-full border border-[#e8d6cf] bg-[#fffbf9]/95 px-3 py-1 text-sm font-medium text-[#5c433a]">
           {backLabel}
         </span>
 
@@ -78,19 +78,19 @@ export function BodyMap({
               aria-pressed={active}
               title={labels[h.id]}
               style={{ left: `${h.x}%`, top: `${h.y}%` }}
-              className={`group absolute grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center rounded-full border-[1.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 ${
+              className={`group absolute grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center rounded-full border-[1.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
                 active
                   ? "z-20 border-[#b42318] bg-[#b42318]/20 shadow-[0_0_0_5px_rgba(180,35,24,0.16)]"
-                  : "z-10 border-stone-500/40 bg-white/80 hover:z-30 hover:scale-110 hover:border-[#b42318] hover:bg-[#b42318]/15"
+                  : "z-10 border-[#8e6d63]/45 bg-[#fffbf9]/85 hover:z-30 hover:scale-110 hover:border-[#b42318] hover:bg-[#b42318]/15"
               }`}
             >
               <span
                 className={`rounded-full transition ${
-                  active ? "h-3.5 w-3.5 bg-[#b42318]" : "h-2.5 w-2.5 bg-stone-600/55 group-hover:bg-[#b42318]"
+                  active ? "h-3.5 w-3.5 bg-[#b42318]" : "h-2.5 w-2.5 bg-[#6b5852]/60 group-hover:bg-[#b42318]"
                 }`}
               />
               <span
-                className={`pointer-events-none absolute bottom-[118%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-stone-900 px-2.5 py-1 text-xs font-medium text-white transition ${
+                className={`pointer-events-none absolute bottom-[118%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#3c241c] px-2.5 py-1 text-xs font-medium text-[#fffbf9] transition ${
                   active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                 }`}
               >

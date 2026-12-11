@@ -47,18 +47,18 @@ export function RiskQueue({
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-stone-200 bg-white px-4 py-3 @[520px]:px-6 @[520px]:py-3.5">
-        <h1 className="text-lg font-semibold text-stone-900">See next</h1>
+      <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#e8d6cf] bg-[#fffbf9] px-4 py-3 @[520px]:px-6 @[520px]:py-3.5">
+        <h1 className="text-lg font-semibold text-[#241a17]">See next</h1>
         <div
-          className="inline-flex shrink-0 rounded-lg border border-stone-200 bg-stone-100 p-0.5"
+          className="inline-flex shrink-0 rounded-xl border border-[#e8d6cf] bg-[#f5e5df] p-0.5"
           role="group"
           aria-label="Filter queue"
         >
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition @[480px]:px-3 ${
-              filter === "all" ? "bg-white text-stone-900 shadow-xs" : "text-stone-600 hover:text-stone-900"
+            className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition @[480px]:px-3 ${
+              filter === "all" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
             }`}
           >
             All ({sorted.length})
@@ -66,8 +66,8 @@ export function RiskQueue({
           <button
             type="button"
             onClick={() => setFilter("urgent")}
-            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition @[480px]:px-3 ${
-              filter === "urgent" ? "bg-white text-stone-900 shadow-xs" : "text-stone-600 hover:text-stone-900"
+            className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition @[480px]:px-3 ${
+              filter === "urgent" ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
             }`}
           >
             Needs attention ({urgentCount})
@@ -77,7 +77,7 @@ export function RiskQueue({
 
       {pinned.length > 0 && (
         <div className="px-4 pt-3 @[520px]:px-6" role="region" aria-label="Unacknowledged alerts">
-          <div className="max-h-40 divide-y divide-stone-200/80 overflow-y-auto rounded-lg border border-[#e6c4be] bg-[#fef7f6]">
+          <div className="max-h-40 divide-y divide-[#efd6d1] overflow-y-auto rounded-xl border border-[#e5b3ae] bg-[#fff5f4]">
             {pinned.map((p) => {
               const al = unackedAlerts(p);
               const latest = al[al.length - 1];
@@ -101,7 +101,7 @@ export function RiskQueue({
                   <button
                     type="button"
                     onClick={() => onAckAlert?.(latest.id)}
-                    className="h-7 shrink-0 rounded-md border border-stone-300/90 bg-white px-2.5 text-xs font-medium text-stone-800 transition hover:border-stone-400 hover:bg-stone-50"
+                    className="h-7 shrink-0 rounded-md border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-xs font-medium text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
                   >
                     Acknowledge
                   </button>
@@ -114,7 +114,7 @@ export function RiskQueue({
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5 @[520px]:px-6 @[520px]:py-4">
         {visible.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-sm text-stone-500">
+          <div className="rounded-xl border border-dashed border-[#dfc8bf] bg-[#fffbf9] px-6 py-10 text-center text-sm text-[#6b5852]">
             {filter === "urgent" ? "No patients currently require urgent attention." : "No patients admitted yet."}
           </div>
         ) : (
@@ -130,51 +130,51 @@ export function RiskQueue({
 
               const cardTone =
                 tier === "high"
-                  ? "border-[#e6c4be] bg-white"
+                  ? "border-[#e5b3ae] bg-[#fffbf9]"
                   : tier === "elevated"
-                  ? "border-[#e7d4ab] bg-white"
-                  : "border-stone-200 bg-white";
+                  ? "border-[#e5ce98] bg-[#fffbf9]"
+                  : "border-[#e8d6cf] bg-[#fffbf9]";
               const pctTone =
-                tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-stone-900";
+                tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
               const pillTone =
                 tier === "high"
                   ? "border border-[#f1cac4] bg-[#fef3f2] text-[#b42318]"
                   : tier === "elevated"
                   ? "border border-[#eedcb4] bg-[#fef9ec] text-[#9a5b00]"
-                  : "border border-[#cfe2d6] bg-[#f2f8f4] text-[#2d6344]";
+                  : "border border-[#cfe2d6] bg-[#f2f8f4] text-[#275e3e]";
 
               return (
                 <li
                   key={p.id}
-                  className={`flex min-w-0 items-center gap-2 rounded-lg border px-3 py-2.5 transition hover:border-stone-400 @[480px]:gap-3 @[480px]:px-3.5 ${cardTone}`}
+                  className={`flex min-w-0 items-center gap-2 rounded-xl border px-3 py-2.5 transition hover:border-[#cbb0a6] @[480px]:gap-3 @[480px]:px-3.5 ${cardTone}`}
                 >
                   <button
                     type="button"
                     onClick={() => onSelect?.(p.id)}
                     className="flex min-w-0 flex-1 items-center gap-2 text-left @[480px]:gap-3"
                   >
-                    <span className="w-4 shrink-0 text-center font-mono text-xs text-stone-400 @[480px]:w-5">
+                    <span className="w-4 shrink-0 text-center font-mono text-xs text-[#9b847c] @[480px]:w-5">
                       {idx + 1}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 items-center gap-1.5 @[480px]:gap-2">
-                        <span className="shrink-0 rounded bg-stone-900/[0.06] px-1.5 py-0.5 font-mono text-xs font-semibold text-stone-700">
+                        <span className="shrink-0 rounded bg-[#f4e4de] px-1.5 py-0.5 font-mono text-xs font-semibold text-[#4a322a]">
                           {p.bed}
                         </span>
-                        <span className="min-w-0 truncate text-sm font-medium text-stone-900">
+                        <span className="min-w-0 truncate text-sm font-medium text-[#241a17]">
                           {patientTitle(p)}
                         </span>
-                        {isNew && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" title="Updated" />}
+                        {isNew && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8e4a36]" title="Updated" />}
                       </div>
                       {(mismatch || p.reports.length > 0 || nextTest) && (
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#6b5852]">
                           {mismatch && (
-                            <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-600">
+                            <span className="rounded bg-[#f5e5df] px-1.5 py-0.5 text-[11px] font-medium text-[#5c433a]">
                               Non-cardiac admission
                             </span>
                           )}
                           {p.reports.length > 0 && (
-                            <span className="rounded bg-[#f2f8f4] px-1.5 py-0.5 text-[11px] font-medium text-[#2d6344]">
+                            <span className="rounded bg-[#edf6f0] px-1.5 py-0.5 text-[11px] font-medium text-[#275e3e]">
                               Patient report
                             </span>
                           )}
@@ -188,7 +188,7 @@ export function RiskQueue({
                         {formatPct(p.model?.probability)}
                       </span>
                       {Math.abs(delta) >= 0.5 && (
-                        <span className={`font-mono text-[11px] font-medium ${delta > 0 ? "text-[#b42318]" : "text-blue-700"}`}>
+                        <span className={`font-mono text-[11px] font-medium ${delta > 0 ? "text-[#b42318]" : "text-[#275e3e]"}`}>
                           {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
                         </span>
                       )}
@@ -206,7 +206,7 @@ export function RiskQueue({
                       <button
                         type="button"
                         onClick={() => onAckAlert?.(alerts[alerts.length - 1].id)}
-                        className="h-8 rounded-md border border-[#e6c4be] bg-[#fef3f2] px-2.5 text-xs font-semibold text-[#b42318] transition hover:bg-[#fde6e4] @[480px]:h-9 @[480px]:px-3"
+                        className="h-8 rounded-lg border border-[#e5b3ae] bg-[#fef3f2] px-2.5 text-xs font-semibold text-[#b42318] transition hover:bg-[#fde6e4] @[480px]:h-9 @[480px]:px-3"
                       >
                         Ack
                       </button>
@@ -214,7 +214,7 @@ export function RiskQueue({
                     <button
                       type="button"
                       onClick={() => onSelect?.(p.id)}
-                      className="h-8 rounded-md border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 transition hover:border-stone-400 hover:bg-stone-50 @[480px]:h-9 @[480px]:px-3"
+                      className="h-8 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-xs font-medium text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df] @[480px]:h-9 @[480px]:px-3"
                     >
                       Open
                     </button>

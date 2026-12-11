@@ -187,27 +187,27 @@ export function ClinicianWorkspace() {
   const splitStyle = { "--split-pct": `${splitPct}%` } as CSSProperties;
 
   return (
-    <div className="flex min-h-dvh w-full flex-col overflow-x-hidden bg-[#f2f1ed] text-[#1e1f21] lg:h-dvh lg:overflow-hidden">
+    <div className="flex min-h-dvh w-full flex-col overflow-x-hidden bg-[#fcefea] text-[#241a17] lg:h-dvh lg:overflow-hidden">
       {/* Slim Responsive Top Bar */}
-      <header className="flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-2 sm:px-5">
+      <header className="flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#e8d6cf] bg-[#f5e5df] px-4 py-2 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-stone-900 font-mono text-xs font-bold text-white">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[#3c241c] font-mono text-xs font-bold text-[#fffbf9]">
             CS
           </span>
-          <span className="truncate text-[15px] font-semibold text-stone-900">Cardio Sentinel</span>
-          <span className="hidden text-sm text-stone-500 sm:inline">Ward 4/5</span>
-          <span className="hidden h-4 w-px bg-stone-200 md:inline-block" />
-          <span className="hidden font-mono text-xs text-stone-500 md:inline">
+          <span className="truncate text-[15px] font-semibold text-[#241a17]">Cardio Sentinel</span>
+          <span className="hidden text-sm text-[#6b5852] sm:inline">Ward 4/5</span>
+          <span className="hidden h-4 w-px bg-[#dfcac2] md:inline-block" />
+          <span className="hidden font-mono text-xs text-[#6b5852] md:inline">
             Alert ≥ {formatPct(ALERT_THRESHOLD)}
           </span>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          {error && <span className="hidden text-xs font-medium text-red-700 sm:inline">{error}</span>}
+          {error && <span className="hidden text-xs font-medium text-[#b42318] sm:inline">{error}</span>}
           {patients[0] && (
             <Link
               href={`/tablet/${encodeURIComponent(selected?.id ?? patients[0].id)}`}
-              className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:bg-stone-50 sm:h-10 sm:px-3.5 sm:text-sm"
+              className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-xs font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#fdf5f1] sm:h-10 sm:px-3.5 sm:text-sm"
             >
               Patient Tablet
             </Link>
@@ -216,7 +216,7 @@ export function ClinicianWorkspace() {
             type="button"
             disabled={openBeds.length === 0}
             onClick={() => openBeds[0] && setPasteBed(openBeds[0])}
-            className="h-9 whitespace-nowrap rounded-lg bg-blue-700 px-3.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-45 sm:h-10 sm:px-4 sm:text-sm"
+            className="h-9 whitespace-nowrap rounded-lg bg-[#8e4a36] px-3.5 text-xs font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] disabled:opacity-45 sm:h-10 sm:px-4 sm:text-sm"
           >
             + Admit note
           </button>
@@ -233,7 +233,7 @@ export function ClinicianWorkspace() {
       >
         <section
           aria-label="Ward floorplan"
-          className="@container min-h-0 min-w-0 border-b border-stone-200 p-3 sm:p-4 lg:w-[clamp(340px,var(--split-pct),calc(100%-360px))] lg:shrink-0 lg:overflow-y-auto lg:border-b-0"
+          className="@container min-h-0 min-w-0 border-b border-[#e8d6cf] p-3 sm:p-4 lg:w-[clamp(340px,var(--split-pct),calc(100%-360px))] lg:shrink-0 lg:overflow-y-auto lg:border-b-0"
         >
           <UnitBoard
             patients={patients}
@@ -260,24 +260,24 @@ export function ClinicianWorkspace() {
           onPointerCancel={onDividerPointerUp}
           onDoubleClick={() => setStoredSplitPct(DEFAULT_SPLIT_PCT)}
           onKeyDown={onDividerKeyDown}
-          className={`group relative hidden w-2 shrink-0 cursor-col-resize touch-none items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stone-900 lg:flex ${
-            dragging ? "bg-stone-300/60" : "bg-transparent hover:bg-stone-200/70"
+          className={`group relative hidden w-2 shrink-0 cursor-col-resize touch-none items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8e4a36] lg:flex ${
+            dragging ? "bg-[#e8d0c7]/70" : "bg-transparent hover:bg-[#f2dfd8]/80"
           }`}
         >
-          <span aria-hidden="true" className="h-full w-px bg-stone-200" />
+          <span aria-hidden="true" className="h-full w-px bg-[#e8d6cf]" />
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute h-8 w-1 rounded-full transition-opacity ${
               dragging
-                ? "bg-stone-700 opacity-100"
-                : "bg-stone-400 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                ? "bg-[#8e4a36] opacity-100"
+                : "bg-[#b89a90] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
             }`}
           />
         </div>
 
         <section
           aria-label={selected ? "Patient detail" : "Patients to see next"}
-          className="@container min-h-0 min-w-0 flex-1 bg-[#f6f5f2] lg:overflow-hidden"
+          className="@container min-h-0 min-w-0 flex-1 bg-[#fdf5f1] lg:overflow-hidden"
         >
           {selected ? (
             <PatientDetail
