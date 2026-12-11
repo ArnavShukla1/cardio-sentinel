@@ -15,9 +15,7 @@ export type Lang = (typeof LANGUAGES)[number]["code"];
 type Copy = {
   chooseLanguage: string;
   bed: string;
-  safety: string;
   feelTitle: string;
-  feelHint: string;
   tapToSpeak: string;
   listening: string;
   recorded: string;
@@ -34,7 +32,6 @@ type Copy = {
   back: string;
   skip: string;
   whereTitle: string;
-  whereHint: string;
   sideFront: string;
   sideBack: string;
   nothingSelected: string;
@@ -58,11 +55,8 @@ type Copy = {
   playRecording: string;
   close: string;
   clear: string;
-  latestUpdateTitle: string;
-  noMessagesYet: string;
   historyTitle: string;
   historyEmpty: string;
-  viewHistory: string;
   filterAll: string;
   filterTeam: string;
   filterYou: string;
@@ -77,9 +71,7 @@ export const COPY: Record<Lang, Copy> = {
   en: {
     chooseLanguage: "Choose your language",
     bed: "Bed {bed}",
-    safety: "Feeling worse? Press your call button now.",
     feelTitle: "How are you feeling right now?",
-    feelHint: "Tap the microphone and tell us in your own words.",
     tapToSpeak: "Tap to speak",
     listening: "Listening… tap to stop",
     recorded: "Recording saved",
@@ -95,8 +87,7 @@ export const COPY: Record<Lang, Copy> = {
     next: "Next",
     back: "Back",
     skip: "Skip",
-    whereTitle: "Where do you feel it?",
-    whereHint: "Tap every area that hurts or feels different.",
+    whereTitle: "Where do you feel pain?",
     sideFront: "Front",
     sideBack: "Back",
     nothingSelected: "Nothing selected yet",
@@ -105,7 +96,7 @@ export const COPY: Record<Lang, Copy> = {
     recording: "Voice recording",
     areas: "Areas",
     none: "None",
-    send: "Send to my care team",
+    send: "Send",
     sending: "Sending…",
     sentTitle: "Your care team has received your update",
     sentBody: "Someone from your team will check on you. Thank you.",
@@ -120,11 +111,8 @@ export const COPY: Record<Lang, Copy> = {
     playRecording: "Play the recording",
     close: "Close",
     clear: "Clear",
-    latestUpdateTitle: "Latest from your care team",
-    noMessagesYet: "When your doctor or nurse sends a note or voice update, it will appear right here.",
     historyTitle: "Care communication log",
     historyEmpty: "Every update you send and every note from your care team will appear here with timestamps.",
-    viewHistory: "View log",
     filterAll: "All",
     filterTeam: "Care team",
     filterYou: "Sent by you",
@@ -153,9 +141,7 @@ export const COPY: Record<Lang, Copy> = {
   fr: {
     chooseLanguage: "Choisissez votre langue",
     bed: "Lit {bed}",
-    safety: "Vous vous sentez plus mal ? Appuyez sur la sonnette maintenant.",
     feelTitle: "Comment vous sentez-vous en ce moment ?",
-    feelHint: "Appuyez sur le micro et dites-le avec vos mots.",
     tapToSpeak: "Appuyez pour parler",
     listening: "À l'écoute… appuyez pour arrêter",
     recorded: "Enregistrement sauvegardé",
@@ -171,8 +157,7 @@ export const COPY: Record<Lang, Copy> = {
     next: "Suivant",
     back: "Retour",
     skip: "Passer",
-    whereTitle: "Où le ressentez-vous ?",
-    whereHint: "Touchez chaque zone douloureuse ou inhabituelle.",
+    whereTitle: "Où ressentez-vous la douleur ?",
     sideFront: "Devant",
     sideBack: "Dos",
     nothingSelected: "Aucune zone choisie",
@@ -181,7 +166,7 @@ export const COPY: Record<Lang, Copy> = {
     recording: "Enregistrement vocal",
     areas: "Zones",
     none: "Aucune",
-    send: "Envoyer à mon équipe soignante",
+    send: "Envoyer",
     sending: "Envoi…",
     sentTitle: "Votre équipe soignante a reçu votre message",
     sentBody: "Un membre de l'équipe viendra vous voir. Merci.",
@@ -196,11 +181,8 @@ export const COPY: Record<Lang, Copy> = {
     playRecording: "Écouter l'enregistrement",
     close: "Fermer",
     clear: "Effacer",
-    latestUpdateTitle: "Dernier message de votre équipe soignante",
-    noMessagesYet: "Dès que votre médecin ou infirmière enverra une note ou un message vocal, il apparaîtra ici.",
     historyTitle: "Journal des échanges",
     historyEmpty: "Chaque message envoyé et chaque note de votre équipe apparaîtra ici avec l'heure.",
-    viewHistory: "Voir le journal",
     filterAll: "Tout",
     filterTeam: "Équipe soignante",
     filterYou: "Envoyé par vous",
@@ -229,9 +211,7 @@ export const COPY: Record<Lang, Copy> = {
   hi: {
     chooseLanguage: "अपनी भाषा चुनें",
     bed: "बिस्तर {bed}",
-    safety: "तबीयत ज़्यादा खराब लगे? अभी कॉल बटन दबाएँ।",
     feelTitle: "आप अभी कैसा महसूस कर रहे हैं?",
-    feelHint: "माइक्रोफ़ोन दबाएँ और अपने शब्दों में बताएँ।",
     tapToSpeak: "बोलने के लिए दबाएँ",
     listening: "सुन रहे हैं… रोकने के लिए दबाएँ",
     recorded: "रिकॉर्डिंग सेव हो गई",
@@ -247,8 +227,7 @@ export const COPY: Record<Lang, Copy> = {
     next: "आगे",
     back: "पीछे",
     skip: "छोड़ें",
-    whereTitle: "आपको कहाँ महसूस हो रहा है?",
-    whereHint: "हर उस जगह को दबाएँ जहाँ दर्द है या कुछ अलग लग रहा है।",
+    whereTitle: "आपको दर्द कहाँ महसूस होता है?",
     sideFront: "सामने",
     sideBack: "पीठ",
     nothingSelected: "अभी कुछ नहीं चुना गया",
@@ -257,7 +236,7 @@ export const COPY: Record<Lang, Copy> = {
     recording: "आवाज़ की रिकॉर्डिंग",
     areas: "जगहें",
     none: "कोई नहीं",
-    send: "मेरी देखभाल टीम को भेजें",
+    send: "भेजें",
     sending: "भेजा जा रहा है…",
     sentTitle: "आपकी देखभाल टीम को आपकी जानकारी मिल गई है",
     sentBody: "आपकी टीम का कोई सदस्य आपको देखने आएगा। धन्यवाद।",
@@ -272,11 +251,8 @@ export const COPY: Record<Lang, Copy> = {
     playRecording: "रिकॉर्डिंग सुनें",
     close: "बंद करें",
     clear: "साफ़ करें",
-    latestUpdateTitle: "आपकी देखभाल टीम का ताज़ा संदेश",
-    noMessagesYet: "जब आपके डॉक्टर या नर्स कोई संदेश या आवाज़ भेजेंगे, तो वह यहीं दिखाई देगा।",
     historyTitle: "बातचीत का रिकॉर्ड",
     historyEmpty: "आपका भेजा हर अपडेट और देखभाल टीम का हर संदेश यहाँ समय के साथ दिखाई देगा।",
-    viewHistory: "रिकॉर्ड देखें",
     filterAll: "सभी",
     filterTeam: "देखभाल टीम",
     filterYou: "आपने भेजा",
@@ -305,9 +281,7 @@ export const COPY: Record<Lang, Copy> = {
   pa: {
     chooseLanguage: "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ",
     bed: "ਬਿਸਤਰਾ {bed}",
-    safety: "ਤਬੀਅਤ ਹੋਰ ਖ਼ਰਾਬ ਲੱਗੇ? ਹੁਣੇ ਕਾਲ ਬਟਨ ਦਬਾਓ।",
     feelTitle: "ਤੁਸੀਂ ਹੁਣ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰ ਰਹੇ ਹੋ?",
-    feelHint: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦਬਾਓ ਅਤੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਦੱਸੋ।",
     tapToSpeak: "ਬੋਲਣ ਲਈ ਦਬਾਓ",
     listening: "ਸੁਣ ਰਹੇ ਹਾਂ… ਰੋਕਣ ਲਈ ਦਬਾਓ",
     recorded: "ਰਿਕਾਰਡਿੰਗ ਸੰਭਾਲ ਲਈ ਗਈ",
@@ -323,8 +297,7 @@ export const COPY: Record<Lang, Copy> = {
     next: "ਅੱਗੇ",
     back: "ਪਿੱਛੇ",
     skip: "ਛੱਡੋ",
-    whereTitle: "ਤੁਹਾਨੂੰ ਕਿੱਥੇ ਮਹਿਸੂਸ ਹੁੰਦਾ ਹੈ?",
-    whereHint: "ਹਰ ਉਸ ਥਾਂ ਨੂੰ ਦਬਾਓ ਜਿੱਥੇ ਦਰਦ ਹੈ ਜਾਂ ਕੁਝ ਵੱਖਰਾ ਲੱਗਦਾ ਹੈ।",
+    whereTitle: "ਤੁਹਾਨੂੰ ਦਰਦ ਕਿੱਥੇ ਲੱਗਦਾ ਹੈ?",
     sideFront: "ਸਾਹਮਣੇ",
     sideBack: "ਪਿੱਠ",
     nothingSelected: "ਹਾਲੇ ਕੁਝ ਨਹੀਂ ਚੁਣਿਆ",
@@ -333,7 +306,7 @@ export const COPY: Record<Lang, Copy> = {
     recording: "ਆਵਾਜ਼ ਦੀ ਰਿਕਾਰਡਿੰਗ",
     areas: "ਥਾਵਾਂ",
     none: "ਕੋਈ ਨਹੀਂ",
-    send: "ਮੇਰੀ ਦੇਖਭਾਲ ਟੀਮ ਨੂੰ ਭੇਜੋ",
+    send: "ਭੇਜੋ",
     sending: "ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
     sentTitle: "ਤੁਹਾਡੀ ਦੇਖਭਾਲ ਟੀਮ ਨੂੰ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਮਿਲ ਗਈ ਹੈ",
     sentBody: "ਤੁਹਾਡੀ ਟੀਮ ਦਾ ਕੋਈ ਮੈਂਬਰ ਤੁਹਾਨੂੰ ਦੇਖਣ ਆਵੇਗਾ। ਧੰਨਵਾਦ।",
@@ -348,11 +321,8 @@ export const COPY: Record<Lang, Copy> = {
     playRecording: "ਰਿਕਾਰਡਿੰਗ ਸੁਣੋ",
     close: "ਬੰਦ ਕਰੋ",
     clear: "ਸਾਫ਼ ਕਰੋ",
-    latestUpdateTitle: "ਤੁਹਾਡੀ ਦੇਖਭਾਲ ਟੀਮ ਦਾ ਤਾਜ਼ਾ ਸੁਨੇਹਾ",
-    noMessagesYet: "ਜਦੋਂ ਤੁਹਾਡੇ ਡਾਕਟਰ ਜਾਂ ਨਰਸ ਕੋਈ ਸੁਨੇਹਾ ਜਾਂ ਆਵਾਜ਼ ਭੇਜਣਗੇ, ਤਾਂ ਉਹ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇਗਾ।",
     historyTitle: "ਗੱਲਬਾਤ ਦਾ ਰਿਕਾਰਡ",
     historyEmpty: "ਤੁਹਾਡਾ ਭੇਜਿਆ ਹਰ ਅਪਡੇਟ ਅਤੇ ਟੀਮ ਦਾ ਹਰ ਸੁਨੇਹਾ ਇੱਥੇ ਸਮੇਂ ਸਮੇਤ ਦਰਜ ਹੋਵੇਗਾ।",
-    viewHistory: "ਰਿਕਾਰਡ ਦੇਖੋ",
     filterAll: "ਸਾਰੇ",
     filterTeam: "ਦੇਖਭਾਲ ਟੀਮ",
     filterYou: "ਤੁਸੀਂ ਭੇਜਿਆ",

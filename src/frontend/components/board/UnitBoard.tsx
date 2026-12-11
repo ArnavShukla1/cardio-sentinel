@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import type { Patient, RiskLevel } from "@/shared/types";
-import { riskLevel } from "@/shared/risk";
 import {
-  TIER_LABEL,
   WARD_BEDS,
   admitPatient,
   formatPct,
   recentDeltaPct,
   openOrders,
+  unackedAlerts,
+  bandLevel,
+  riskBand,
 } from "@/frontend/lib/api";
 import { Ward3DMap } from "./Ward3DMap";
 import { IsoWardTile } from "./IsoWardTile";
@@ -192,7 +193,7 @@ export function PasteNoteModal({
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
             placeholder="e.g. Anita Desai"
-            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-sm text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
+            className="h-10 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-sm text-[#241a17] focus:border-[#3c241c] focus:outline-none"
           />
         </div>
 
@@ -206,12 +207,12 @@ export function PasteNoteModal({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Paste a free-text admission note to extract features and score MI risk…"
-            className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-3 font-mono text-[11px] text-[#241a17] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
+            className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-3 font-mono text-[11px] text-[#241a17] focus:border-[#3c241c] focus:bg-[#fffbf9] focus:outline-none"
           />
         </div>
 
         {error && (
-          <p className="mb-3 rounded-lg bg-[#fdeceb] px-3 py-2 text-[11px] font-medium text-[#b42318]">
+          <p className="mb-3 rounded-lg bg-[#fdf3e0] px-3 py-2 text-[11px] font-medium text-[#9a5b00]">
             {error}
           </p>
         )}
@@ -227,7 +228,7 @@ export function PasteNoteModal({
           <button
             type="submit"
             disabled={!note.trim() || !bed || submitting}
-            className="h-10 rounded-lg bg-[#8e4a36] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#783c2a] disabled:opacity-45"
+            className="h-10 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#24140f] disabled:opacity-45"
           >
             {submitting ? "Extracting & scoring…" : "Admit & score"}
           </button>
@@ -242,54 +243,49 @@ export function BedTile({
   patient: p,
   side = "west",
   selected = false,
-  isNew = false,
   onSelect,
 }: {
   patient: Patient;
   side?: "west" | "east";
   selected?: boolean;
-  isNew?: boolean;
   onSelect?: (id: string) => void;
 }) {
-  const tier = riskLevel(p.model?.probability);
   const delta = recentDeltaPct(p);
 
+  // Tile colour by score: red from 80%, yellow from 40%, white below. An unacknowledged alert makes it pulse.
+  const band = riskBand(p.model?.probability) ?? "calm";
+  const alerting = unackedAlerts(p).length > 0;
   const surface =
-    tier === "high"
-      ? "bg-[#fff8f7] border-[#e5b3ae]"
-      : tier === "elevated"
-      ? "bg-[#fffbf2] border-[#e5ce98]"
-      : "bg-[#fffbf9] border-[#e4d2ca]";
-  const pctColor =
-    tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
-  const tierTextColor =
-    tier === "high"
-      ? "text-[#b42318]"
-      : tier === "elevated"
-      ? "text-[#9a5b00]"
-      : tier === "low"
-      ? "text-[#275e3e]"
-      : "text-[#6b5852]";
+    band === "urgent"
+      ? "bg-[#f8d3cc] border-[#d77a6d] [--flash:#e8796a]"
+      : band === "watch"
+      ? "bg-[#fbe7bd] border-[#d6ad57] [--flash:#f19a8c]"
+      : "bg-[#fffbf9] border-[#e4d2ca] [--flash:#f19a8c]";
+  const pctColor = band === "urgent" ? "text-[#b42318]" : band === "watch" ? "text-[#7a4600]" : "text-[#241a17]";
 
   return (
     <button
       type="button"
       onClick={() => onSelect?.(p.id)}
       aria-label={`Bed ${p.bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
-      className={`cs-room cs-room--${side} flex w-full flex-col justify-between rounded-md border-[1.5px] px-3 py-2 text-left transition hover:border-[#8e4a36] hover:shadow-sm ${surface} ${
+      className={`cs-room cs-room--${side} flex w-full flex-col justify-between rounded-md border-[1.5px] px-3 py-2 text-left transition hover:border-[#3c241c] hover:shadow-sm ${surface} ${
+        alerting ? "tile-flash" : ""
+      } ${
         selected ? "ring-2 ring-[#3c241c] ring-offset-0" : ""
       }`}
     >
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className="font-mono text-[11px] font-semibold text-[#6b5852]">{p.bed}</span>
-        {p.age != null && (
-          <span className="text-[11px] text-[#6b5852]">
-            {p.age}
-            {p.sex ?? ""}
-          </span>
-        )}
+        <span
+          className="shrink-0 rounded bg-[#3c241c]/10 px-1.5 py-0.5 font-mono text-[12px] font-bold text-[#3c241c]"
+        >
+          {p.bed}
+        </span>
+        <span className="min-w-0 truncate text-[12px] text-[#4a322a]">
+          {p.name && <b className="font-bold text-[#241a17]">{p.name}</b>}
+          {p.name && p.age != null && " · "}
+          {p.age != null && `${p.age}${p.sex ?? ""}`}
+        </span>
         <span className="flex-1" />
-        {isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-[#8e4a36]" title="New update" />}
         {openOrders(p).length > 0 && (
           <span
             className="shrink-0 rounded-full border border-[#e5ce98] bg-white px-1.5 text-[10px] font-bold text-[#9a5b00]"
@@ -299,24 +295,20 @@ export function BedTile({
           </span>
         )}
       </div>
-      <div className="min-w-0">
-        <p className="truncate text-[15px] font-semibold leading-tight text-[#241a17]">{p.name ?? `Bed ${p.bed} patient`}</p>
-        <p className="truncate text-[13px] leading-tight text-[#4a322a]">{p.admissionReason || "Admitted"}</p>
-      </div>
+      <p className={`mt-1.5 line-clamp-2 min-w-0 text-[18px] font-semibold leading-snug tracking-tight text-[#241a17]`}>
+        {p.admissionReason || "Admitted"}
+      </p>
       <div className={`mt-1 flex items-center justify-between gap-2 ${side === "east" ? "flex-row-reverse" : ""}`}>
-        <BedSvg side={side} tier={tier} />
+        <BedSvg side={side} tier={bandLevel(p.model?.probability)} />
         <div className={`flex flex-col leading-tight ${side === "east" ? "items-start" : "items-end"}`}>
           <span className={`font-mono text-2xl font-semibold ${pctColor}`}>
             {formatPct(p.model?.probability)}
           </span>
-          <span className={`mt-1 flex items-center gap-1 font-mono font-medium ${tierTextColor}`}>
-            <span>{tier ? TIER_LABEL[tier] : "Scoring"}</span>
-            {Math.abs(delta) >= 0.5 && (
-              <span className={`font-mono ${delta > 0 ? "text-[#b42318]" : "text-[#275e3e]"}`}>
-                {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
-              </span>
-            )}
-          </span>
+          {Math.abs(delta) >= 0.5 && (
+            <span className={`mt-1 font-mono font-medium ${delta > 0 ? "text-[#9a5b00]" : "text-[#275e3e]"}`}>
+              {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
+            </span>
+          )}
         </div>
       </div>
     </button>
@@ -330,24 +322,24 @@ function IsoCubeIcon({ active }: { active: boolean }) {
         {/* Top sunlit face */}
         <polygon
           points="12,3 20.5,7.8 12,12.6 3.5,7.8"
-          fill="#d98972"
-          stroke="#5c2d20"
+          fill="#d6c2b6"
+          stroke="#241a17"
           strokeWidth="1.35"
           strokeLinejoin="round"
         />
         {/* Left shaded face */}
         <polygon
           points="3.5,7.8 12,12.6 12,21.2 3.5,16.4"
-          fill="#9e543e"
-          stroke="#5c2d20"
+          fill="#6e564d"
+          stroke="#241a17"
           strokeWidth="1.35"
           strokeLinejoin="round"
         />
         {/* Right deep face */}
         <polygon
           points="12,12.6 20.5,7.8 20.5,16.4 12,21.2"
-          fill="#733928"
-          stroke="#5c2d20"
+          fill="#3c241c"
+          stroke="#241a17"
           strokeWidth="1.35"
           strokeLinejoin="round"
         />
@@ -385,13 +377,11 @@ function IsoCubeIcon({ active }: { active: boolean }) {
 export function UnitBoard({
   patients = [],
   selectedId = null,
-  lastSeen = {},
   onSelect,
   onAdmitClick,
 }: {
   patients?: Patient[];
   selectedId?: string | null;
-  lastSeen?: Record<string, string>;
   onSelect?: (id: string) => void;
   onAdmitClick?: (bed: string) => void;
 }) {
@@ -404,7 +394,7 @@ export function UnitBoard({
     if (!p) {
       counts.open++;
     } else {
-      const level = riskLevel(p.model?.probability);
+      const level = bandLevel(p.model?.probability);
       if (level) counts[level]++;
       else counts.unscored++; // admitted, still being scored (or the model service is down): not "Low"
     }
@@ -414,15 +404,15 @@ export function UnitBoard({
     <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#6b5852]">
       <span className="inline-flex items-center gap-1.5">
         <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
-        <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> High
+        <span className="font-mono font-semibold text-[#241a17]">{counts.high}</span> ≥80%
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#b54708]" />
-        <span className="font-mono font-semibold text-[#241a17]">{counts.elevated}</span> Elevated
+        <span className="h-1.5 w-1.5 rounded-full bg-[#d6ad57]" />
+        <span className="font-mono font-semibold text-[#241a17]">{counts.elevated}</span> 40–80%
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className="h-1.5 w-1.5 rounded-full bg-[#275e3e]" />
-        <span className="font-mono font-semibold text-[#241a17]">{counts.low}</span> Low
+        <span className="font-mono font-semibold text-[#241a17]">{counts.low}</span> &lt;40%
       </span>
       {counts.unscored > 0 && <span className="text-[#6b5852]">{counts.unscored} Scoring…</span>}
     </div>
@@ -434,9 +424,9 @@ export function UnitBoard({
       aria-pressed={mode === "3d"}
       title={mode === "3d" ? "Switch to flat ward view" : "Switch to 3D isometric ward view"}
       onClick={() => setMode((m) => (m === "3d" ? "flat" : "3d"))}
-      className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-all active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+      className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-all active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
         mode === "3d"
-          ? "border-[#d8a797] bg-[#fbdad0] text-[#3e1d13] shadow-[0_2.5px_0_#d6a99a] hover:bg-[#f6cbc0] active:shadow-[0_1px_0_#d6a99a]"
+          ? "border-[#cbb6aa] bg-[#ede1d8] text-[#241a17] shadow-[0_2.5px_0_#cbb6aa] hover:bg-[#e5d6cb] active:shadow-[0_1px_0_#cbb6aa]"
           : "border-[#dfcac2] bg-[#fffbf9] text-[#4a322a] shadow-[0_2.5px_0_#e4d2ca] hover:border-[#cbb0a6] hover:bg-[#f5e5df] active:shadow-[0_1px_0_#e4d2ca]"
       }`}
     >
@@ -450,7 +440,6 @@ export function UnitBoard({
       <IsoWardTile
         patients={patients}
         selectedId={selectedId}
-        lastSeen={lastSeen}
         onSelect={onSelect}
         onAdmitClick={onAdmitClick}
         topRightHud={
@@ -468,14 +457,16 @@ export function UnitBoard({
   return (
     <div className="mx-auto flex max-w-5xl min-w-0 flex-col gap-3 p-3 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {cubeToggle}
+        <div className="flex items-center gap-3">
+          {cubeToggle}
+          <h2 className="text-sm font-semibold text-[#241a17]">Ward</h2>
+        </div>
         {riskSummary}
       </div>
 
       <Ward3DMap
         patients={patients}
         selectedId={selectedId}
-        lastSeen={lastSeen}
         onSelect={onSelect}
         onAdmitClick={onAdmitClick}
       />

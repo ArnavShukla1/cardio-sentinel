@@ -169,8 +169,8 @@ export function CareTeamVoiceComposer({
           onClick={() => (rec.state === "recording" ? rec.stop() : rec.start())}
           className={`h-10 shrink-0 rounded-lg px-3.5 text-[11px] font-semibold transition ${
             rec.state === "recording"
-              ? "bg-[#b42318] text-[#fffbf9]"
-              : "border border-[#dfcac2] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
+              ? "bg-[#3c241c] text-[#fffbf9]"
+              : "border border-[#dfcac2] bg-[#fffbf9] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
           }`}
         >
           {rec.state === "recording" ? `Stop (${rec.seconds}s)` : "Record"}
@@ -187,14 +187,14 @@ export function CareTeamVoiceComposer({
                 ? "Record or type a note for the nurse…"
                 : `Record or type in English. The patient gets it in ${LANGUAGE_NAMES[language]}…`
           }
-          className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-2.5 text-sm text-[#241a17] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
+          className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-2.5 text-sm text-[#241a17] focus:border-[#3c241c] focus:bg-[#fffbf9] focus:outline-none"
         />
       </div>
 
       {rec.state === "blocked" && (
-        <p className="mt-2 text-[11px] font-medium text-[#b42318]">Microphone unavailable or blocked. Type the update instead.</p>
+        <p className="mt-2 text-[11px] font-medium text-[#9a5b00]">Microphone unavailable or blocked. Type the update instead.</p>
       )}
-      {error && <p className="mt-2 text-[11px] font-medium text-[#b42318]">{error}</p>}
+      {error && <p className="mt-2 text-[11px] font-medium text-[#9a5b00]">{error}</p>}
 
       {sent && <div className="mt-2 rounded-lg bg-[#edf6f0] px-3 py-2 text-[11px] text-[#2d6344]">{sent}</div>}
 
@@ -202,7 +202,7 @@ export function CareTeamVoiceComposer({
         <button
           type="submit"
           disabled={(to === "nurse" ? !text.trim() : !text.trim() && !wavBase64) || sending || transcribing}
-          className="h-10 rounded-lg bg-[#8e4a36] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#783c2a] disabled:opacity-45"
+          className="h-10 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#24140f] disabled:opacity-45"
         >
           {sending ? "Sending…" : to === "nurse" ? "Send to nurse" : `Send to patient in ${LANGUAGE_NAMES[language]}`}
         </button>

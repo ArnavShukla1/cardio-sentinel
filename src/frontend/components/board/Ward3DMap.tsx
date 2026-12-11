@@ -1,14 +1,14 @@
 "use client";
 
 import type { Patient, RiskLevel } from "@/shared/types";
-import { riskLevel } from "@/shared/risk";
 import {
-  TIER_LABEL,
   WARD_BEDS,
+  bandLevel,
   formatPct,
-  latestActivityIso,
   openOrders,
   recentDeltaPct,
+  riskBand,
+  unackedAlerts,
 } from "@/frontend/lib/api";
 import { PatientAvatar } from "@/frontend/components/PatientAvatar";
 
@@ -259,8 +259,8 @@ function NursesDesk3DSvg({ hasHighRisk }: { hasHighRisk: boolean }) {
       {/* Ground shadow */}
       <polygon points="10,50 42,64 74,50 42,36" fill="rgba(60,36,28,0.11)" />
       {/* Extruded desk front walls */}
-      <polygon points="12,32 42,45 42,60 12,47" fill="#8e4a36" />
-      <polygon points="42,45 72,32 72,47 42,60" fill="#733928" />
+      <polygon points="12,32 42,45 42,60 12,47" fill="#644b42" />
+      <polygon points="42,45 72,32 72,47 42,60" fill="#4a362f" />
       {/* Warm porcelain desk top */}
       <polygon
         points="42,18 74,32 42,46 10,32"
@@ -280,20 +280,20 @@ function NursesDesk3DSvg({ hasHighRisk }: { hasHighRisk: boolean }) {
 export function Ward3DMap({
   patients = [],
   selectedId = null,
-  lastSeen = {},
   onSelect,
   onAdmitClick,
 }: {
   patients?: Patient[];
   selectedId?: string | null;
-  lastSeen?: Record<string, string>;
   onSelect?: (id: string) => void;
   onAdmitClick?: (bed: string) => void;
 }) {
   const byBed = new Map(patients.map((p) => [p.bed, p]));
   const westBeds = WARD_BEDS.filter((b) => b.startsWith("4"));
   const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5"));
-  const hasHighRisk = patients.some((p) => riskLevel(p.model?.probability) === "high");
+  const hasHighRisk = patients.some(
+    (p) => bandLevel(p.model?.probability) === "high" || unackedAlerts(p).length > 0,
+  );
 
   const render3DRoom = (bed: string, side: "west" | "east") => {
     const p = byBed.get(bed);
@@ -305,12 +305,12 @@ export function Ward3DMap({
           type="button"
           onClick={() => onAdmitClick?.(bed)}
           aria-label={`Bed ${bed}, open, click to admit from note`}
-          className="group relative flex min-h-[144px] min-w-0 flex-col justify-between rounded-xl border border-dashed border-[#d7bfb6] bg-[#fffbf9]/70 px-3.5 py-3 text-left text-[#7b6760] shadow-[0_4px_0_#e5d3cb] transition-all duration-200 hover:-translate-y-1 hover:border-[#8e4a36] hover:bg-[#fffbf9] hover:text-[#3e1d13] hover:shadow-[0_7px_0_#dcc5bc,0_14px_24px_rgba(60,36,28,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36]"
+          className="group relative flex min-h-[144px] min-w-0 flex-col justify-between rounded-xl border border-dashed border-[#d7bfb6] bg-[#fffbf9]/70 px-3.5 py-3 text-left text-[#7b6760] shadow-[0_4px_0_#e5d3cb] transition-all duration-200 hover:-translate-y-1 hover:border-[#3c241c] hover:bg-[#fffbf9] hover:text-[#241a17] hover:shadow-[0_7px_0_#dcc5bc,0_14px_24px_rgba(60,36,28,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c]"
         >
           {/* Architectural doorway notch on hallway edge */}
           <span
             aria-hidden="true"
-            className={`absolute top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-full bg-[#e9d7cf] transition-colors group-hover:bg-[#8e4a36]/50 ${
+            className={`absolute top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-full bg-[#e9d7cf] transition-colors group-hover:bg-[#3c241c]/50 ${
               side === "west" ? "-right-[4px]" : "-left-[4px]"
             }`}
           />
@@ -328,7 +328,7 @@ export function Ward3DMap({
             }`}
           >
             <Bed3DSvg side={side} tier={null} empty />
-            <span className="shrink-0 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 py-1.5 text-xs font-semibold text-[#6b5852] transition group-hover:border-[#8e4a36] group-hover:bg-[#fbdad0] group-hover:text-[#3e1d13]">
+            <span className="shrink-0 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 py-1.5 text-xs font-semibold text-[#6b5852] transition group-hover:border-[#3c241c] group-hover:bg-[#ede1d8] group-hover:text-[#241a17]">
               + Admit
             </span>
           </div>
@@ -336,32 +336,22 @@ export function Ward3DMap({
       );
     }
 
-    const tier = riskLevel(p.model?.probability);
+    const tier = bandLevel(p.model?.probability);
+    const band = riskBand(p.model?.probability) ?? "calm";
+    const alerting = unackedAlerts(p).length > 0;
     const delta = recentDeltaPct(p);
-    const lastIso = latestActivityIso(p);
-    const isNew = !!lastIso && (!lastSeen[p.id] || lastIso > lastSeen[p.id]);
     const orders = openOrders(p);
     const selected = selectedId === p.id;
 
     const cardSurface =
-      tier === "high"
-        ? "border-[#e4ada7] bg-[#fff8f7] shadow-[0_5px_0_#e4b9b3,0_10px_20px_rgba(180,35,24,0.08)] hover:shadow-[0_8px_0_#dda8a1,0_18px_28px_rgba(180,35,24,0.14)]"
-        : tier === "elevated"
-        ? "border-[#e4ca90] bg-[#fffcf4] shadow-[0_5px_0_#e2cca0,0_10px_20px_rgba(154,91,0,0.07)] hover:shadow-[0_8px_0_#d8be8a,0_18px_28px_rgba(154,91,0,0.12)]"
-        : tier === "low"
-        ? "border-[#cfe0d5] bg-[#fffbf9] shadow-[0_5px_0_#d5e2da,0_10px_20px_rgba(39,94,62,0.06)] hover:shadow-[0_8px_0_#c6d8cd,0_18px_28px_rgba(39,94,62,0.11)]"
-        : "border-[#e4d2ca] bg-[#fffbf9] shadow-[0_5px_0_#dfd0c9,0_10px_20px_rgba(60,36,28,0.06)] hover:shadow-[0_8px_0_#d3c0b8,0_18px_28px_rgba(60,36,28,0.11)]";
+      band === "urgent"
+        ? "border-[#d77a6d] bg-[#f8d3cc] [--flash:#e8796a] shadow-[0_5px_0_#d79c93,0_10px_20px_rgba(180,35,24,0.08)]"
+        : band === "watch"
+        ? "border-[#d6ad57] bg-[#fbe7bd] [--flash:#f19a8c] shadow-[0_5px_0_#d8b873,0_10px_20px_rgba(154,91,0,0.07)]"
+        : "border-[#e4d2ca] bg-[#fffbf9] [--flash:#f19a8c] shadow-[0_5px_0_#dfd0c9,0_10px_20px_rgba(60,36,28,0.06)]";
 
     const pctColor =
-      tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
-    const tierBadge =
-      tier === "high"
-        ? "border border-[#efc0ba] bg-[#fdeceb] text-[#b42318]"
-        : tier === "elevated"
-        ? "border border-[#ebd49f] bg-[#fdf6e3] text-[#9a5b00]"
-        : tier === "low"
-        ? "border border-[#c7dfd0] bg-[#edf6f0] text-[#275e3e]"
-        : "border border-[#e4d2ca] bg-[#f5e5df] text-[#6b5852]";
+      band === "urgent" ? "text-[#b42318]" : band === "watch" ? "text-[#7a4600]" : "text-[#241a17]";
 
     return (
       <button
@@ -369,14 +359,16 @@ export function Ward3DMap({
         type="button"
         onClick={() => onSelect?.(p.id)}
         aria-label={`Bed ${p.bed}, ${p.name ? `${p.name}, ` : ""}${p.admissionReason || "inpatient"}, MI risk ${formatPct(p.model?.probability)}`}
-        className={`group relative flex min-h-[144px] min-w-0 flex-col justify-between rounded-xl border px-3.5 py-3 text-left transition-all duration-200 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${cardSurface} ${
+        className={`group relative flex min-h-[144px] min-w-0 flex-col justify-between rounded-xl border px-3.5 py-3 text-left transition-all duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${cardSurface} ${
+          alerting ? "tile-flash" : ""
+        } ${
           selected ? "-translate-y-1 ring-2 ring-[#3c241c]" : ""
         }`}
       >
         {/* Architectural doorway opening onto the central corridor */}
         <span
           aria-hidden="true"
-          className={`absolute top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-full bg-[#e6d3cb] transition-colors group-hover:bg-[#8e4a36] ${
+          className={`absolute top-1/2 h-8 w-1.5 -translate-y-1/2 rounded-full bg-[#e6d3cb] transition-colors group-hover:bg-[#3c241c] ${
             side === "west" ? "-right-[4px]" : "-left-[4px]"
           }`}
         />
@@ -389,7 +381,7 @@ export function Ward3DMap({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="truncate text-[15px] font-semibold leading-tight text-[#241a17]">
+              <span className="truncate text-[13px] font-semibold leading-tight text-[#241a17]">
                 {p.name ?? `Bed ${p.bed} patient`}
               </span>
               {p.age != null && (
@@ -399,11 +391,10 @@ export function Ward3DMap({
                 </span>
               )}
             </div>
-            <p className="truncate text-xs text-[#6b5852]">{p.admissionReason || "Admitted"}</p>
+            <p className="truncate text-[15px] font-semibold text-[#241a17]">{p.admissionReason || "Admitted"}</p>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            {isNew && <span className="h-2 w-2 rounded-full bg-[#8e4a36]" title="New update" />}
             {orders.length > 0 && (
               <span
                 className="rounded-full border border-[#e5ce98] bg-[#fffbf9] px-2 py-0.5 text-[10px] font-semibold text-[#9a5b00]"
@@ -431,20 +422,15 @@ export function Ward3DMap({
             <span className={`font-mono text-2xl font-bold tracking-tight sm:text-[28px] ${pctColor}`}>
               {formatPct(p.model?.probability)}
             </span>
-            <div className="mt-1.5 flex items-center gap-1.5">
-              <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${tierBadge}`}>
-                {tier ? TIER_LABEL[tier] : "Scoring"}
+            {Math.abs(delta) >= 0.5 && (
+              <span
+                className={`mt-1.5 font-mono text-xs font-semibold ${
+                  delta > 0 ? "text-[#9a5b00]" : "text-[#275e3e]"
+                }`}
+              >
+                {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
               </span>
-              {Math.abs(delta) >= 0.5 && (
-                <span
-                  className={`font-mono text-xs font-semibold ${
-                    delta > 0 ? "text-[#b42318]" : "text-[#275e3e]"
-                  }`}
-                >
-                  {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
-                </span>
-              )}
-            </div>
+            )}
           </div>
         </div>
       </button>

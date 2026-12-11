@@ -2,14 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import type { Patient, RiskLevel } from "@/shared/types";
-import { riskLevel } from "@/shared/risk";
 import {
-  TIER_LABEL,
   WARD_BEDS,
+  bandLevel,
   formatPct,
-  latestActivityIso,
   openOrders,
   recentDeltaPct,
+  unackedAlerts,
 } from "@/frontend/lib/api";
 import { PatientAvatar } from "@/frontend/components/PatientAvatar";
 
@@ -410,13 +409,13 @@ function IsoHospitalBed({
 }
 
 /** 3D Isometric Nurses Station desk in the central corridor. */
-function IsoNursesStation({ hasHighRisk }: { hasHighRisk: boolean }) {
+function IsoNursesStation({ hasUrgent }: { hasUrgent: boolean }) {
   const x = 18;
   const y = 148;
   return (
     <g>
       <IsoQuad x={x + 2} y={y + 3} z={0.8} dx={76} dy={46} fill="rgba(60,36,28,0.12)" />
-      {/* Terracotta reception desk body */}
+      {/* Warm espresso/walnut reception desk body */}
       <IsoBox
         x={x}
         y={y}
@@ -425,8 +424,8 @@ function IsoNursesStation({ hasHighRisk }: { hasHighRisk: boolean }) {
         dy={44}
         dz={21}
         top="#fffbf9"
-        left="#8e4a36"
-        right="#733928"
+        left="#644b42"
+        right="#4a362f"
         stroke="rgba(60,36,28,0.22)"
       />
       {/* Countertop overhang */}
@@ -448,8 +447,8 @@ function IsoNursesStation({ hasHighRisk }: { hasHighRisk: boolean }) {
         const [bx, by] = iso(x + 62, y + 36, 26);
         return (
           <g>
-            <circle cx={bx} cy={by} r="4.5" fill={hasHighRisk ? "rgba(180,35,24,0.22)" : "rgba(39,94,62,0.2)"} />
-            <circle cx={bx} cy={by} r="2.4" fill={hasHighRisk ? "#b42318" : "#275e3e"} />
+            <circle cx={bx} cy={by} r="4.5" fill={hasUrgent ? "rgba(180,35,24,0.22)" : "rgba(39,94,62,0.2)"} />
+            <circle cx={bx} cy={by} r="2.4" fill={hasUrgent ? "#b42318" : "#275e3e"} />
           </g>
         );
       })()}
@@ -568,14 +567,12 @@ function IsoEchoLab({ bx, by }: { bx: number; by: number }) {
 export function IsoWardTile({
   patients = [],
   selectedId = null,
-  lastSeen = {},
   onSelect,
   onAdmitClick,
   topRightHud,
 }: {
   patients?: Patient[];
   selectedId?: string | null;
-  lastSeen?: Record<string, string>;
   onSelect?: (id: string) => void;
   onAdmitClick?: (bed: string) => void;
   topRightHud?: ReactNode;
@@ -595,7 +592,9 @@ export function IsoWardTile({
   const byBed = new Map(patients.map((p) => [p.bed, p]));
   const westBeds = WARD_BEDS.filter((b) => b.startsWith("4")); // 4A..4D
   const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5")); // 5A..5D
-  const hasHighRisk = patients.some((p) => riskLevel(p.model?.probability) === "high");
+  const hasUrgent = patients.some(
+    (p) => bandLevel(p.model?.probability) === "high" || unackedAlerts(p).length > 0,
+  );
 
   const BAY_W = 122;
   const BAY_START_X = 8;
@@ -611,8 +610,9 @@ export function IsoWardTile({
   const renderRoom3D = (bed: string, wing: "west" | "east", idx: number) => {
     const p = byBed.get(bed);
     const { bx, by } = bayOrigin(wing, idx);
-    const tier = p ? riskLevel(p.model?.probability) : null;
-    const col = tierColors(tier);
+    const tier = p ? bandLevel(p.model?.probability) : null;
+    const alerting = p ? unackedAlerts(p).length > 0 : false;
+    const col = tierColors(alerting ? "high" : tier);
     const isHovered = hoveredBed === bed;
     const isSelected = Boolean(p && selectedId === p.id);
     const lift = isHovered || isSelected ? -5 : 0;
@@ -661,7 +661,7 @@ export function IsoWardTile({
             dx={BAY_W - 9}
             dy={BAY_D - 8}
             fill={p ? col.floor : "rgba(255,251,249,0.72)"}
-            stroke={isHovered || isSelected ? "#8e4a36" : p ? col.floorStroke : "#d8c2b9"}
+            stroke={isHovered || isSelected ? "#3c241c" : p ? col.floorStroke : "#d8c2b9"}
             strokeWidth={isHovered || isSelected ? 2 : 1.1}
             dashed={!p}
           />
@@ -680,7 +680,7 @@ export function IsoWardTile({
           )}
 
           {/* Sculpted 3D isometric hospital bed */}
-          <IsoHospitalBed bx={bx} by={by} tier={tier} empty={!p} />
+          <IsoHospitalBed bx={bx} by={by} tier={alerting ? "high" : tier} empty={!p} />
         </g>
       </g>
     );
@@ -717,15 +717,15 @@ export function IsoWardTile({
           onBlur={() => setHoveredBed((cur) => (cur === bed ? null : cur))}
           aria-label={`Bed ${bed}, open bay, click to admit from note`}
           style={{ left: `${leftPct}%`, top: `${topPct}%` }}
-          className={`group absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border text-left transition-all duration-300 ease-[cubic-bezier(0.34,1.38,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+          className={`group absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border text-left transition-all duration-300 ease-[cubic-bezier(0.34,1.38,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
             isExpanded
-              ? "z-40 scale-105 rounded-2xl border-[#8e4a36] bg-[#fbdad0] px-3.5 py-2 text-[#3e1d13] shadow-[0_12px_28px_rgba(60,36,28,0.16)]"
-              : "z-10 rounded-full border-[#dcc6bd] bg-[#fffbf9]/95 px-2.5 py-1 text-[#6b5852] shadow-[0_3px_10px_rgba(60,36,28,0.08)] hover:border-[#8e4a36]"
+              ? "z-40 scale-105 rounded-2xl border-[#3c241c] bg-[#ede1d8] px-3.5 py-2 text-[#241a17] shadow-[0_12px_28px_rgba(60,36,28,0.16)]"
+              : "z-10 rounded-full border-[#dcc6bd] bg-[#fffbf9]/95 px-2.5 py-1 text-[#6b5852] shadow-[0_3px_10px_rgba(60,36,28,0.08)] hover:border-[#3c241c]"
           }`}
         >
           <div className="flex items-center gap-1.5 whitespace-nowrap">
             <span className="font-mono text-[11px] font-bold">{bed}</span>
-            <span className="text-[11px] font-semibold text-[#8e4a36]">+</span>
+            <span className="text-[11px] font-semibold text-[#3c241c]">+</span>
             <span
               className={`overflow-hidden text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.34,1.38,0.64,1)] ${
                 isExpanded ? "max-w-[140px] opacity-100" : "max-w-0 opacity-0"
@@ -738,32 +738,31 @@ export function IsoWardTile({
       );
     }
 
-    const tier = riskLevel(p.model?.probability);
-    const col = tierColors(tier);
+    const tier = bandLevel(p.model?.probability);
+    const alerting = unackedAlerts(p).length > 0;
+    const col = tierColors(alerting ? "high" : tier);
     const delta = recentDeltaPct(p);
-    const lastIso = latestActivityIso(p);
-    const isNew = !!lastIso && (!lastSeen[p.id] || lastIso > lastSeen[p.id]);
     const orders = openOrders(p).length;
     const pct = formatPct(p.model?.probability);
     const topDriver = p.model?.topDrivers?.[0];
     const nextTest = p.analysis?.nextTest;
 
     const riskDot =
-      tier === "high"
+      alerting || tier === "high"
         ? "bg-[#b42318]"
         : tier === "elevated"
-        ? "bg-[#b55d0c]"
+        ? "bg-[#d6ad57]"
         : tier === "low"
         ? "bg-[#275e3e]"
         : "bg-[#8e6d63]";
-    const tierPill =
-      tier === "high"
-        ? "bg-[#fdeceb] text-[#b42318]"
+    const bandBadge =
+      alerting || tier === "high"
+        ? { cls: "bg-[#fdeceb] text-[#b42318]", text: alerting ? "Alert" : "≥80%" }
         : tier === "elevated"
-        ? "bg-[#fdf6e3] text-[#9a5b00]"
+        ? { cls: "bg-[#fdf6e3] text-[#7a4600]", text: "40–80%" }
         : tier === "low"
-        ? "bg-[#edf6f0] text-[#275e3e]"
-        : "bg-[#f5e5df] text-[#6b5852]";
+        ? { cls: "bg-[#edf6f0] text-[#275e3e]", text: "<40%" }
+        : null;
 
     return (
       <button
@@ -778,9 +777,11 @@ export function IsoWardTile({
         style={{
           left: `${leftPct}%`,
           top: `${topPct}%`,
-          borderColor: isExpanded || isSelected ? "#c89988" : col.pillBorder,
+          borderColor: isExpanded || isSelected ? "#3c241c" : col.pillBorder,
         }}
-        className={`absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border bg-[#fffbf9]/96 text-left backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+        className={`absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border bg-[#fffbf9]/96 text-left backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
+          alerting && !isExpanded ? "[--flash:#f8d3cc] tile-flash" : ""
+        } ${
           isExpanded
             ? "z-40 w-[278px] -translate-y-[58%] rounded-[22px] px-3.5 py-3 shadow-[0_18px_38px_rgba(60,36,28,0.16)]"
             : "z-20 w-[156px] rounded-[18px] px-2 py-1 shadow-[0_4px_12px_rgba(60,36,28,0.10)]"
@@ -856,15 +857,15 @@ export function IsoWardTile({
             )}
             <div className="flex items-center justify-between gap-2 border-t border-[#efe0d9] pt-1.5">
               <div className="flex items-center gap-1.5">
-                {tier && (
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${tierPill}`}>
-                    {TIER_LABEL[tier]}
+                {bandBadge && (
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${bandBadge.cls}`}>
+                    {bandBadge.text}
                   </span>
                 )}
                 {Math.abs(delta) >= 0.5 && (
                   <span
                     className={`font-mono text-[10px] font-semibold ${
-                      delta > 0 ? "text-[#b42318]" : "text-[#275e3e]"
+                      delta > 0 ? "text-[#9a5b00]" : "text-[#275e3e]"
                     }`}
                   >
                     {delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`}
@@ -875,9 +876,8 @@ export function IsoWardTile({
                     {orders} test{orders > 1 ? "s" : ""}
                   </span>
                 )}
-                {isNew && <span className="h-1.5 w-1.5 rounded-full bg-[#8e4a36]" title="New update" />}
               </div>
-              <span className="text-[10.5px] font-semibold text-[#8e4a36]">Open chart →</span>
+              <span className="text-[10.5px] font-semibold text-[#3c241c]">Open chart →</span>
             </div>
           </div>
         </div>
@@ -930,7 +930,7 @@ export function IsoWardTile({
                 ? "rgba(255,251,249,0.72)"
                 : col.floor
             }
-            stroke={isHovered ? "#8e4a36" : room.empty ? "#d8c2b9" : col.floorStroke}
+            stroke={isHovered ? "#3c241c" : room.empty ? "#d8c2b9" : col.floorStroke}
             strokeWidth={isHovered ? 2 : 1.1}
             dashed={Boolean(room.empty)}
           />
@@ -983,7 +983,7 @@ export function IsoWardTile({
           top: `${topPct}%`,
           borderColor: isExpanded ? "#c89988" : room.empty ? "#dcc6bd" : col.pillBorder,
         }}
-        className={`absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border bg-[#fffbf9]/96 text-left backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+        className={`absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden border bg-[#fffbf9]/96 text-left backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.36,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
           isExpanded
             ? "z-40 w-[268px] -translate-y-[58%] rounded-[22px] px-3.5 py-2.5 shadow-[0_18px_38px_rgba(60,36,28,0.16)]"
             : room.patientName
@@ -1077,7 +1077,7 @@ export function IsoWardTile({
                 }}
                 className={`h-7 w-9 rounded-lg font-mono text-[11px] font-bold transition ${
                   active
-                    ? "bg-[#8e4a36] text-[#fffbf9]"
+                    ? "bg-[#3c241c] text-[#fffbf9]"
                     : "text-[#6b5852] hover:bg-[#f5e5df] hover:text-[#241a17]"
                 }`}
               >
@@ -1111,7 +1111,7 @@ export function IsoWardTile({
               setHoveredBed(null);
               setFloor(1);
             }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#d8a797] bg-[#fbdad0] px-3 text-xs font-semibold text-[#3e1d13] transition hover:bg-[#f6cbc0]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#cbb6aa] bg-[#ede1d8] px-3 text-xs font-semibold text-[#241a17] transition hover:bg-[#e5d6cb]"
           >
             ← Back to Floor 1
           </button>
@@ -1192,7 +1192,7 @@ export function IsoWardTile({
           {floor === 1 && (
             <>
               {westBeds.map((bed, idx) => renderRoom3D(bed, "west", idx))}
-              <IsoNursesStation hasHighRisk={hasHighRisk} />
+              <IsoNursesStation hasUrgent={hasUrgent} />
               {eastBeds.map((bed, idx) => renderRoom3D(bed, "east", idx))}
             </>
           )}
@@ -1203,7 +1203,7 @@ export function IsoWardTile({
               {/* Floor 2 Central Island Telemetry Hub */}
               <g>
                 <IsoQuad x={182} y={148} z={0.8} dx={138} dy={46} fill="rgba(60,36,28,0.11)" />
-                <IsoBox x={180} y={146} z={0.8} dx={134} dy={44} dz={20} top="#fffbf9" left="#8e4a36" right="#733928" />
+                <IsoBox x={180} y={146} z={0.8} dx={134} dy={44} dz={20} top="#fffbf9" left="#644b42" right="#4a362f" />
                 <IsoBox x={178} y={144} z={20.8} dx={138} dy={48} dz={3} top="#fffbf9" left="#eddcd5" right="#dfc8bf" />
                 {[196, 236, 276].map((mx) => (
                   <IsoBox key={mx} x={mx} y={158} z={23.8} dx={16} dy={10} dz={10} top="#4a322a" left="#241a17" right="#3c241c" />
@@ -1245,7 +1245,7 @@ export function IsoWardTile({
                   </text>
                 </g>
                 <IsoQuad x={386} y={154} z={0.8} dx={84} dy={44} fill="rgba(60,36,28,0.10)" />
-                <IsoBox x={384} y={152} z={0.8} dx={80} dy={42} dz={20} top="#fffbf9" left="#8e4a36" right="#733928" />
+                <IsoBox x={384} y={152} z={0.8} dx={80} dy={42} dz={20} top="#fffbf9" left="#644b42" right="#4a362f" />
                 <IsoBox x={382} y={150} z={20.8} dx={84} dy={46} dz={3} top="#fffbf9" left="#eddcd5" right="#dfc8bf" />
                 <IsoBox x={408} y={162} z={23.8} dx={18} dy={10} dz={10} top="#4a322a" left="#241a17" right="#3c241c" />
               </g>

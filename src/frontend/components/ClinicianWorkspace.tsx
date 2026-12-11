@@ -74,14 +74,14 @@ export function ClinicianWorkspace() {
                   selectPatient(null);
                 }}
                 className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${
-                  view === v && !selected ? "bg-[#fbdad0] text-[#3e1d13]" : "text-[#6b5852] hover:text-[#241a17]"
+                  view === v && !selected ? "bg-[#fffbf9] text-[#241a17] shadow-sm" : "text-[#6b5852] hover:text-[#241a17]"
                 }`}
               >
                 {v === "ward" ? "Ward" : "Queue"}
               </button>
             ))}
           </div>
-          {error && <span className="text-[11px] font-medium text-[#b42318]">{error}</span>}
+          {error && <span className="text-[11px] font-medium text-[#9a5b00]">{error}</span>}
           <Link
             href="/nurse"
             className="inline-flex h-10 items-center rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3.5 text-sm font-semibold text-[#3c241c] hover:bg-[#f5e5df]"
@@ -100,7 +100,7 @@ export function ClinicianWorkspace() {
             type="button"
             disabled={openBeds.length === 0}
             onClick={() => openBeds[0] && setPasteBed(openBeds[0])}
-            className="h-9 whitespace-nowrap rounded-lg bg-[#8e4a36] px-3.5 text-[11px] font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] disabled:opacity-45 sm:h-10 sm:px-4 sm:text-sm"
+            className="h-9 whitespace-nowrap rounded-lg bg-[#3c241c] px-3.5 text-[11px] font-semibold text-[#fffbf9] transition hover:bg-[#24140f] disabled:opacity-45 sm:h-10 sm:px-4 sm:text-sm"
           >
             + Admit note
           </button>
@@ -121,7 +121,6 @@ export function ClinicianWorkspace() {
             <UnitBoard
               patients={patients}
               selectedId={selectedId}
-              lastSeen={lastSeen}
               onSelect={(id) => selectPatient(id)}
               onAdmitClick={(bed) => setPasteBed(bed)}
             />
@@ -129,7 +128,6 @@ export function ClinicianWorkspace() {
         ) : (
           <RiskQueue
             patients={patients}
-            lastSeen={lastSeen}
             onSelect={(id) => selectPatient(id)}
           />
         )}
@@ -139,10 +137,7 @@ export function ClinicianWorkspace() {
         <PasteNoteModal
           openBeds={openBeds}
           initialBed={pasteBed}
-          onAdmitted={(p) => {
-            void refresh();
-            selectPatient(p.id);
-          }}
+          onAdmitted={() => void refresh()}
           onClose={() => setPasteBed(null)}
         />
       )}
