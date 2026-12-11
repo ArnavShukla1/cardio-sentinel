@@ -4,11 +4,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import type { Alert, Patient } from "@/shared/types";
-import { ALERT_THRESHOLD } from "@/shared/risk";
 import {
   WARD_BEDS,
   acknowledgePatientAlerts,
-  formatPct,
   latestActivityIso,
   readLastSeen,
   unackedAlerts,
@@ -195,11 +193,6 @@ export function ClinicianWorkspace() {
             CS
           </span>
           <span className="truncate text-[15px] font-semibold text-[#241a17]">Cardio Sentinel</span>
-          <span className="hidden text-sm text-[#6b5852] sm:inline">Ward 4/5</span>
-          <span className="hidden h-4 w-px bg-[#dfcac2] md:inline-block" />
-          <span className="hidden font-mono text-xs text-[#6b5852] md:inline">
-            Alert ≥ {formatPct(ALERT_THRESHOLD)}
-          </span>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">

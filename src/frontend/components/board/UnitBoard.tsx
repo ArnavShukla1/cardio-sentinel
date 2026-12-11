@@ -240,7 +240,6 @@ export function UnitBoard({
   const eastBeds = WARD_BEDS.filter((b) => b.startsWith("5"));
 
   const counts = { high: 0, elevated: 0, low: 0, unscored: 0, open: 0 };
-  let openAlertCount = 0;
   for (const bed of WARD_BEDS) {
     const p = byBed.get(bed);
     if (!p) {
@@ -249,10 +248,8 @@ export function UnitBoard({
       const level = riskLevel(p.model?.probability);
       if (level) counts[level]++;
       else counts.unscored++; // admitted, still being scored (or the model service is down): not "Low"
-      openAlertCount += unackedAlerts(p).length;
     }
   }
-  const firstOpen = WARD_BEDS.find((b) => !byBed.has(b));
 
   const renderRoom = (bed: string, side: "west" | "east") => {
     const p = byBed.get(bed);
@@ -373,8 +370,7 @@ export function UnitBoard({
 
   return (
     <div className="flex min-w-0 flex-col gap-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[15px] font-semibold tracking-tight text-[#241a17]">Ward 4/5</h2>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#6b5852]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
@@ -402,41 +398,11 @@ export function UnitBoard({
       >
         <div className="grid min-w-0 grid-rows-4 gap-2">{westBeds.map((b) => renderRoom(b, "west"))}</div>
 
-        <div aria-hidden="true" className="relative flex flex-col items-center justify-between py-3">
-          <div className="z-10 flex flex-col items-center gap-1 rounded border border-[#e4cfc7] bg-[#fffbf9] px-1 py-1.5 text-[8px] font-semibold tracking-wider text-[#6b5852] @[480px]:text-[9px]">
-            <span className={`h-1.5 w-1.5 rounded-full ${openAlertCount > 0 ? "bg-[#b42318]" : "bg-[#275e3e]"}`} />
-            <span>NURSES</span>
-          </div>
-          <span className="select-none text-[9px] font-medium tracking-[0.2em] text-[#9b847c] [writing-mode:vertical-rl] rotate-180 @[480px]:text-[10px]">
-            HALLWAY
-          </span>
-          <span />
-        </div>
+        <div aria-hidden="true" />
 
         <div className="grid min-w-0 grid-rows-4 gap-2">{eastBeds.map((b) => renderRoom(b, "east"))}</div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-        {openAlertCount > 0 ? (
-          <span className="text-xs font-semibold text-[#b42318]">
-            {openAlertCount} unacknowledged alert{openAlertCount > 1 ? "s" : ""}
-          </span>
-        ) : (
-          <span className="text-xs font-medium text-[#6b5852]">
-            {WARD_BEDS.length - counts.open}/{WARD_BEDS.length} beds occupied
-          </span>
-        )}
-
-        {firstOpen && (
-          <button
-            type="button"
-            onClick={() => onAdmitClick?.(firstOpen)}
-            className="h-9 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-3 text-xs font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
-          >
-            + Admit to {firstOpen}
-          </button>
-        )}
-      </div>
     </div>
   );
 }
