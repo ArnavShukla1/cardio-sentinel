@@ -1,4 +1,3 @@
-import { CohereError } from "cohere-ai";
 import type { Analysis, CitedText, Driver, Patient } from "@/shared/types";
 import { generateCited } from "./generate";
 import { retrieve } from "./retrieve";
@@ -12,21 +11,32 @@ export function patientFacts(p: Patient): string {
   return [
     `Patient: ${p.age ?? "unknown age"}, ${p.sex ?? "sex unknown"}. Admitted for: ${p.admissionReason || "not stated"}.`,
     `Findings pushing the MI model's estimate up:\n${list(drivers.filter((d) => d.shap > 0))}`,
-    `Findings pushing it down:\n${list(drivers.filter((d) => d.shap <= 0))}`,
+    `Findings pushing it down:\n${list(drivers.filter((d) => d.shap < 0))}`,
     `Extracted data: ${JSON.stringify(p.features)}`,
   ].join("\n\n");
 }
 
 const PATIENT_DOC = "patient";
 
+/** Share of the line's characters inside a cited span (patient record or guideline). */
+export function citedShare(l: CitedText): number {
+  const covered = new Array<boolean>(l.text.length).fill(false);
+  for (const c of l.citations) {
+    const at = c.text ? l.text.indexOf(c.text) : -1;
+    for (let i = at; at >= 0 && i < at + c.text.length; i++) covered[i] = true;
+  }
+  return l.text.length ? covered.filter(Boolean).length / l.text.length : 0;
+}
+
 /**
- * Keeps lines that cite at least one guideline passage, without their patient-record citations.
- * A line citing only the patient record, or nothing, is not guideline-backed: dropped.
+ * Keeps a line only if it cites a guideline passage and cited spans cover most of it, so an uncited
+ * claim can't ride along on one cited phrase. Patient-record spans count toward coverage (they are
+ * grounded facts) but are not shown as citations.
  */
-export function guidelineBacked(lines: CitedText[]): CitedText[] {
+export function guidelineBacked(lines: CitedText[], minShare = 0.6): CitedText[] {
   return lines
-    .map((l) => ({ ...l, citations: l.citations.filter((c) => c.sourceId !== PATIENT_DOC) }))
-    .filter((l) => l.citations.length > 0);
+    .filter((l) => l.citations.some((c) => c.sourceId !== PATIENT_DOC) && citedShare(l) >= minShare)
+    .map((l) => ({ ...l, citations: l.citations.filter((c) => c.sourceId !== PATIENT_DOC) }));
 }
 
 const RULES = `Use only the patient record and the guideline documents. Write 3 to 5 points about this patient.
@@ -43,17 +53,14 @@ export async function analyze(p: Patient): Promise<Analysis> {
   const record = { id: PATIENT_DOC, source: "Patient record", url: "", audience: "clinician" as const, page: 0, section: "", text: patientFacts(p) };
   const findings = (p.model?.topDrivers ?? []).map(driverText).join("; ");
   const section = async (query: string, ask: string): Promise<CitedText[]> => {
-    const docs = await retrieve(query);
-    // command-a-plus is flaky here: some answers fail with 422 or time out, about half come back with no
-    // citations at all. Retry any of these, up to 3 tries; then the section is empty rather than failing the others.
-    // ponytail: ~12% of sections still come back empty at 3 tries; another chat model is the real fix.
-    for (let attempt = 0; attempt < 3; attempt++) {
+    // Any failure (422, timeout, network) is retried once, then this section is empty and the others
+    // still show. An answer with nothing guideline-backed is not retried: empty is the honest result
+    // when the index doesn't cover the question, and resampling until something cites invites weak citations.
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const lines = guidelineBacked(await generateCited(`${ask}\n${RULES}`, [record, ...docs]));
-        if (lines.length) return lines;
+        return guidelineBacked(await generateCited(`${ask}\n${RULES}`, [record, ...(await retrieve(query))]));
       } catch (e) {
-        // statusCode is undefined on a timeout
-        if (!(e instanceof CohereError && (e.statusCode === 422 || e.statusCode === undefined))) throw e;
+        console.error(`analyze ${p.id}: section failed (attempt ${attempt + 1}): ${e instanceof Error ? e.message.split("\n")[0] : e}`);
       }
     }
     return [];
@@ -69,7 +76,7 @@ export async function analyze(p: Patient): Promise<Analysis> {
     ),
     section(
       `Initial management of suspected acute coronary syndrome or myocardial infarction: invasive strategy, antiplatelet therapy, monitoring. ${findings}`,
-      "What are the recommended next actions for this patient now? STEMI-only treatments (primary PCI timelines, fibrinolysis) apply only if the record shows ST elevation.",
+      "What are the recommended next actions for this patient now? STEMI-pathway treatments (primary PCI timelines, fibrinolysis) apply only if the record shows ST elevation or a STEMI equivalent such as new LBBB.",
     ),
   ]);
   return { whyMi, whyNotMi, nextTest: null, actions, generatedAt: new Date().toISOString() };

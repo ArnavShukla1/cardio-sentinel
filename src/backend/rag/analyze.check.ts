@@ -23,11 +23,14 @@ assert.match(facts, /down:\n- chest pain: not measured\n/); // null value is nam
 assert.match(facts, /"troponin_ng_l":342/); // features passed through generically
 assert.match(patientFacts({ ...p, model: null }), /up:\n- none/);
 
-const cite = (sourceId: string) => ({ text: "", sourceId, source: "", passage: "" });
+const cite = (sourceId: string, text: string) => ({ text, sourceId, source: "", passage: "" });
+const line = (text: string, ...citations: ReturnType<typeof cite>[]) => ({ text, citations });
 const kept = guidelineBacked([
-  { text: "Both", citations: [cite("patient"), cite("stemi-2019#3")] },
-  { text: "Patient only", citations: [cite("patient")] },
-  { text: "Uncited", citations: [] },
+  line("Troponin rose from 185 to 342 ng/L, a rise above the 99th percentile", cite("patient", "Troponin rose from 185 to 342 ng/L"), cite("stemi-2019#3", "a rise above the 99th percentile")),
+  line("Troponin rose from 185 to 342 ng/L", cite("patient", "Troponin rose from 185 to 342 ng/L")), // patient only
+  line("STEMI management confirms ECG changes and troponin define acute MI", cite("stemi-2019#1", "STEMI management")), // one cited phrase
+  line("Uncited claim"),
 ]);
-assert.deepEqual(kept.map((l) => [l.text, l.citations.map((c) => c.sourceId)]), [["Both", ["stemi-2019#3"]]]);
+assert.deepEqual(kept.map((l) => [l.text.slice(0, 13), l.citations.map((c) => c.sourceId)]), [["Troponin rose", ["stemi-2019#3"]]]);
+assert.equal(patientFacts({ ...p, model: { ...p.model!, topDrivers: [{ feature: "x", value: 1, shap: 0 }] } }).includes("- x"), false); // zero SHAP listed nowhere
 console.log("analyze.check ok");
