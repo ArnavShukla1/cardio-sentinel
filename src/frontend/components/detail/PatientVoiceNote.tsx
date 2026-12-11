@@ -60,7 +60,7 @@ export function PatientVoiceNote({ patientId, report: r, featured = false }: { p
     ) : null;
 
   return (
-    <div className={featured ? "rounded-xl border border-[#c9d8ec] bg-[#f6f9fd] p-3.5" : "rounded-lg bg-[#fdf5f1] px-3 py-2"}>
+    <div className={featured ? "rounded-xl border border-[#c9d8ec] bg-[#f6f9fd] p-3.5" : "rounded-lg bg-[#faf8f4] px-3 py-2"}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#6b5852]">
         <b className={featured ? "text-sm text-[#241a17]" : "text-[#4a322a]"}>{featured ? "Patient's latest message" : "Patient"}</b>
         <span>
@@ -72,7 +72,7 @@ export function PatientVoiceNote({ patientId, report: r, featured = false }: { p
             <button
               type="button"
               onClick={() => setListening((v) => !v)}
-              className="h-7 rounded-md border border-[#dfcac2] bg-[#fffbf9] px-2 font-semibold text-[#3c241c] hover:bg-[#f5e5df]"
+              className="h-7 rounded-md border border-[#d8d1c5] bg-[#fffefb] px-2 font-semibold text-[#3c241c] hover:bg-[#efebe3]"
             >
               {listening ? "Hide audio" : "▶ Listen"}
             </button>
@@ -82,7 +82,7 @@ export function PatientVoiceNote({ patientId, report: r, featured = false }: { p
             value={lang}
             onChange={(e) => void pick(e.target.value)}
             disabled={processing}
-            className="h-7 rounded-md border border-[#dfcac2] bg-[#fffbf9] px-1.5 font-medium text-[#3c241c]"
+            className="h-7 rounded-md border border-[#d8d1c5] bg-[#fffefb] px-1.5 font-medium text-[#3c241c]"
           >
             {VOICE_LANGUAGES.map((l) => (
               <option key={l} value={l}>

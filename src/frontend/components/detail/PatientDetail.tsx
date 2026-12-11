@@ -18,6 +18,7 @@ import {
 import { RiskChart } from "./RiskChart";
 import { CareTeamVoiceComposer } from "./CareTeamVoiceComposer";
 import { OrderTests } from "./OrderTests";
+import { PatientAvatar } from "@/frontend/components/PatientAvatar";
 import { PatientVoiceNote } from "./PatientVoiceNote";
 
 type Tab = "patient" | "timeline";
@@ -25,7 +26,7 @@ type Tab = "patient" | "timeline";
 function Loading({ label }: { label: string }) {
   return (
     <p className="flex items-center gap-2 text-xs text-[#6b5852]" role="status">
-      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#dfcac2] border-t-[#6b5852]" aria-hidden />
+      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#d8d1c5] border-t-[#6b5852]" aria-hidden />
       {label}
     </p>
   );
@@ -95,35 +96,36 @@ function DetailBody({
     colour === "high" ? "text-[#b42318]" : colour === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
   const pillTone =
     colour === "high"
-      ? "bg-[#b42318] text-[#fffbf9]"
+      ? "bg-[#b42318] text-[#fffefb]"
       : colour === "elevated"
-      ? "bg-[#b86e00] text-[#fffbf9]"
+      ? "bg-[#b86e00] text-[#fffefb]"
       : "bg-[#edf6f0] text-[#2d6344]";
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col bg-[#fdf5f1]">
+    <div className="relative flex h-full min-h-0 flex-col bg-[#faf8f4]">
       {/* Calm Patient Header */}
-      <header className={`flex flex-wrap items-center justify-between gap-4 border-b border-[#e8d6cf] border-t-4 bg-[#fffbf9] px-6 py-3.5 ${topBorder}`}>
+      <header className={`flex flex-wrap items-center justify-between gap-4 border-b border-[#e3ddd3] border-t-4 bg-[#fffefb] px-6 py-3.5 ${topBorder}`}>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             {onBack ? (
               <button
                 type="button"
                 onClick={onBack}
-                className="rounded-md px-1.5 py-1 text-sm font-semibold text-[#6b5852] hover:bg-[#f5e5df] hover:text-[#241a17]"
+                className="rounded-md px-1.5 py-1 text-sm font-semibold text-[#6b5852] hover:bg-[#efebe3] hover:text-[#241a17]"
               >
                 ← Back
               </button>
             ) : (
               <Link
                 href="/"
-                className="rounded-md px-1.5 py-1 text-sm font-semibold text-[#6b5852] hover:bg-[#f5e5df] hover:text-[#241a17]"
+                className="rounded-md px-1.5 py-1 text-sm font-semibold text-[#6b5852] hover:bg-[#efebe3] hover:text-[#241a17]"
               >
                 ← Ward board
               </Link>
             )}
-            <span className="h-4 w-px bg-[#e8d6cf]" />
-            <span className="rounded bg-[#3c241c] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#fffbf9]">
+            <span className="h-4 w-px bg-[#e3ddd3]" />
+            <PatientAvatar name={p.name} sex={p.sex} age={p.age} size={40} />
+            <span className="rounded bg-[#3c241c] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#fffefb]">
               Bed {p.bed}
             </span>
             <h1 className="text-lg font-semibold text-[#241a17]">{patientTitle(p)}</h1>
@@ -145,7 +147,7 @@ function DetailBody({
                 {TIER_LABEL[tier]}
               </span>
             ) : (
-              <span className="rounded-full bg-[#f5e5df] px-2.5 py-0.5 text-[11px] font-medium text-[#6b5852]">
+              <span className="rounded-full bg-[#efebe3] px-2.5 py-0.5 text-[11px] font-medium text-[#6b5852]">
                 Unscored
               </span>
             )}
@@ -159,7 +161,7 @@ function DetailBody({
       </header>
 
       {/* Clean Underline Tabs */}
-      <div className="flex items-center justify-between border-b border-[#e8d6cf] bg-[#fffbf9] px-6">
+      <div className="flex items-center justify-between border-b border-[#e3ddd3] bg-[#fffefb] px-6">
         <div className="flex gap-5" role="tablist" aria-label="Patient sections">
           {(
             [
@@ -192,7 +194,7 @@ function DetailBody({
             {latestReport && <PatientVoiceNote key={latestReport.id} patientId={p.id} report={latestReport} featured />}
 
             {/* 1. Why: the model's own top drivers for this score */}
-            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
+            <section className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">
                 Why the risk is {tier ? TIER_LABEL[tier].toLowerCase() : "not scored yet"}
               </h2>
@@ -211,7 +213,7 @@ function DetailBody({
                               <span className="text-[#6b5852]"> {String(d.value)}</span>
                             )}
                           </span>
-                          <span className="relative h-2 rounded bg-[#f5e5df]">
+                          <span className="relative h-2 rounded bg-[#efebe3]">
                             <span className="absolute -bottom-0.5 -top-0.5 left-1/2 w-px bg-[#b89a90]" />
                             <span
                               className={`absolute bottom-0 top-0 rounded ${positive ? "bg-[#3c241c]" : "bg-[#2d66a3]"}`}
@@ -247,16 +249,16 @@ function DetailBody({
             </section>
 
             {/* 2. What to do: guideline-cited actions from the reasoning pipeline */}
-            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
+            <section className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-4">
               <h2 className="mb-2 text-sm font-semibold text-[#241a17]">Recommended actions</h2>
               <CitedBullets items={panel("actions")} onCite={setCite} />
               {p.model && riskLevel(p.model.probability) !== "low" && p.treatmentPlan == null && (
-                <div className="mt-3 border-t border-dashed border-[#e8d6cf] pt-3">
+                <div className="mt-3 border-t border-dashed border-[#e3ddd3] pt-3">
                   <Loading label="Finding guideline treatment options…" />
                 </div>
               )}
               {!!p.treatmentPlan?.length && (
-                <div className="mt-3 border-t border-dashed border-[#e8d6cf] pt-3">
+                <div className="mt-3 border-t border-dashed border-[#e3ddd3] pt-3">
                   <h3 className="text-sm font-semibold text-[#241a17]">Treatment options</h3>
                   <p className="mb-2 text-xs text-[#6b5852]">{TREATMENT_PLAN_HEADER}</p>
                   <ul className="list-disc space-y-2 pl-4 text-sm leading-snug text-[#3c241c]">
@@ -287,7 +289,7 @@ function DetailBody({
             <div className="grid gap-3 xl:grid-cols-2">
               <OrderTests patient={p} />
 
-              <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-3.5">
+              <section className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-3.5">
                 <h2 className="mb-2 text-sm font-semibold text-[#241a17]">Voice note to patient</h2>
                 <CareTeamVoiceComposer patientId={p.id} bed={p.bed} patientLanguage={p.language} />
               </section>
@@ -298,7 +300,7 @@ function DetailBody({
         {tab === "timeline" && (
           <>
             <div className="grid gap-4 lg:grid-cols-2">
-            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
+            <section className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">Clinical timeline</h2>
               {events.length === 0 ? (
                 <p className="text-sm text-[#6b5852]">No timeline events recorded yet.</p>
@@ -309,7 +311,7 @@ function DetailBody({
                       <span className="w-12 shrink-0 font-mono text-[11px] text-[#6b5852]">
                         {formatClock(e.availableAt)}
                       </span>
-                      <span className="rounded bg-[#f5e5df] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#6b5852]">
+                      <span className="rounded bg-[#efebe3] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#6b5852]">
                         {e.kind.replace("_", " ")}
                       </span>
                       <span className="flex-1 text-[#3c241c]">
@@ -321,25 +323,25 @@ function DetailBody({
               )}
             </section>
 
-              <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
+              <section className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-4">
                 <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">Risk trend</h2>
                 <RiskChart history={p.riskHistory} />
               </section>
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
+              <section className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-4">
                 <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">Admission note</h2>
                 <p className="max-h-72 overflow-auto whitespace-pre-wrap text-sm leading-relaxed text-[#3c241c]">
                   {p.note || "No note recorded."}
                 </p>
               </section>
-            <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-4">
+            <section className="rounded-xl border border-[#e3ddd3] bg-[#fffefb] p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-[#241a17]">Missing / imputed fields</h2>
               {p.model?.imputedFields.length ? (
                 <div className="flex flex-wrap gap-1.5">
                   {p.model.imputedFields.map((f) => (
-                    <span key={f} className="rounded-full border border-[#e8d6cf] bg-[#fdf5f1] px-2.5 py-0.5 text-[11px] text-[#6b5852]">
+                    <span key={f} className="rounded-full border border-[#e3ddd3] bg-[#faf8f4] px-2.5 py-0.5 text-[11px] text-[#6b5852]">
                       {f}
                     </span>
                   ))}
@@ -356,15 +358,15 @@ function DetailBody({
       {cite && (
         <aside
           aria-label="Guideline passage"
-          className="absolute bottom-0 right-0 top-0 z-20 w-full max-w-sm overflow-auto border-l border-[#e8d6cf] bg-[#fffbf9] p-5 shadow-xl"
+          className="absolute bottom-0 right-0 top-0 z-20 w-full max-w-sm overflow-auto border-l border-[#e3ddd3] bg-[#fffefb] p-5 shadow-xl"
         >
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-[#241a17]">{cite.source}</h3>
-            <button type="button" onClick={() => setCite(null)} aria-label="Close passage" className="rounded-md px-2 py-1 text-[#6b5852] hover:bg-[#f5e5df]">
+            <button type="button" onClick={() => setCite(null)} aria-label="Close passage" className="rounded-md px-2 py-1 text-[#6b5852] hover:bg-[#efebe3]">
               ✕
             </button>
           </div>
-          <blockquote className="my-3 border-l-2 border-[#3c241c] bg-[#fdf5f1] px-3.5 py-3 text-sm leading-relaxed text-[#3c241c]">
+          <blockquote className="my-3 border-l-2 border-[#3c241c] bg-[#faf8f4] px-3.5 py-3 text-sm leading-relaxed text-[#3c241c]">
             {cite.text || cite.passage}
           </blockquote>
           {cite.text && cite.passage && cite.passage !== cite.text && (

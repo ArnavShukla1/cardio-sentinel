@@ -97,7 +97,7 @@ export function CareTeamVoiceComposer({
   return (
     <form onSubmit={handleSend} aria-label={`Voice note to Bed ${bed}`}>
       {/* One-line field that grows with the text: Record stays top-left, Send bottom-right */}
-      <div className="flex items-end gap-1.5 rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-1.5 focus-within:border-[#3c241c] focus-within:bg-[#fffbf9]">
+      <div className="flex items-end gap-1.5 rounded-lg border border-[#d8d1c5] bg-[#f8f5ef] p-1.5 focus-within:border-[#3c241c] focus-within:bg-[#fffefb]">
         <button
           type="button"
           onClick={() => (rec.state === "recording" ? rec.stop() : rec.start())}
@@ -105,8 +105,8 @@ export function CareTeamVoiceComposer({
           title={rec.state === "recording" ? `Stop (${rec.seconds}s)` : "Record"}
           className={`grid h-8 w-8 shrink-0 self-start place-items-center rounded-md transition [&_svg]:h-4 [&_svg]:w-4 ${
             rec.state === "recording"
-              ? "bg-[#3c241c] text-[#fffbf9]"
-              : "border border-[#dfcac2] bg-[#fffbf9] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
+              ? "bg-[#3c241c] text-[#fffefb]"
+              : "border border-[#d8d1c5] bg-[#fffefb] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
           }`}
         >
           {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
@@ -123,7 +123,7 @@ export function CareTeamVoiceComposer({
           disabled={(!text.trim() && !wavBase64) || sending || transcribing}
           aria-label={sending ? "Sending" : "Send"}
           title="Send"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#3c241c] text-[#fffbf9] hover:bg-[#24140f] disabled:opacity-45 [&_svg]:h-4 [&_svg]:w-4"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#3c241c] text-[#fffefb] hover:bg-[#24140f] disabled:opacity-45 [&_svg]:h-4 [&_svg]:w-4"
         >
           <SendIcon />
         </button>

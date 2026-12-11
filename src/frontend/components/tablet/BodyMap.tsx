@@ -48,7 +48,7 @@ export function BodyMap({
       <div
         role="group"
         aria-label="Interactive front and back anatomical body map"
-        className="relative aspect-square w-full max-w-[480px] overflow-hidden rounded-2xl border border-[#e8d6cf] bg-white select-none"
+        className="relative aspect-square w-full max-w-[480px] overflow-hidden rounded-2xl border border-[#e3ddd3] bg-white select-none"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -60,10 +60,10 @@ export function BodyMap({
           draggable={false}
         />
 
-        <span className="pointer-events-none absolute bottom-3 left-[29.4%] -translate-x-1/2 rounded-full border border-[#e8d6cf] bg-[#fffbf9]/95 px-3 py-1 text-sm font-medium text-[#5c433a]">
+        <span className="pointer-events-none absolute bottom-3 left-[29.4%] -translate-x-1/2 rounded-full border border-[#e3ddd3] bg-[#fffefb]/95 px-3 py-1 text-sm font-medium text-[#5c433a]">
           {frontLabel}
         </span>
-        <span className="pointer-events-none absolute bottom-3 left-[70.6%] -translate-x-1/2 rounded-full border border-[#e8d6cf] bg-[#fffbf9]/95 px-3 py-1 text-sm font-medium text-[#5c433a]">
+        <span className="pointer-events-none absolute bottom-3 left-[70.6%] -translate-x-1/2 rounded-full border border-[#e3ddd3] bg-[#fffefb]/95 px-3 py-1 text-sm font-medium text-[#5c433a]">
           {backLabel}
         </span>
 
@@ -81,7 +81,7 @@ export function BodyMap({
               className={`group absolute grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center rounded-full border-[1.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
                 active
                   ? "z-20 border-[#3c241c] bg-[#3c241c]/20 shadow-[0_0_0_5px_rgba(60,36,28,0.16)]"
-                  : "z-10 border-[#8e6d63]/45 bg-[#fffbf9]/85 hover:z-30 hover:scale-110 hover:border-[#3c241c] hover:bg-[#3c241c]/15"
+                  : "z-10 border-[#8e6d63]/45 bg-[#fffefb]/85 hover:z-30 hover:scale-110 hover:border-[#3c241c] hover:bg-[#3c241c]/15"
               }`}
             >
               <span
@@ -90,7 +90,7 @@ export function BodyMap({
                 }`}
               />
               <span
-                className={`pointer-events-none absolute bottom-[118%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#3c241c] px-2.5 py-1 text-xs font-medium text-[#fffbf9] transition ${
+                className={`pointer-events-none absolute bottom-[118%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#3c241c] px-2.5 py-1 text-xs font-medium text-[#fffefb] transition ${
                   active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                 }`}
               >
@@ -106,7 +106,7 @@ export function BodyMap({
           {selected.map((id) => (
             <span
               key={id}
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#dfcac2] bg-[#f5e5df] px-3.5 py-1.5 text-sm font-semibold text-[#3c241c]"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#d8d1c5] bg-[#efebe3] px-3.5 py-1.5 text-sm font-semibold text-[#3c241c]"
             >
               {labels[id as BodyRegionId] ?? id}
               <button

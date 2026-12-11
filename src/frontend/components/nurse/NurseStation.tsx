@@ -32,7 +32,7 @@ export function NurseStation() {
 
   return (
     <div className="min-h-screen bg-[#f6f5f2]">
-      <header className="flex items-center justify-between border-b border-[#e8d6cf] bg-[#fffbf9] px-6 py-3.5">
+      <header className="flex items-center justify-between border-b border-[#e3ddd3] bg-[#fffefb] px-6 py-3.5">
         <div className="flex items-center gap-3">
           <span className="text-[15px] font-semibold text-[#241a17]">OneWard</span>
           <span className="text-sm text-[#6b5852]">Nurse station · Ward 4/5</span>
@@ -49,14 +49,14 @@ export function NurseStation() {
         <section>
           <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#6b5852]">Tests to collect ({tests.length})</h2>
           {tests.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#dfcac2] bg-[#fffbf9] px-4 py-6 text-center text-sm text-[#6b5852]">
+            <p className="rounded-xl border border-dashed border-[#d8d1c5] bg-[#fffefb] px-4 py-6 text-center text-sm text-[#6b5852]">
               No tests waiting.
             </p>
           ) : (
-            <ul className="divide-y divide-[#f0e2dc] overflow-hidden rounded-xl border border-[#e8d6cf] bg-[#fffbf9]">
+            <ul className="divide-y divide-[#f0e2dc] overflow-hidden rounded-xl border border-[#e3ddd3] bg-[#fffefb]">
               {tests.map(({ p, o }) => (
                 <li key={o.id} className="flex items-center gap-3 px-4 py-3">
-                  {o.priority === "stat" && <span className="rounded bg-[#3c241c] px-1.5 py-0.5 font-mono font-bold text-[#fffbf9]">STAT</span>}
+                  {o.priority === "stat" && <span className="rounded bg-[#3c241c] px-1.5 py-0.5 font-mono font-bold text-[#fffefb]">STAT</span>}
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] text-[#241a17]">
                       <b>Bed {p.bed}</b> · {o.test}
@@ -69,7 +69,7 @@ export function NurseStation() {
                   <button
                     type="button"
                     onClick={() => collect(p, o)}
-                    className="h-10 shrink-0 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#2a1812]"
+                    className="h-10 shrink-0 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffefb] hover:bg-[#2a1812]"
                   >
                     Collected
                   </button>
@@ -82,11 +82,11 @@ export function NurseStation() {
         <section>
           <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#6b5852]">Notes from clinicians ({notes.length})</h2>
           {notes.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[#dfcac2] bg-[#fffbf9] px-4 py-6 text-center text-sm text-[#6b5852]">
+            <p className="rounded-xl border border-dashed border-[#d8d1c5] bg-[#fffefb] px-4 py-6 text-center text-sm text-[#6b5852]">
               No new notes.
             </p>
           ) : (
-            <ul className="divide-y divide-[#f0e2dc] overflow-hidden rounded-xl border border-[#e8d6cf] bg-[#fffbf9]">
+            <ul className="divide-y divide-[#f0e2dc] overflow-hidden rounded-xl border border-[#e3ddd3] bg-[#fffefb]">
               {notes.map(({ p, n }) => (
                 <li key={n.id} className="flex items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
@@ -100,7 +100,7 @@ export function NurseStation() {
                   <button
                     type="button"
                     onClick={() => seen(p, n)}
-                    className="h-10 shrink-0 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#241a17] hover:bg-[#f5e5df]"
+                    className="h-10 shrink-0 rounded-lg border border-[#d8d1c5] bg-[#fffefb] px-4 text-sm font-semibold text-[#241a17] hover:bg-[#efebe3]"
                   >
                     Seen
                   </button>
