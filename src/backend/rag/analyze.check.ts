@@ -19,7 +19,8 @@ const p = {
 } as unknown as Patient;
 const facts = patientFacts(p);
 assert.match(facts, /up:\n- troponin ng l: 342\n/); // positive SHAP goes under "up"
-assert.match(facts, /down:\n- chest pain: not measured\n/); // null value is named, not "null"
+assert.match(facts, /down:\n- none\n/); // an unmeasured value is not a finding against MI
+assert.match(facts, /Not measured \(no finding either way\): chest pain/);
 assert.match(facts, /"troponin_ng_l":342/); // features passed through generically
 assert.match(patientFacts({ ...p, model: null }), /up:\n- none/);
 
@@ -28,6 +29,7 @@ const line = (text: string, ...citations: ReturnType<typeof cite>[]) => ({ text,
 const kept = guidelineBacked([
   line("Troponin rose from 185 to 342 ng/L, a rise above the 99th percentile", cite("patient", "Troponin rose from 185 to 342 ng/L"), cite("stemi-2019#3", "a rise above the 99th percentile")),
   line("Troponin rose from 185 to 342 ng/L", cite("patient", "Troponin rose from 185 to 342 ng/L")), // patient only
+  line("Troponin 185 to 342 ng/L over 3 h with T-wave Inverted confirms type 1 MI per CCS-AMI criteria", cite("patient", "Troponin 185 to 342 ng/L over 3 h with T-wave Inverted"), cite("ccs#1", "CCS-AMI criteria")), // uncited inference
   line("STEMI management confirms ECG changes and troponin define acute MI", cite("stemi-2019#1", "STEMI management")), // one cited phrase
   line("Uncited claim"),
 ]);
