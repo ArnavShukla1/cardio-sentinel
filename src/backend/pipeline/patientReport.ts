@@ -59,7 +59,7 @@ export function acceptPatientReport(patientId: string, update: PatientReportUpda
 /**
  * Everything after the tablet has its answer: transcribe if needed, translate to English, add the timeline event
  * and the note line, raise a red-flag alert straight away if the words call for one, then add the reported
- * symptoms to the record, re-score, and raise a threshold alert if risk crossed upward.
+ * symptoms to the record and re-score (rescore raises a threshold alert if risk crossed upward).
  */
 export async function processPatientReport(patientId: string, reportId: string, update: PatientReportUpdate): Promise<void> {
   const accepted = getPatient(patientId)?.reports.find((r) => r.id === reportId);
@@ -69,7 +69,7 @@ export async function processPatientReport(patientId: string, reportId: string, 
 
   const current = getPatient(patientId);
   if (!current) return;
-  const before = current; // risk before this report, for the threshold alert
+  const before = current; // the record before this report, for rescore's LLM re-run check
   const event: TimelineEvent = {
     id: crypto.randomUUID(),
     kind: "patient_report",
@@ -107,9 +107,8 @@ export async function reportedSymptoms(report: PatientReport): Promise<string> {
 }
 
 /**
- * After a report: add the symptoms it reports to the record and re-score, then raise a threshold alert if risk
- * crossed upward. Only complaint_text changes. The note is not re-extracted: a tablet report only ever adds
- * symptoms, and re-extracting the whole note let Cohere drop lab times (in testing a troponin lost its time and
+ * After a report: add the symptoms it reports to the record and re-score (rescore raises any threshold alert).
+ * Only complaint_text changes. The note is not re-extracted: a tablet report only ever adds symptoms, and re-extracting the whole note let Cohere drop lab times (in testing a troponin lost its time and
  * the score fell from 96% to 31%). Symptoms only, never denials: the model's symptom words ignore negation.
  */
 async function rescoreAfterReport(patientId: string, report: PatientReport, before: Patient): Promise<void> {
@@ -120,6 +119,5 @@ async function rescoreAfterReport(patientId: string, report: PatientReport, befo
     const complaint = `${current.features.complaint_text.trim()} Patient reports: ${symptoms}`.trim();
     savePatient({ ...current, features: { ...current.features, complaint_text: complaint } });
   }
-  const after = await rescore(patientId);
-  raise(patientId, alertsFor(before, after).filter((a) => a.reason === "threshold"));
+  await rescore(patientId, before);
 }
