@@ -1,0 +1,112 @@
+// The contract between frontend and backend. Change it in its own small PR so nobody is surprised.
+import type { PatientFeatures } from "./features";
+
+export type RiskLevel = "low" | "elevated" | "high";
+
+export interface Citation {
+  text: string; // the cited span in the answer
+  sourceId: string; // guideline chunk id
+  source: string; // guideline title / section
+  passage: string; // the guideline passage shown when the citation is clicked
+}
+
+export interface CitedText {
+  text: string;
+  citations: Citation[];
+}
+
+export interface Driver {
+  feature: string;
+  value: number | string | null;
+  shap: number;
+}
+
+export interface ModelResult {
+  probability: number; // 0..1, always from the Stage 1 model, never from the LLM
+  topDrivers: Driver[];
+  imputedFields: string[];
+}
+
+export interface NextTest {
+  test: string;
+  ifHigh: number; // counterfactual probability
+  ifNormal: number;
+}
+
+// One LLM section per UI panel.
+export interface Analysis {
+  whyMi: CitedText[];
+  whyNotMi: CitedText[];
+  nextTest: NextTest | null;
+  actions: CitedText[];
+  generatedAt: string;
+}
+
+export type EventKind = "lab" | "vital" | "ecg" | "imaging" | "patient_report" | "note";
+
+export interface TimelineEvent {
+  id: string;
+  kind: EventKind;
+  label: string;
+  value: string;
+  availableAt: string; // ISO. Only events available at the current time are scored.
+}
+
+export interface PatientReport {
+  id: string;
+  language: string;
+  originalText: string;
+  englishText: string;
+  bodyMap: string[]; // body region ids
+  submittedAt: string;
+}
+
+export interface RiskPoint {
+  at: string;
+  probability: number;
+}
+
+export interface Alert {
+  id: string;
+  patientId: string;
+  reason: "threshold" | "red_flag";
+  message: string;
+  sentAt: string;
+  smsDelivered: boolean; // false -> in-app toast fallback
+  acknowledgedAt: string | null;
+}
+
+export interface Patient {
+  id: string;
+  bed: string;
+  age: number | null;
+  sex: "M" | "F" | null;
+  admissionReason: string;
+  note: string; // admission note + appended patient-reported text
+  features: PatientFeatures | null;
+  events: TimelineEvent[];
+  reports: PatientReport[];
+  riskHistory: RiskPoint[];
+  model: ModelResult | null;
+  analysis: Analysis | null;
+  alerts: Alert[];
+}
+
+// POST /api/patients
+export interface AdmitRequest {
+  note: string;
+  bed?: string;
+}
+
+// POST /api/patients/[id]/updates
+export type UpdateRequest =
+  | { type: "event"; event: Omit<TimelineEvent, "id"> }
+  | { type: "patient_report"; language: string; text?: string; audioBase64?: string; bodyMap: string[] };
+
+// POST /api/patients/[id]/chat
+export interface ChatRequest {
+  messages: { role: "user" | "assistant"; content: string }[];
+}
+export interface ChatResponse {
+  reply: CitedText;
+}
