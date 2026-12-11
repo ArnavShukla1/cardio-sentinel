@@ -15,18 +15,24 @@ import { getPatient, savePatient } from "@/backend/store/store";
 export async function runPipeline(patientId: string): Promise<Patient> {
   const before = getPatient(patientId);
   if (!before) throw new Error(`patient ${patientId} not found`);
+  if (!before.note.trim()) return before; // nothing to extract; Cohere rejects empty messages
 
   const { features, admissionReason } = await extractFeatures(before.note);
   const model = await predict(features);
 
+  // The patient may have changed during the Cohere call. Merge into the current copy, and let a
+  // newer run (note changed) or a removal win instead of writing back a stale one.
+  const current = getPatient(patientId);
+  if (!current || current.note !== before.note) return current ?? before;
+
   const after: Patient = {
-    ...before,
-    age: features.age ?? before.age,
-    sex: features.sex ?? before.sex,
-    admissionReason: before.admissionReason || admissionReason || "",
+    ...current,
+    age: features.age ?? current.age,
+    sex: features.sex ?? current.sex,
+    admissionReason: current.admissionReason || admissionReason || "",
     features,
     model,
-    riskHistory: [...before.riskHistory, { at: new Date().toISOString(), probability: model.probability }],
+    riskHistory: [...current.riskHistory, { at: new Date().toISOString(), probability: model.probability }],
   };
   savePatient(after);
   return after;

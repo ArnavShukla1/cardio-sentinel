@@ -49,7 +49,7 @@ export async function extractFeatures(note: string): Promise<ExtractionResult> {
         { role: "user", content: note },
       ],
       responseFormat: { type: "json_object", jsonSchema: JSON_SCHEMA },
-    }),
+    }, { timeoutInSeconds: 30 }), // a hung call must not hold a bed for the SDK's default 5 minutes
   );
   const { admission_reason, ...features } = validate(JSON.parse(responseText(res.message.content)));
   return { features, admissionReason: admission_reason };
