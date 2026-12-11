@@ -100,6 +100,12 @@ export function ClinicianWorkspace() {
 
         <div className="flex items-center gap-2.5">
           {error && <span className="text-xs font-medium text-red-700">{error}</span>}
+          <Link
+            href="/nurse"
+            className="inline-flex h-10 items-center rounded-lg border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+          >
+            Nurse station
+          </Link>
           {patients[0] && (
             <Link
               href={`/tablet/${encodeURIComponent(selected?.id ?? patients[0].id)}`}

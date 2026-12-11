@@ -80,6 +80,7 @@ function DetailBody({
   const conversation = [
     ...p.reports.map((r) => ({ kind: "from" as const, at: r.submittedAt, r })),
     ...(p.messages ?? []).map((m) => ({ kind: "to" as const, at: m.sentAt, m })),
+    ...(p.nurseNotes ?? []).map((n) => ({ kind: "nurse" as const, at: n.sentAt, n })),
   ].sort((a, b) => (a.at < b.at ? 1 : -1));
 
   const topBorder =
@@ -262,7 +263,7 @@ function DetailBody({
               <section className="rounded-xl border border-stone-200 bg-white p-3.5">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-stone-900">
-                    Patient notes{conversation.length ? ` (${conversation.length})` : ""}
+                    Notes{conversation.length ? ` (${conversation.length})` : ""}
                   </h2>
                   <div className="flex items-center gap-1.5">
                     <Link
@@ -278,7 +279,7 @@ function DetailBody({
                         composerOpen ? "bg-stone-900 text-white" : "border border-stone-300 bg-white text-stone-900 hover:bg-stone-50"
                       }`}
                     >
-                      {composerOpen ? "Close" : "Send a note"}
+                      {composerOpen ? "Close" : "New note"}
                     </button>
                   </div>
                 </div>
@@ -308,10 +309,18 @@ function DetailBody({
                             )}
                           </p>
                         </li>
+                      ) : c.kind === "nurse" ? (
+                        <li key={c.n.id} className="rounded-lg bg-[#fffaf0] px-3 py-2 text-xs">
+                          <span className="text-[#864f00]">
+                            <b>To nurse</b> · {formatClock(c.n.sentAt)}
+                            {c.n.seenAt ? ` · seen ${formatClock(c.n.seenAt)}` : " · not seen yet"}
+                          </span>
+                          <p className="mt-0.5 text-sm text-stone-900">{c.n.text}</p>
+                        </li>
                       ) : (
                         <li key={c.m.id} className="rounded-lg bg-[#f1f6fc] px-3 py-2 text-xs">
                           <span className="text-[#4a6a90]">
-                            <b className="text-[#1d4f8a]">{c.m.from}</b> · in {languageName(c.m.language)} · {formatClock(c.m.sentAt)}
+                            <b className="text-[#1d4f8a]">To patient</b> · in {languageName(c.m.language)} · {formatClock(c.m.sentAt)}
                             {c.m.readAt ? " · read" : " · not read yet"}
                           </span>
                           <p className="mt-0.5 text-sm text-stone-900">“{c.m.originalText}”</p>

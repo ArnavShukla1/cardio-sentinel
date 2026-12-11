@@ -78,6 +78,12 @@ export async function updateOrderApi(patientId: string, orderId: string, status:
   return data as TestOrder;
 }
 
+/** The nurse has seen the clinician's note. */
+export async function markNurseNoteSeenApi(patientId: string, noteId: string): Promise<void> {
+  const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/nurse-notes/${encodeURIComponent(noteId)}`, { method: "POST" });
+  if (!res.ok) throw new Error(`Could not mark the note seen (${res.status})`);
+}
+
 /** Tests still waiting for the nurse, STAT first, then oldest first. */
 export function openOrders(p: Patient): TestOrder[] {
   return (p.orders ?? [])

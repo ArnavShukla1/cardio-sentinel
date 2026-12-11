@@ -129,6 +129,22 @@ export interface Patient {
   language?: string; // the patient's language, from their latest tablet check-in; messages are translated into it
   messages?: CareTeamMessage[]; // care team -> patient, newest last
   orders?: TestOrder[]; // tests the clinician ordered for the nurse to collect, newest last
+  nurseNotes?: NurseNote[]; // clinician -> nurse, English, newest last
+}
+
+/** A note from the clinician to the nurse about this patient (English, not translated). Phone push + queue. */
+export interface NurseNote {
+  id: string;
+  from: string;
+  text: string;
+  sentAt: string;
+  seenAt: string | null; // the nurse tapped "Seen"
+}
+
+// POST /api/patients/[id]/nurse-notes -> 201 NurseNote; POST /api/patients/[id]/nurse-notes/[noteId] marks it seen
+export interface NurseNoteRequest {
+  text: string;
+  from?: string; // default "Clinician"
 }
 
 /** A test the clinician ordered from the patient's page; the nurse sees it on the board and gets a phone push. */

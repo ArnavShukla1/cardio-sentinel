@@ -7,11 +7,8 @@ import {
   TIER_LABEL,
   formatPct,
   isNonCardiacMismatch,
-  formatClock,
   latestActivityIso,
-  openOrders,
   patientTitle,
-  updateOrderApi,
   recentDeltaPct,
   unackedAlerts,
 } from "@/frontend/lib/api";
@@ -47,13 +44,6 @@ export function RiskQueue({
   const urgentCount = sorted.filter(needsAttention).length;
   const visible = filter === "urgent" ? sorted.filter(needsAttention) : sorted;
   const pinned = sorted.filter((p) => unackedAlerts(p).length > 0);
-  // Nurse to-do: every test still waiting to be collected, STAT first, then oldest first
-  const tasks = patients
-    .flatMap((p) => openOrders(p).map((o) => ({ p, o })))
-    .sort((a, b) => (a.o.priority === b.o.priority ? (a.o.orderedAt < b.o.orderedAt ? -1 : 1) : a.o.priority === "stat" ? -1 : 1));
-  const collect = (patientId: string, orderId: string) =>
-    void updateOrderApi(patientId, orderId, "done").catch((e) => console.warn("could not mark the test collected", e));
-
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-6 py-3.5">
@@ -112,42 +102,6 @@ export function RiskQueue({
               </div>
             );
           })}
-        </div>
-      )}
-
-      {tasks.length > 0 && (
-        <div className="px-6 pt-3" role="region" aria-label="Tests to collect">
-          <div className="rounded-xl border border-[#edd095] bg-[#fffaf0]">
-            <div className="flex items-center justify-between border-b border-[#f3e2bb] px-3.5 py-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#864f00]">
-                Nurse · Tests to collect ({tasks.length})
-              </span>
-            </div>
-            <ul className="divide-y divide-[#f3e2bb]">
-              {tasks.map(({ p, o }) => (
-                <li key={o.id} className="flex items-center gap-2.5 px-3.5 py-2 text-sm">
-                  {o.priority === "stat" && (
-                    <span className="rounded bg-[#c83322] px-1.5 py-0.5 text-[10px] font-bold text-white">STAT</span>
-                  )}
-                  <button type="button" onClick={() => onSelect?.(p.id)} className="min-w-0 flex-1 truncate text-left">
-                    <b>Bed {p.bed}</b> · {o.test}
-                    <span className="text-xs text-stone-500">
-                      {" "}
-                      · {o.orderedBy} {formatClock(o.orderedAt)}
-                      {o.note && ` · "${o.note}"`}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => collect(p.id, o.id)}
-                    className="h-8 shrink-0 rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-900 hover:bg-stone-50"
-                  >
-                    Collected
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       )}
 

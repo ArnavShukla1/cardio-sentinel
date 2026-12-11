@@ -39,6 +39,7 @@ export function createOrder(patientId: string, input: z.input<typeof OrderReques
     patientId,
     priority: order.priority === "stat" ? "urgent" : "default",
     tags: "test_tube",
+    path: "/nurse",
   });
   return order;
 }

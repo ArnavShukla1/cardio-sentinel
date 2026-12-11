@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { CareTeamMessage, MessageRequest } from "@/shared/types";
+import type { CareTeamMessage, MessageRequest, NurseNoteRequest } from "@/shared/types";
 import { REPORT_AUDIO_MIME, VOICE_LANGUAGES, type TranscribeResponse } from "@/shared/voice";
 import { blobToBase64 } from "@/frontend/components/tablet/report";
 import { useRecorder } from "@/frontend/components/tablet/useRecorder";
@@ -30,14 +30,14 @@ export function CareTeamVoiceComposer({
   onSent?: (msg: CareTeamMessage) => void;
   onClose?: () => void;
 }) {
-  const [from, setFrom] = useState("Your doctor");
+  const [to, setTo] = useState<"patient" | "nurse">("patient");
   const [language, setLanguage] = useState<Lang>(asLang(patientLanguage));
   const [text, setText] = useState("");
   const [wavBase64, setWavBase64] = useState<string | null>(null);
   const [transcribing, setTranscribing] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sentMsg, setSentMsg] = useState<CareTeamMessage | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
 
   async function handleRecorded(blob: Blob) {
     setTranscribing(true);
@@ -71,27 +71,38 @@ export function CareTeamVoiceComposer({
     setSending(true);
     setError(null);
     try {
-      const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/messages`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: from.trim() || undefined,
-          text: text.trim() || undefined,
-          audioBase64: wavBase64 ?? undefined,
-          audioMimeType: wavBase64 ? REPORT_AUDIO_MIME : undefined,
-          language,
-        } satisfies MessageRequest),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(data?.error ?? `Send failed (${res.status})`);
+      if (to === "nurse") {
+        // Staff to staff: English text only (a recording has already been transcribed into the box)
+        if (!text.trim()) throw new Error("Type the note, or wait for the recording to be transcribed.");
+        const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/nurse-notes`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text.trim(), from: "Clinician" } satisfies NurseNoteRequest),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.error ?? `Send failed (${res.status})`);
+        setSent("Sent to the nurse. Their phone has been notified.");
+      } else {
+        const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from: "Your doctor",
+            text: text.trim() || undefined,
+            audioBase64: wavBase64 ?? undefined,
+            audioMimeType: wavBase64 ? REPORT_AUDIO_MIME : undefined,
+            language,
+          } satisfies MessageRequest),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.error ?? `Send failed (${res.status})`);
+        const msg = data as CareTeamMessage;
+        setSent(`Delivered in ${LANGUAGE_NAMES[asLang(msg.language)]}: ${msg.translatedText}`);
+        onSent?.(msg);
       }
-      const msg = data as CareTeamMessage;
-      setSentMsg(msg);
       setText("");
       setWavBase64(null);
       rec.reset();
-      onSent?.(msg);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send message");
     } finally {
@@ -102,13 +113,29 @@ export function CareTeamVoiceComposer({
   return (
     <form
       onSubmit={handleSend}
+      aria-label={`Note about Bed ${bed}`}
       className="rounded-lg border border-stone-200 bg-stone-50 p-2.5"
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-stone-700">To Bed {bed}</span>
+        <div className="inline-flex h-8 items-center rounded-lg border border-stone-300 bg-stone-100 p-0.5 text-xs" role="group" aria-label="Send to">
+          <span className="px-2 text-stone-500">To</span>
+          {(["patient", "nurse"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={to === v}
+              onClick={() => {
+                setTo(v);
+                setSent(null);
+              }}
+              className={`h-full rounded-md px-3 font-semibold ${to === v ? "bg-white text-stone-900 shadow-xs" : "text-stone-500"}`}
+            >
+              {v === "patient" ? "Patient" : "Nurse"}
+            </button>
+          ))}
+        </div>
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1.5 text-xs text-stone-600">
-            In
+          {to === "patient" && (
             <select
               aria-label="Patient's language"
               value={language}
@@ -122,17 +149,7 @@ export function CareTeamVoiceComposer({
                 </option>
               ))}
             </select>
-          </label>
-          <select
-            aria-label="Sender role"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            className="h-8 rounded-lg border border-stone-300 bg-white px-2 text-xs font-medium text-stone-800"
-          >
-            <option value="Your doctor">Your doctor</option>
-            <option value="Your nurse">Your nurse</option>
-            <option value="Your care team">Your care team</option>
-          </select>
+          )}
           {onClose && (
             <button
               type="button"
@@ -166,7 +183,9 @@ export function CareTeamVoiceComposer({
           placeholder={
             transcribing
               ? "Transcribing recording…"
-              : `Record or type a plain-language update in English (sent to the tablet in ${LANGUAGE_NAMES[language]})…`
+              : to === "nurse"
+                ? "Record or type a note for the nurse…"
+                : `Record or type in English. The patient gets it in ${LANGUAGE_NAMES[language]}…`
           }
           className="w-full rounded-lg border border-stone-300 bg-white p-2.5 text-sm text-stone-900 focus:border-blue-600 focus:outline-none"
         />
@@ -177,19 +196,15 @@ export function CareTeamVoiceComposer({
       )}
       {error && <p className="mt-2 text-xs font-medium text-red-700">{error}</p>}
 
-      {sentMsg && (
-        <div className="mt-2 rounded-lg bg-[#eef5f0] px-3 py-2 text-xs text-[#245c39]">
-          <b>Delivered ({sentMsg.language}):</b> {sentMsg.translatedText}
-        </div>
-      )}
+      {sent && <div className="mt-2 rounded-lg bg-[#eef5f0] px-3 py-2 text-xs text-[#245c39]">{sent}</div>}
 
       <div className="mt-2.5 flex justify-end">
         <button
           type="submit"
-          disabled={(!text.trim() && !wavBase64) || sending || transcribing}
+          disabled={(to === "nurse" ? !text.trim() : !text.trim() && !wavBase64) || sending || transcribing}
           className="h-10 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-45"
         >
-          {sending ? "Translating & sending…" : `Send in ${LANGUAGE_NAMES[language]}`}
+          {sending ? "Sending…" : to === "nurse" ? "Send to nurse" : `Send to patient in ${LANGUAGE_NAMES[language]}`}
         </button>
       </div>
     </form>

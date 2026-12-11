@@ -37,3 +37,16 @@ assert.throws(() => updateOrder(base.id, "nope", { status: "done" }), (e) => e i
 p = getPatient(base.id)!;
 assert.match(p.events.at(-1)!.value, /collected by nurse/);
 console.log("orders.check ok");
+
+// Nurse notes
+import("./nurseNotes").then(({ sendNurseNote, markNurseNoteSeen }) => {
+  assert.throws(() => sendNurseNote(base.id, { text: "   " }), "empty note rejected");
+  const n = sendNurseNote(base.id, { text: " Please repeat vitals q1h ", from: "Dr. Rao" });
+  assert.equal(n.text, "Please repeat vitals q1h");
+  assert.equal(n.seenAt, null);
+  const seen = markNurseNoteSeen(base.id, n.id);
+  assert.ok(seen.seenAt);
+  assert.equal(markNurseNoteSeen(base.id, n.id).seenAt, seen.seenAt, "seen once");
+  assert.throws(() => markNurseNoteSeen(base.id, "nope"), (e) => e instanceof OrderError && e.status === 404);
+  console.log("nurse notes check ok");
+});
