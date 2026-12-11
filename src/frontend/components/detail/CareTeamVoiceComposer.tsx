@@ -102,10 +102,10 @@ export function CareTeamVoiceComposer({
   return (
     <form
       onSubmit={handleSend}
-      className="rounded-lg border border-stone-200 bg-stone-50 p-3.5"
+      className="rounded-lg border border-stone-200 bg-stone-50 p-2.5"
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-stone-900">Send a note to Bed {bed}</span>
+        <span className="text-xs font-semibold text-stone-700">To Bed {bed}</span>
         <div className="flex items-center gap-2">
           <label className="flex items-center gap-1.5 text-xs text-stone-600">
             In

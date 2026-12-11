@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Patient } from "@/shared/types";
+import type { Citation, CitedText, Patient } from "@/shared/types";
 import { riskLevel } from "@/shared/risk";
 import { bodyRegionLabel } from "@/shared/bodyMap";
 import {
@@ -25,6 +25,34 @@ type Tab = "patient" | "timeline";
 const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", hi: "Hindi", pa: "Punjabi" };
 const languageName = (code: string) => LANGUAGE_NAMES[code] ?? code;
 
+function CitedBullets({ items, empty, onCite }: { items: CitedText[] | undefined; empty: string; onCite: (c: Citation) => void }) {
+  if (!items?.length) return <p className="text-xs text-stone-500">{empty}</p>;
+  return (
+    <ul className="list-disc space-y-1 pl-4 text-sm leading-snug text-stone-800">
+      {items.map((item, i) => {
+        const seen = new Set<string>();
+        const cites = item.citations.filter((c) => !seen.has(c.sourceId) && seen.add(c.sourceId));
+        return (
+          <li key={i}>
+            {item.text}
+            {cites.map((c, j) => (
+              <button
+                key={c.sourceId}
+                type="button"
+                onClick={() => onCite(c)}
+                title={c.source}
+                className="ml-1 align-super text-[10px] font-semibold text-blue-700 hover:underline"
+              >
+                [{j + 1}]
+              </button>
+            ))}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function DetailBody({
   patient: p,
   onBack,
@@ -35,6 +63,9 @@ function DetailBody({
   onAckAlert: (alertId: string) => void;
 }) {
   const [tab, setTab] = useState<Tab>("patient");
+  const [cite, setCite] = useState<Citation | null>(null);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const prob = p.model?.probability ?? null;
   const tier = riskLevel(prob);
@@ -172,76 +203,135 @@ function DetailBody({
         )}
 
         {tab === "patient" && (
-          <div className="grid gap-4 2xl:grid-cols-2">
-            <OrderTests patient={p} />
-
+          <>
+            {/* 1. Why: the model's own top drivers for this score */}
             <section className="rounded-xl border border-stone-200 bg-white p-4">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-stone-900">Patient notes</h2>
-                <Link
-                  href={`/tablet/${encodeURIComponent(p.id)}`}
-                  className="inline-flex h-9 items-center rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-                >
-                  Open bedside tablet →
-                </Link>
-              </div>
+              <h2 className="mb-2.5 text-sm font-semibold text-stone-900">
+                Why the risk is {tier ? TIER_LABEL[tier].toLowerCase() : "not scored yet"}
+              </h2>
+              {drivers.length === 0 ? (
+                <p className="text-xs text-stone-500">No model drivers available yet.</p>
+              ) : (
+                  <ul className="space-y-1.5">
+                    {drivers.slice(0, 5).map((d) => {
+                      const widthPct = Math.min(50, (Math.abs(d.shap) / maxAbsShap) * 50);
+                      const positive = d.shap >= 0;
+                      return (
+                        <li key={d.feature} className="grid grid-cols-[1.5fr_1fr_44px] items-center gap-2 text-xs">
+                          <span className="truncate text-stone-800">
+                            <b>{d.feature}</b>
+                            {d.value != null && d.value !== "" && (
+                              <span className="text-stone-500"> {String(d.value)}</span>
+                            )}
+                          </span>
+                          <span className="relative h-2 rounded bg-stone-100">
+                            <span className="absolute -bottom-0.5 -top-0.5 left-1/2 w-px bg-stone-400" />
+                            <span
+                              className={`absolute bottom-0 top-0 rounded ${positive ? "bg-[#c83322]" : "bg-[#2d66a3]"}`}
+                              style={{
+                                width: `${widthPct}%`,
+                                ...(positive ? { left: "50%" } : { right: "50%" }),
+                              }}
+                            />
+                          </span>
+                          <span
+                            className={`text-right font-mono font-medium ${
+                              positive ? "text-[#a22417]" : "text-[#2d66a3]"
+                            }`}
+                          >
+                            {positive ? "+" : "−"}
+                            {Math.abs(d.shap).toFixed(2)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+              )}
+            </section>
 
-              <CareTeamVoiceComposer patientId={p.id} bed={p.bed} patientLanguage={p.language} />
+            {/* 2. What to do: guideline-cited actions from the reasoning pipeline */}
+            <section className="rounded-xl border border-stone-200 bg-white p-4">
+              <h2 className="mb-2 text-sm font-semibold text-stone-900">Recommended actions</h2>
+              <CitedBullets items={p.analysis?.actions} empty="Guideline-backed actions appear here once the analysis finishes." onCite={setCite} />
+            </section>
 
-              <div className="mt-4">
+            {/* 3 and 4: compact */}
+            <div className="grid gap-3 xl:grid-cols-2">
+              <OrderTests patient={p} />
+
+              <section className="rounded-xl border border-stone-200 bg-white p-3.5">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-stone-900">
+                    Patient notes{conversation.length ? ` (${conversation.length})` : ""}
+                  </h2>
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      href={`/tablet/${encodeURIComponent(p.id)}`}
+                      className="rounded-md px-2 py-1 text-xs font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+                    >
+                      Tablet →
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setComposerOpen((o) => !o)}
+                      className={`h-8 rounded-lg px-3 text-xs font-semibold ${
+                        composerOpen ? "bg-stone-900 text-white" : "border border-stone-300 bg-white text-stone-900 hover:bg-stone-50"
+                      }`}
+                    >
+                      {composerOpen ? "Close" : "Send a note"}
+                    </button>
+                  </div>
+                </div>
+
+                {composerOpen && (
+                  <div className="mb-2.5">
+                    <CareTeamVoiceComposer patientId={p.id} bed={p.bed} patientLanguage={p.language} />
+                  </div>
+                )}
+
                 {conversation.length === 0 ? (
-                  <p className="text-sm text-stone-500">
-                    No notes yet. The patient&apos;s tablet check-ins and your notes to them will show here.
-                  </p>
+                  <p className="text-xs text-stone-500">No notes yet.</p>
                 ) : (
-                  <ul className="space-y-2.5">
-                    {conversation.map((c) =>
+                  <ul className="space-y-1.5">
+                    {(notesOpen ? conversation : conversation.slice(0, 2)).map((c) =>
                       c.kind === "from" ? (
-                        <li key={c.r.id} className="mr-8 rounded-lg border border-stone-200 bg-stone-50 p-3.5 text-sm">
-                          <div className="mb-1 text-xs text-stone-500">
-                            <b className="text-stone-700">From patient</b> · {languageName(c.r.language)} ·{" "}
-                            {formatClock(c.r.submittedAt)}
-                          </div>
-                          {c.r.englishText ? (
-                            <p className="font-medium text-stone-900">“{c.r.englishText}”</p>
-                          ) : (
-                            c.r.originalText && <p className="font-medium text-stone-900">{c.r.originalText}</p>
-                          )}
-                          {c.r.originalText && c.r.englishText && c.r.originalText !== c.r.englishText && (
-                            <p className="mt-1 text-xs text-stone-500">{c.r.originalText}</p>
-                          )}
-                          {c.r.bodyMap.length > 0 && (
-                            <div className="mt-2 flex flex-wrap gap-1.5">
-                              {c.r.bodyMap.map((id) => (
-                                <span
-                                  key={id}
-                                  className="rounded-full border border-[#efb8b0] bg-[#fff1ef] px-2.5 py-0.5 text-xs font-semibold text-[#a22417]"
-                                >
-                                  {bodyRegionLabel(id)}
-                                </span>
-                              ))}
-                            </div>
-                          )}
+                        <li key={c.r.id} className="rounded-lg bg-stone-50 px-3 py-2 text-xs">
+                          <span className="text-stone-500">
+                            <b className="text-stone-700">Patient</b> · {languageName(c.r.language)} · {formatClock(c.r.submittedAt)}
+                          </span>
+                          <p className="mt-0.5 text-sm text-stone-900">
+                            {c.r.englishText ? `“${c.r.englishText}”` : c.r.originalText}
+                            {c.r.bodyMap.length > 0 && (
+                              <span className="ml-1 text-xs font-semibold text-[#a22417]">
+                                · {c.r.bodyMap.map(bodyRegionLabel).join(", ")}
+                              </span>
+                            )}
+                          </p>
                         </li>
                       ) : (
-                        <li key={c.m.id} className="ml-8 rounded-lg border border-[#c9d8ec] bg-[#f1f6fc] p-3.5 text-sm">
-                          <div className="mb-1 text-xs text-[#4a6a90]">
-                            <b className="text-[#1d4f8a]">{c.m.from}</b> · sent in {languageName(c.m.language)} ·{" "}
-                            {formatClock(c.m.sentAt)}
-                            {c.m.readAt ? ` · read ${formatClock(c.m.readAt)}` : " · not read yet"}
-                          </div>
-                          <p className="font-medium text-stone-900">“{c.m.originalText}”</p>
-                          {c.m.translatedText !== c.m.originalText && (
-                            <p className="mt-1 text-xs text-stone-600">{c.m.translatedText}</p>
-                          )}
+                        <li key={c.m.id} className="rounded-lg bg-[#f1f6fc] px-3 py-2 text-xs">
+                          <span className="text-[#4a6a90]">
+                            <b className="text-[#1d4f8a]">{c.m.from}</b> · in {languageName(c.m.language)} · {formatClock(c.m.sentAt)}
+                            {c.m.readAt ? " · read" : " · not read yet"}
+                          </span>
+                          <p className="mt-0.5 text-sm text-stone-900">“{c.m.originalText}”</p>
                         </li>
                       ),
                     )}
                   </ul>
                 )}
-              </div>
-            </section>
-          </div>
+                {conversation.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => setNotesOpen((o) => !o)}
+                    className="mt-1.5 text-xs font-medium text-blue-700 hover:underline"
+                  >
+                    {notesOpen ? "Show fewer" : `Show all ${conversation.length}`}
+                  </button>
+                )}
+              </section>
+            </div>
+          </>
         )}
 
         {tab === "timeline" && (
@@ -271,49 +361,8 @@ function DetailBody({
             </section>
 
               <section className="rounded-xl border border-stone-200 bg-white p-4">
-                <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Risk trend &amp; top drivers</h2>
+                <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Risk trend</h2>
                 <RiskChart history={p.riskHistory} />
-
-                <div className="mt-3 border-t border-stone-100 pt-3">
-                  {drivers.length === 0 ? (
-                    <p className="text-xs text-stone-500">No model drivers available yet.</p>
-                  ) : (
-                    <ul className="space-y-2">
-                      {drivers.slice(0, 5).map((d) => {
-                        const widthPct = Math.min(50, (Math.abs(d.shap) / maxAbsShap) * 50);
-                        const positive = d.shap >= 0;
-                        return (
-                          <li key={d.feature} className="grid grid-cols-[1.5fr_1fr_44px] items-center gap-2 text-xs">
-                            <span className="truncate text-stone-800">
-                              <b>{d.feature}</b>
-                              {d.value != null && d.value !== "" && (
-                                <span className="text-stone-500"> {String(d.value)}</span>
-                              )}
-                            </span>
-                            <span className="relative h-2 rounded bg-stone-100">
-                              <span className="absolute -bottom-0.5 -top-0.5 left-1/2 w-px bg-stone-400" />
-                              <span
-                                className={`absolute bottom-0 top-0 rounded ${positive ? "bg-[#c83322]" : "bg-[#2d66a3]"}`}
-                                style={{
-                                  width: `${widthPct}%`,
-                                  ...(positive ? { left: "50%" } : { right: "50%" }),
-                                }}
-                              />
-                            </span>
-                            <span
-                              className={`text-right font-mono font-medium ${
-                                positive ? "text-[#a22417]" : "text-[#2d66a3]"
-                              }`}
-                            >
-                              {positive ? "+" : "−"}
-                              {Math.abs(d.shap).toFixed(2)}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
               </section>
             </div>
 
@@ -343,6 +392,28 @@ function DetailBody({
         )}
       </div>
 
+      {cite && (
+        <aside
+          aria-label="Guideline passage"
+          className="absolute bottom-0 right-0 top-0 z-20 w-full max-w-sm overflow-auto border-l border-stone-200 bg-white p-5 shadow-xl"
+        >
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-stone-900">{cite.source}</h3>
+            <button type="button" onClick={() => setCite(null)} aria-label="Close passage" className="rounded-md px-2 py-1 text-stone-500 hover:bg-stone-100">
+              ✕
+            </button>
+          </div>
+          <blockquote className="my-3 border-l-2 border-blue-600 bg-stone-50 px-3.5 py-3 text-sm leading-relaxed text-stone-800">
+            {cite.text || cite.passage}
+          </blockquote>
+          {cite.text && cite.passage && cite.passage !== cite.text && (
+            <details className="text-xs text-stone-600">
+              <summary className="cursor-pointer font-medium">Full passage</summary>
+              <p className="mt-2 whitespace-pre-wrap leading-relaxed">{cite.passage.replace(/<[^>]+>/g, " ").replace(/\$\^\{[^}]*\}\$/g, "")}</p>
+            </details>
+          )}
+        </aside>
+      )}
     </div>
   );
 }
