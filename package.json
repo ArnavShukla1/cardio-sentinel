@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "model": "model_service/.venv/bin/python -u model_service/serve.py",
+    "model:setup": "python3 -m venv model_service/.venv && model_service/.venv/bin/pip install -r model_service/requirements.txt",
+    "model:dev": "model_service/.venv/bin/python model_service/make_dev_model.py",
+    "model:check": "model_service/.venv/bin/python model_service/check_parity.py && npx tsx src/backend/model/predict.check.ts"
   },
   "dependencies": {
     "cohere-ai": "^8.3.1",
