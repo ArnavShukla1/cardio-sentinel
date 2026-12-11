@@ -69,6 +69,22 @@ export interface PatientReport {
   submittedAt: string;
 }
 
+/**
+ * A message from the care team to the patient's tablet (D4, D5): the clinician's words, translated into the
+ * patient's language. The clinician's recording, if any, is served separately (GET .../messages/[messageId]/audio)
+ * so polling the patient never downloads audio.
+ */
+export interface CareTeamMessage {
+  id: string;
+  from: string; // shown to the patient, e.g. "Your nurse"
+  originalText: string; // what the clinician said or typed, in English
+  language: string; // the patient's language: en, fr, hi, pa
+  translatedText: string; // in the patient's language (same as originalText for English)
+  hasAudio: boolean;
+  sentAt: string;
+  readAt: string | null;
+}
+
 export interface RiskPoint {
   at: string;
   probability: number;
@@ -97,6 +113,8 @@ export interface Patient {
   model: ModelResult | null;
   analysis: Analysis | null;
   alerts: Alert[];
+  language?: string; // the patient's language, from their latest tablet check-in; messages are translated into it
+  messages?: CareTeamMessage[]; // care team -> patient, newest last
 }
 
 // POST /api/patients
@@ -116,6 +134,14 @@ export type UpdateRequest =
       audioMimeType?: string; // REPORT_AUDIO_MIME (audio/wav) from shared/voice.ts. With voice, text is the transcript the patient confirmed
       bodyMap: string[]; // BodyRegionId values from shared/bodyMap.ts
     };
+
+// POST /api/patients/[id]/messages: a clinician's note to the patient. Text, or a recording that is transcribed.
+export interface MessageRequest {
+  from?: string; // defaults to "Your care team"
+  text?: string; // English
+  audioBase64?: string; // REPORT_AUDIO_MIME (16 kHz WAV), base64 without the data: prefix
+  audioMimeType?: string;
+}
 
 // POST /api/patients/[id]/chat
 export interface ChatRequest {
