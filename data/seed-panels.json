@@ -1,0 +1,343 @@
+{
+  "p1": {
+    "analysis": {
+      "whyMi": [],
+      "whyNotMi": [
+        {
+          "text": "Sepsis can cause elevated cTn with marked decreases in EF, recovering after treatment. Patient: Temperature: 39 °C",
+          "citations": [
+            {
+              "text": "However, other patients may have elevated cTn values and marked decreases in EF due to sepsis caused by endotoxin, with myocardial function recovering completely with normal EF once the sepsis is treated.",
+              "sourceId": "udmi-2018#51",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 17",
+              "passage": "Elevations of cTn values are common in patients in the intensive care unit and are associated with adverse prognosis regardless of the underlying disease state. Some elevation of cTn values may reflect type 2 MI due to underlying CAD and increased myocardial oxygen demand, whereas in other patients, type 1 MI may occur because of plaque disruption leading to thrombosis in a coronary artery. However, other patients may have elevated cTn values and marked decreases in EF due to sepsis caused by endotoxin, with myocardial function recovering completely with normal EF once the sepsis is treated. It is frequently challenging for the clinician caring for a critically ill patient with a severe single organ or multiorgan pathological condition to decide on a plan of action when the patient has elevated cTn values. If and when the patient recovers from the critical illness, clinical judgment should be employed to decide whether, and to what extent, further evaluation for CAD or structural heart disease is indicated."
+            }
+          ]
+        }
+      ],
+      "nextTest": {
+        "test": "Troponin",
+        "ifHigh": 0.03912295426863161,
+        "ifNormal": 0.017840750443538916
+      },
+      "actions": [
+        {
+          "text": "Serial ECGs are reasonable for patients with an initial nondiagnostic ECG. Patient: ECG: no ischaemic changes",
+          "citations": [
+            {
+              "text": "Recording several standard ECGs with fixed electrode positions at 15-30 minute intervals for the initial 1-2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.",
+              "sourceId": "udmi-2018#64",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 20",
+              "passage": "The ECG is an integral part of the diagnostic workup of patients with suspected MI, and should be acquired and interpreted promptly (ie, target within 10 minutes) after first medical contact.47,147 Prehospital ECGs reduce the time to diagnosis and treatment, and can facilitate the triage of STEMI patients to hospitals with PCI capability if within the recommended time interval (120 minutes from STEMI diagnosis).46,148 Acute myocardial ischemia is often associated with dynamic changes in ECG waveform and serial ECG acquisition can provide critical information, particularly if the ECG at initial presentation is nondiagnostic. Recording several standard ECGs with fixed electrode positions at 15–30 minute intervals for the initial 1–2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.149 Serial or continuous ECG recordings may be helpful in determining reperfusion or reocclusion status. Reperfusion is usually associated with a large and prompt reduction in ST-segment elevation."
+            }
+          ]
+        },
+        {
+          "text": "Serial troponin measurements are needed to detect a rise and/or fall, which is essential for diagnosing acute MI.",
+          "citations": [
+            {
+              "text": "Detection of a rise and/or fall of cTn values is essential, and a key early component along with other elements of the clinical evaluation to establish the diagnosis of acute MI.",
+              "sourceId": "udmi-2018#52",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 17",
+              "passage": "cTnI and cTnT are the preferred biomarkers recommended to both rule-in and rule-out myocardial injury, and thus to define MI and each specific subtype of MI. Detection of a rise and/or fall of cTn values is essential, and a key early component along with other elements of the clinical evaluation to establish the diagnosis of acute MI. Criteria for determining a pathological rise between 2 serial cTn values are assay-dependent and continue to evolve. An idealized view of troponin kinetics in patients with acute MI is shown in Figure 7.\nFigure 7. Illustration of early cardiac troponin kinetics in patients after acute myocardial injury including acute myocardial infarction.\n\n![The chart plots Cardiac Troponin (cTn) levels against Time from onset of symptoms (hours). The x-axis ranges from \"Very early sampling\" to \"Very late sampling\". The y-axis represents cTn values, with a green shaded region indicating the \"99th percentile URL\" (upper reference limit). A solid purple line shows the trajectory of cTn values, starting low, rising sharply during the \"Early sampling\" phase, peaking in the \"Later sampling\" phase, and declining again. Annotations indicate that \"Rising cTn values from below to >99th percentile Delta is detectable\" during early sampling, while \"cTn values >99th percentile Delta may not be seen over a short period\" later. A dashed blue line represents \"Low cTn values Hard to detect delta\". The chart distinguishes between \"Acute myocardial infarction\" and \"Chronic myocardial injury\" regions.](img-0)"
+            }
+          ]
+        }
+      ],
+      "generatedAt": "2026-12-11T14:54:44.948Z"
+    },
+    "treatmentPlan": []
+  },
+  "p2": {
+    "analysis": {
+      "whyMi": [],
+      "whyNotMi": [],
+      "nextTest": {
+        "test": "ECG",
+        "ifHigh": 0.028302042465748446,
+        "ifNormal": 0.007170900947903563
+      },
+      "actions": [
+        {
+          "text": "cTnI and cTnT are the preferred biomarkers to rule in and rule out myocardial injury.",
+          "citations": [
+            {
+              "text": "cTnI and cTnT are the preferred biomarkers recommended to both rule-in and rule-out myocardial injury, and thus to define MI and each specific subtype of MI.",
+              "sourceId": "udmi-2018#52",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 17",
+              "passage": "cTnI and cTnT are the preferred biomarkers recommended to both rule-in and rule-out myocardial injury, and thus to define MI and each specific subtype of MI. Detection of a rise and/or fall of cTn values is essential, and a key early component along with other elements of the clinical evaluation to establish the diagnosis of acute MI. Criteria for determining a pathological rise between 2 serial cTn values are assay-dependent and continue to evolve. An idealized view of troponin kinetics in patients with acute MI is shown in Figure 7.\nFigure 7. Illustration of early cardiac troponin kinetics in patients after acute myocardial injury including acute myocardial infarction.\n\n![The chart plots Cardiac Troponin (cTn) levels against Time from onset of symptoms (hours). The x-axis ranges from \"Very early sampling\" to \"Very late sampling\". The y-axis represents cTn values, with a green shaded region indicating the \"99th percentile URL\" (upper reference limit). A solid purple line shows the trajectory of cTn values, starting low, rising sharply during the \"Early sampling\" phase, peaking in the \"Later sampling\" phase, and declining again. Annotations indicate that \"Rising cTn values from below to >99th percentile Delta is detectable\" during early sampling, while \"cTn values >99th percentile Delta may not be seen over a short period\" later. A dashed blue line represents \"Low cTn values Hard to detect delta\". The chart distinguishes between \"Acute myocardial infarction\" and \"Chronic myocardial injury\" regions.](img-0)"
+            }
+          ]
+        },
+        {
+          "text": "An ECG is an integral part of the diagnostic workup of patients with suspected MI.",
+          "citations": [
+            {
+              "text": "The ECG is an integral part of the diagnostic workup of patients with suspected MI, and should be acquired and interpreted promptly (ie, target within 10 minutes) after first medical contact.",
+              "sourceId": "udmi-2018#64",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 20",
+              "passage": "The ECG is an integral part of the diagnostic workup of patients with suspected MI, and should be acquired and interpreted promptly (ie, target within 10 minutes) after first medical contact.47,147 Prehospital ECGs reduce the time to diagnosis and treatment, and can facilitate the triage of STEMI patients to hospitals with PCI capability if within the recommended time interval (120 minutes from STEMI diagnosis).46,148 Acute myocardial ischemia is often associated with dynamic changes in ECG waveform and serial ECG acquisition can provide critical information, particularly if the ECG at initial presentation is nondiagnostic. Recording several standard ECGs with fixed electrode positions at 15–30 minute intervals for the initial 1–2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.149 Serial or continuous ECG recordings may be helpful in determining reperfusion or reocclusion status. Reperfusion is usually associated with a large and prompt reduction in ST-segment elevation."
+            }
+          ]
+        },
+        {
+          "text": "Echocardiography can detect regional wall motion abnormalities induced by ischemia almost immediately after onset when >20% transmural myocardial thickness is affected.",
+          "citations": [
+            {
+              "text": "Regional wall motion abnormalities induced by ischemia can be detected by echocardiography almost immediately after onset when >20% transmural myocardial thickness is affected.",
+              "sourceId": "udmi-2018#79",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 23",
+              "passage": "The strength of echocardiography is the combined assessment of cardiac structure and function, in particular myocardial thickness, thickening/thinning, and motion. Regional wall motion abnormalities induced by ischemia can be detected by echocardiography almost immediately after onset when >20% transmural myocardial thickness is affected.174–176 These abnormalities, when new and without alternative etiology, support the diagnosis of MI when cTn values show a rising and/or falling pattern. Echocardiography also allows detection of non-coronary cardiac pathologies known to cause chest pain (eg, acute pericarditis, severe aortic stenosis, and hypertrophic cardiomyopathy among others). The technique is useful in diagnosing mechanical complications in patients with MI and hemodynamic compromise (shock), or other potentially fatal entities such as\n\ne640 November 13, 2018\n\nacute aortic dissection or massive pulmonary embolism where the clinical presentation might be similar to that seen with acute MI.\n\nIntravenous echocardiographic contrast agents can improve visualization of the endocardial border, and can be used to assess myocardial perfusion and microvascular obstruction. Tissue Doppler and strain imaging permit the quantification of global and regional function. $^{177,178}$ Intravascular echocardiographic contrast agents that are targeted at specific molecular processes have been developed, but these techniques have not yet been applied in the setting of MI. $^{179}$"
+            }
+          ]
+        }
+      ],
+      "generatedAt": "2026-12-11T14:54:54.314Z"
+    },
+    "treatmentPlan": []
+  },
+  "p4": {
+    "analysis": {
+      "whyMi": [],
+      "whyNotMi": [],
+      "nextTest": {
+        "test": "Troponin",
+        "ifHigh": 0.03964447330018235,
+        "ifNormal": 0.016169681341246474
+      },
+      "actions": [
+        {
+          "text": "Serial ECGs are reasonable for patients with an initial nondiagnostic ECG. Patient: ECG: no ischaemic changes",
+          "citations": [
+            {
+              "text": "Recording several standard ECGs with fixed electrode positions at 15-30 minute intervals for the initial 1-2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.",
+              "sourceId": "udmi-2018#64",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 20",
+              "passage": "The ECG is an integral part of the diagnostic workup of patients with suspected MI, and should be acquired and interpreted promptly (ie, target within 10 minutes) after first medical contact.47,147 Prehospital ECGs reduce the time to diagnosis and treatment, and can facilitate the triage of STEMI patients to hospitals with PCI capability if within the recommended time interval (120 minutes from STEMI diagnosis).46,148 Acute myocardial ischemia is often associated with dynamic changes in ECG waveform and serial ECG acquisition can provide critical information, particularly if the ECG at initial presentation is nondiagnostic. Recording several standard ECGs with fixed electrode positions at 15–30 minute intervals for the initial 1–2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.149 Serial or continuous ECG recordings may be helpful in determining reperfusion or reocclusion status. Reperfusion is usually associated with a large and prompt reduction in ST-segment elevation."
+            }
+          ]
+        },
+        {
+          "text": "A rising and/or falling pattern of cTn values is needed to distinguish acute injury from chronic conditions.",
+          "citations": [
+            {
+              "text": "The demonstration of a rising and/or falling pattern is needed to distinguish acute injury from chronic conditions associated with structural heart disease that can have chronic increases of cTn values.",
+              "sourceId": "udmi-2018#63",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 20",
+              "passage": "The demonstration of a rising and/or falling pattern is needed to distinguish acute injury from chronic conditions associated with structural heart disease that can have chronic increases of cTn values. For example, patients with renal failure99,143,144 or LV hypertrophy145 can have significant chronic increases in cTn values. These increases can be marked but do not change acutely during serial sampling. However, a falling pattern may take longer to be observed in patients with a high pretest risk of MI who present late after symptom onset.146 These patients who have cTn values on the downslope of the time–concentration curve have a slow decline in values (Figure 7). Thus, detecting a changing pattern over short periods of time may be difficult.117 Depending on the extent of myocardial injury, cTn values may remain above the 99th percentile URL for a longer period of time.22,23 An increased cTn value above the 99th percentile URL, with or without a dynamic change of values, or in the absence of clinical evidence of ischemia, should prompt a search for other diagnoses associated with myocardial injury, as shown in Table 1."
+            }
+          ]
+        },
+        {
+          "text": "A single hs-cTn sample rule-out strategy using a very low value has high sensitivity for myocardial injury and can exclude MI, but should not be used in those who present early (<2 hours after chest discomfort).",
+          "citations": [
+            {
+              "text": "A single sample rule-out strategy using a very low value (in many cases the LoD of the assay) has high sensitivity for myocardial injury and therefore high negative predictive value to exclude MI. 135 This strategy should not be used in those who present early (ie, <2 hours after the onset of chest discomfort.",
+              "sourceId": "udmi-2018#62",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 19",
+              "passage": "Strategies employing either very low levels of hs-cTn on presentation or the lack of any change and persistently normal hs-cTn values over a 1–2 hour period after presentation have been advocated to exclude acute myocardial injury, and MI as well. A single sample rule-out strategy using a very low value (in many cases the LoD of the assay) has high sensitivity for myocardial injury and therefore high negative predictive value to exclude MI. 135 This strategy should not be used in those who present early (ie, <2 hours after the onset of chest discomfort. Some studies indicate that the single sample approach provides optimal sensitivity and negative predictive accuracy in patients otherwise at low risk and those with a normal ECG. 136–138 However, one concern about very short\n\ne636 November 13, 2018\n\nrule-out periods is that the precision of the assays may not permit small differences to be distinguished.139–142 These criteria have not, and should not, be applied to patients with hs-cTn elevations.\n\nThe clinical specificity and positive predictive value of such 1–2 hour sampling approaches for ruling in MI are limited by the substantial proportion of individuals who meet the proposed biomarker criteria with diagnoses other than MI.136,141 Thus, the use of a rapid rule-in/-out MI protocol does not absolve the clinician from considering other causes of acute myocardial injury.142 In addition, considering a broader population of patients—inclusive of those who present atypically, those with end-stage renal disease, and the critically ill—the cut-off points to be used will likely need to be altered.139 Such patients have been excluded from the majority of emergency department evaluation studies.108,136,142"
+            }
+          ]
+        }
+      ],
+      "generatedAt": "2026-12-11T14:55:05.193Z"
+    },
+    "treatmentPlan": []
+  },
+  "p5": {
+    "analysis": {
+      "whyMi": [
+        {
+          "text": "Troponin must rise and/or fall, with at least one value above the 99th percentile upper reference limit. Patient: Troponin: 38 ng/L",
+          "citations": [
+            {
+              "text": "The term myocardial injury should be used when there is evidence of elevated cardiac troponin values (cTn) with at least 1 value above the 99th percentile upper reference limit (URL). The myocardial injury is considered acute if there is a rise and/or fall of cTn values.",
+              "sourceId": "udmi-2018#6",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 4",
+              "passage": "<table><thead><tr><th>Universal definitions of myocardial injury and myocardial infarction</th></tr></thead><tbody><tr><td><strong>Criteria for myocardial injury</strong><br>The term myocardial injury should be used when there is evidence of elevated cardiac troponin values (cTn) with at least 1 value above the 99th percentile upper reference limit (URL). The myocardial injury is considered acute if there is a rise and/or fall of cTn values.</td></tr><tr><td><strong>Criteria for acute myocardial infarction (types 1, 2 and 3 MI)</strong><br>The term acute myocardial infarction should be used when there is acute myocardial injury with clinical evidence of acute myocardial ischemia and with detection of a rise and/or fall of cTn values with at least 1 value above the 99th percentile URL and at least 1 of the following:<ul><li>Symptoms of myocardial ischemia;</li><li>New ischemic ECG changes;</li><li>Development of pathological Q waves;</li><li>Imaging evidence of new loss of viable myocardium or new regional wall motion abnormality in a pattern consistent with an ischemic etiology;</li><li>Identification of a coronary thrombus by angiography or autopsy (not for types 2 or 3 MIs).</li></ul>Postmortem demonstration of acute atherothrombosis in the artery supplying the infarcted myocardium meets criteria for type 1 MI. Evidence of an imbalance between myocardial oxygen supply and demand unrelated to acute atherothrombosis meets criteria for type 2 MI. Cardiac death in patients with symptoms suggestive of myocardial ischemia and presumed new ischemic ECG changes before cTn values become available or abnormal meets criteria for type 3 MI.</td></tr><tr><td><strong>Criteria for coronary procedure-related myocardial infarction (types 4 and 5 MI)</strong><br>Percutaneous coronary intervention (PCI)-related MI is termed type 4a MI.<br>Coronary artery bypass grafting (CABG)-related MI is termed type 5 MI.<br>Coronary procedure-related MI ≤48 hours after the index procedure is arbitrarily defined by an elevation of cTn values >5 times for type 4a MI and >10 times for type 5 MI of the 99th percentile URL in patients with normal baseline values. Patients with elevated preprocedural cTn values, in whom the preprocedural cTn level are stable (≤20% variation) or falling, must meet the criteria for a >5 or >10 fold increase and manifest a change from the baseline value of >20%. In addition with at least 1 of the following:<ul><li>New ischemic ECG changes (this criterion is related to type 4a MI only);</li><li>Development of new pathological Q waves;</li><li>Imaging evidence of loss of viable myocardium that is presumed to be new and in a pattern consistent with an ischemic etiology;</li><li>Angiographic findings consistent with a procedural flow-limiting complication such as coronary dissection, occlusion of a major epicardial artery or graft, side-branch occlusion-thrombus, disruption of collateral flow or distal embolization.</li></ul>Isolated development of new pathological Q waves meets the type 4a MI or type 5 MI criteria with either revascularization procedure if cTn values are elevated and rising but less than the prespecified thresholds for PCI and CABG.<br>Other types of 4 MI include type 4b MI stent thrombosis and type 4c MI restenosis that both meet type 1 MI criteria.<br>Postmortem demonstration of a procedure-related thrombus meets the type 4a MI criteria or type 4b MI criteria if associated with a stent.</td></tr><tr><td><strong>Criteria for prior or silent/unrecognized myocardial infarction</strong><br>Any 1 of the following criteria meets the diagnosis for prior or silent/unrecognized MI:<ul><li>Abnormal Q waves with or without symptoms in the absence of nonischemic causes.</li><li>Imaging evidence of loss of viable myocardium in a pattern consistent with ischemic etiology.</li><li>Patho-anatomical findings of a prior MI.</li></ul></td></tr></tbody></table>"
+            }
+          ]
+        }
+      ],
+      "whyNotMi": [],
+      "nextTest": {
+        "test": "Repeat troponin",
+        "ifHigh": 0.2811480555496899,
+        "ifNormal": 0.0013586900915441265
+      },
+      "actions": [
+        {
+          "text": "Serial troponin measurements are needed to detect a rise or fall, essential for diagnosing acute MI. Patient: Troponin: 38 ng/L",
+          "citations": [
+            {
+              "text": "Detection of a rise and/or fall of cTn values is essential, and a key early component along with other elements of the clinical evaluation to establish the diagnosis of acute MI.",
+              "sourceId": "udmi-2018#52",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 17",
+              "passage": "cTnI and cTnT are the preferred biomarkers recommended to both rule-in and rule-out myocardial injury, and thus to define MI and each specific subtype of MI. Detection of a rise and/or fall of cTn values is essential, and a key early component along with other elements of the clinical evaluation to establish the diagnosis of acute MI. Criteria for determining a pathological rise between 2 serial cTn values are assay-dependent and continue to evolve. An idealized view of troponin kinetics in patients with acute MI is shown in Figure 7.\nFigure 7. Illustration of early cardiac troponin kinetics in patients after acute myocardial injury including acute myocardial infarction.\n\n![The chart plots Cardiac Troponin (cTn) levels against Time from onset of symptoms (hours). The x-axis ranges from \"Very early sampling\" to \"Very late sampling\". The y-axis represents cTn values, with a green shaded region indicating the \"99th percentile URL\" (upper reference limit). A solid purple line shows the trajectory of cTn values, starting low, rising sharply during the \"Early sampling\" phase, peaking in the \"Later sampling\" phase, and declining again. Annotations indicate that \"Rising cTn values from below to >99th percentile Delta is detectable\" during early sampling, while \"cTn values >99th percentile Delta may not be seen over a short period\" later. A dashed blue line represents \"Low cTn values Hard to detect delta\". The chart distinguishes between \"Acute myocardial infarction\" and \"Chronic myocardial injury\" regions.](img-0)"
+            }
+          ]
+        },
+        {
+          "text": "Serial or continuous ECG recordings may be helpful in patients with persistent or recurrent symptoms or an initial nondiagnostic ECG. Patient: ECG: Atrial fibrillation",
+          "citations": [
+            {
+              "text": "Recording several standard ECGs with fixed electrode positions at 15-30 minute intervals for the initial 1-2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.",
+              "sourceId": "udmi-2018#64",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 20",
+              "passage": "The ECG is an integral part of the diagnostic workup of patients with suspected MI, and should be acquired and interpreted promptly (ie, target within 10 minutes) after first medical contact.47,147 Prehospital ECGs reduce the time to diagnosis and treatment, and can facilitate the triage of STEMI patients to hospitals with PCI capability if within the recommended time interval (120 minutes from STEMI diagnosis).46,148 Acute myocardial ischemia is often associated with dynamic changes in ECG waveform and serial ECG acquisition can provide critical information, particularly if the ECG at initial presentation is nondiagnostic. Recording several standard ECGs with fixed electrode positions at 15–30 minute intervals for the initial 1–2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.149 Serial or continuous ECG recordings may be helpful in determining reperfusion or reocclusion status. Reperfusion is usually associated with a large and prompt reduction in ST-segment elevation."
+            }
+          ]
+        },
+        {
+          "text": "In patients with atrial fibrillation and elevated troponin, additional information like changing troponin patterns or imaging may be helpful in establishing MI diagnosis. Patient: ECG: Atrial fibrillation",
+          "citations": [
+            {
+              "text": "In this clinical setting, signs of overt ischemic symptoms, the timing of symptoms relative to atrial fibrillation onset, a changing pattern of cTn, and imaging and/or angiographic findings may be helpful in establishing the diagnosis.",
+              "sourceId": "udmi-2018#77",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 23",
+              "passage": "In patients with atrial fibrillation and rapid ventricular rate or paroxysmal supraventricular tachycardia, ST-segment depression or T wave inversion may occur in the absence of CAD.169,170 The causes are not completely understood. Cardiac memory, an electrical remodeling phenomenon characterized by marked diffuse T wave inversions following periods of abnormal ventricular activation, which may also be caused by transient rate-related conduction disturbances or pacing, may explain these findings. In some patients, the tachycardia may result in an insufficient increase in coronary flow to match myocardial oxygen demand, resulting in cellular hypoxia and abnormal repolarization.171,172 For these reasons, a patient with new-onset atrial fibrillation, elevated baseline cTn concentration, and new ST-segment depression should not automatically be classified as type 2 MI without additional information. In this clinical setting, signs of overt ischemic symptoms, the timing of symptoms relative to atrial fibrillation onset, a changing pattern of cTn, and imaging and/or angiographic findings may be helpful in establishing the diagnosis. However, in the absence of evidence for myocardial ischemia, the etiology of the elevated cTn values should be attributed to myocardial injury."
+            }
+          ]
+        }
+      ],
+      "generatedAt": "2026-12-11T14:55:18.225Z"
+    },
+    "treatmentPlan": []
+  },
+  "p6": {
+    "analysis": {
+      "whyMi": [
+        {
+          "text": "The guideline states that a diagnosis of acute myocardial infarction is appropriate if myocardial ischemia is present clinically or detected by ECG changes together with myocardial injury, manifested by a rising and/or falling pattern of troponin values. Patient: ECG: no ischaemic changes",
+          "citations": [
+            {
+              "text": "If myocardial ischemia is present clinically or detected by ECG changes together with myocardial injury, manifested by a rising and/or falling pattern of cTn values, a diagnosis of acute MI is appropriate.",
+              "sourceId": "udmi-2018#15",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 6",
+              "passage": "Onset of myocardial ischemia is the initial step in the development of MI and results from an imbalance between oxygen supply and demand. Myocardial ischemia in a clinical setting can most often be identified from the patient's history and from the ECG. Possible ischemic symptoms include various combinations of chest, upper extremity, mandibular, or epigastric discomfort during exertion or at rest, or an ischemic equivalent such as dyspnea or fatigue. Often, the discomfort is diffuse; not localized, nor positional, nor affected by movement of the region. However, these symptoms are not specific for myocardial ischemia and can be observed in other conditions such as gastrointestinal, neurological, pulmonary, or musculoskeletal complaints. MI may occur with atypical symptoms such as palpitations or cardiac arrest, or even without symptoms.12 Very brief episodes of ischemia too short to cause necrosis can also cause cTn release and elevations. The involved myocytes can subsequently die due to apoptosis.42\n\nIf myocardial ischemia is present clinically or detected by ECG changes together with myocardial injury, manifested by a rising and/or falling pattern of cTn values, a diagnosis of acute MI is appropriate. If myocardial ischemia is not present clinically, then elevated cTn levels may be indicative of acute myocardial injury if the pattern of values is rising and/or falling, or related to more chronic ongoing injury if the pattern is unchanging.14 Similar considerations are relevant when evaluating events that are potentially related to procedures that may cause myocardial injury and/or MI. Additional evaluations may lead to a need for the initial diagnosis to be revised.\n\nPatients with suspected acute coronary syndrome (ACS) that are ruled out for MI with normal cardiac biomarker values (≤99th percentile URL) may have unstable angina or an alternative diagnosis. These patients should be evaluated and treated accordingly.11,43\n\nNovember 13, 2018 e623"
+            }
+          ]
+        }
+      ],
+      "whyNotMi": [
+        {
+          "text": "Troponin T elevations can sometimes originate from skeletal muscle injury. Patient: Troponin: 14 ng/L",
+          "citations": [
+            {
+              "text": "Biochemical data indicate that injured skeletal muscle expresses proteins that are detected by the cTnT assay, leading to some situations where elevations of cTnT could emanate from skeletal muscle.",
+              "sourceId": "udmi-2018#13",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 6",
+              "passage": "Cardiac troponin I (cTnI) and T (cTnT) are components of the contractile apparatus of myocardial cells and are expressed almost exclusively in the heart.21,22 Increases in cTnI values have not been reported to occur following injury to noncardiac tissues. The situation is more complex for cTnT. Biochemical data indicate that injured skeletal muscle expresses proteins that are detected by the cTnT assay, leading to some situations where elevations of cTnT could emanate from skeletal muscle.23–27 Recent data suggest that the frequency of such elevations in the absence of ischemic heart disease may be higher than originally thought.28,29 cTnI and cTnT are the preferred biomarkers for the evaluation of myocardial injury,12,21,22,30 and high-sensitivity (hs)–cTn assays are recommended for routine clinical use.22 Other biomarkers, for example, wwm (CK-MB), are less sensitive and less specific.31 Myocardial injury is defined as being present when blood levels of cTn are increased above the 99th percentile upper reference limit (URL).12,21,22,30 The injury may be acute, as evidenced by a newly detected dynamic rising and/or falling pattern of cTn values above the 99th percentile URL, or chronic, in the setting of persistently elevated cTn levels."
+            }
+          ]
+        }
+      ],
+      "nextTest": {
+        "test": "Repeat troponin",
+        "ifHigh": 0.9119777853208689,
+        "ifNormal": 0.004445281695809046
+      },
+      "actions": [
+        {
+          "text": "Serial ECGs are reasonable for patients with an initial nondiagnostic ECG. Patient: ECG: no ischaemic changes",
+          "citations": [
+            {
+              "text": "Recording several standard ECGs with fixed electrode positions at 15-30 minute intervals for the initial 1-2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.",
+              "sourceId": "udmi-2018#64",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 20",
+              "passage": "The ECG is an integral part of the diagnostic workup of patients with suspected MI, and should be acquired and interpreted promptly (ie, target within 10 minutes) after first medical contact.47,147 Prehospital ECGs reduce the time to diagnosis and treatment, and can facilitate the triage of STEMI patients to hospitals with PCI capability if within the recommended time interval (120 minutes from STEMI diagnosis).46,148 Acute myocardial ischemia is often associated with dynamic changes in ECG waveform and serial ECG acquisition can provide critical information, particularly if the ECG at initial presentation is nondiagnostic. Recording several standard ECGs with fixed electrode positions at 15–30 minute intervals for the initial 1–2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.149 Serial or continuous ECG recordings may be helpful in determining reperfusion or reocclusion status. Reperfusion is usually associated with a large and prompt reduction in ST-segment elevation."
+            }
+          ]
+        },
+        {
+          "text": "A rising and/or falling pattern of cTn values is needed to distinguish acute injury from chronic conditions. Patient: Troponin: 14 ng/L",
+          "citations": [
+            {
+              "text": "The demonstration of a rising and/or falling pattern is needed to distinguish acute injury from chronic conditions associated with structural heart disease that can have chronic increases of cTn values.",
+              "sourceId": "udmi-2018#63",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 20",
+              "passage": "The demonstration of a rising and/or falling pattern is needed to distinguish acute injury from chronic conditions associated with structural heart disease that can have chronic increases of cTn values. For example, patients with renal failure99,143,144 or LV hypertrophy145 can have significant chronic increases in cTn values. These increases can be marked but do not change acutely during serial sampling. However, a falling pattern may take longer to be observed in patients with a high pretest risk of MI who present late after symptom onset.146 These patients who have cTn values on the downslope of the time–concentration curve have a slow decline in values (Figure 7). Thus, detecting a changing pattern over short periods of time may be difficult.117 Depending on the extent of myocardial injury, cTn values may remain above the 99th percentile URL for a longer period of time.22,23 An increased cTn value above the 99th percentile URL, with or without a dynamic change of values, or in the absence of clinical evidence of ischemia, should prompt a search for other diagnoses associated with myocardial injury, as shown in Table 1."
+            }
+          ]
+        }
+      ],
+      "generatedAt": "2026-12-11T14:55:47.693Z"
+    },
+    "treatmentPlan": []
+  },
+  "p7": {
+    "analysis": {
+      "whyMi": [
+        {
+          "text": "Troponin rise and fall with at least one value above the 99th percentile upper reference limit, plus symptoms of acute myocardial ischemia. Patient: Chest discomfort: admission reason",
+          "citations": [
+            {
+              "text": "Detection of a rise and/or fall of cTn values with at least 1 value above the 99th percentile URL and with at least 1 of the following: Symptoms of acute myocardial ischemia;",
+              "sourceId": "udmi-2018#19",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 7",
+              "passage": "Detection of a rise and/or fall of cTn values with at least 1 value above the 99th percentile URL and with at least 1 of the following:\n*   Symptoms of acute myocardial ischemia;\n*   New ischemic ECG changes;\n*   Development of pathological Q waves;\n*   Imaging evidence of new loss of viable myocardium or new regional wall motion abnormality in a pattern consistent with an ischemic etiology;\n*   Identification of a coronary thrombus by angiography including intracoronary imaging or by autopsy.*\n\ncTn indicates cardiac troponin; ECG, electrocardiogram; URL, upper reference limit.\n*Postmortem demonstration of an atherothrombus in the artery supplying the infarcted myocardium, or a macroscopically large circumscribed area of necrosis with or without intramyocardial hemorrhage, meets the type 1 MI criteria regardless of cTn values.\n\ne624 November 13, 2018\n\n**Table 1. Reasons for the Elevation of Cardiac Troponin Values Because of Myocardial Injury**\n\n<table><tr><td>Myocardial injury related to acute myocardial ischemia</td></tr><tr><td>Atherosclerotic plaque disruption with thrombosis</td></tr><tr><td>Myocardial injury related to acute myocardial ischemia because of oxygen supply/demand imbalance</td></tr><tr><td>Reduced myocardial perfusion, eg,</td></tr><tr><td>• Coronary artery spasm, microvascular dysfunction</td></tr><tr><td>• Coronary embolism</td></tr><tr><td>• Coronary artery dissection</td></tr><tr><td>• Sustained bradyarrhythmia</td></tr><tr><td>• Hypotension or shock</td></tr><tr><td>• Respiratory failure</td></tr><tr><td>• Severe anemia</td></tr><tr><td>Increased myocardial oxygen demand, eg,</td></tr><tr><td>• Sustained tachyarrhythmia</td></tr><tr><td>• Severe hypertension with or without left ventricular hypertrophy</td></tr><tr><td>Other causes of myocardial injury</td></tr><tr><td>Cardiac conditions, eg,</td></tr><tr><td>• Heart failure</td></tr><tr><td>• Myocarditis</td></tr><tr><td>• Cardiomyopathy (any type)</td></tr><tr><td>• Takotsubo syndrome</td></tr><tr><td>• Coronary revascularization procedure</td></tr><tr><td>• Cardiac procedure other than revascularization</td></tr><tr><td>• Catheter ablation</td></tr><tr><td>• Defibrillator shocks</td></tr><tr><td>• Cardiac contusion</td></tr><tr><td>Systemic conditions, eg,</td></tr><tr><td>• Sepsis, infectious disease</td></tr><tr><td>• Chronic kidney disease</td></tr><tr><td>• Stroke, subarachnoid hemorrhage</td></tr><tr><td>• Pulmonary embolism, pulmonary hypertension</td></tr><tr><td>• Infiltrative diseases, eg, amyloidosis, sarcoidosis</td></tr><tr><td>• Chemotherapeutic agents</td></tr><tr><td>• Critically ill patients</td></tr><tr><td>• Strenuous exercise</td></tr></table>\n\nFor a more comprehensive listing, see references 39–41.\n\nIt is essential to integrate the ECG findings with the aim of classifying type 1 MI into STEMI or NSTEMI in order to establish the appropriate treatment according to current Guidelines.46,47"
+            }
+          ]
+        }
+      ],
+      "whyNotMi": [],
+      "nextTest": {
+        "test": "Repeat troponin",
+        "ifHigh": 0.9901338087998272,
+        "ifNormal": 0.00883206869946089
+      },
+      "actions": [
+        {
+          "text": "Serial ECG acquisition can provide critical information, particularly if the ECG at initial presentation is nondiagnostic. Patient: ECG: ST Depression, T-wave Inverted, lateral leads",
+          "citations": [
+            {
+              "text": "Acute myocardial ischemia is often associated with dynamic changes in ECG waveform and serial ECG acquisition can provide critical information, particularly if the ECG at initial presentation is nondiagnostic.",
+              "sourceId": "udmi-2018#64",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 20",
+              "passage": "The ECG is an integral part of the diagnostic workup of patients with suspected MI, and should be acquired and interpreted promptly (ie, target within 10 minutes) after first medical contact.47,147 Prehospital ECGs reduce the time to diagnosis and treatment, and can facilitate the triage of STEMI patients to hospitals with PCI capability if within the recommended time interval (120 minutes from STEMI diagnosis).46,148 Acute myocardial ischemia is often associated with dynamic changes in ECG waveform and serial ECG acquisition can provide critical information, particularly if the ECG at initial presentation is nondiagnostic. Recording several standard ECGs with fixed electrode positions at 15–30 minute intervals for the initial 1–2 hours, or the use of continuous computer-assisted 12-lead ECG recording (if available) to detect dynamic ECG changes, is reasonable for patients with persistent or recurrent symptoms or an initial nondiagnostic ECG.149 Serial or continuous ECG recordings may be helpful in determining reperfusion or reocclusion status. Reperfusion is usually associated with a large and prompt reduction in ST-segment elevation."
+            }
+          ]
+        },
+        {
+          "text": "Detection of a rise and/or fall of cTn values is essential to establish the diagnosis of acute MI. Patient: Troponin: 410 ng/L",
+          "citations": [
+            {
+              "text": "Detection of a rise and/or fall of cTn values is essential, and a key early component along with other elements of the clinical evaluation to establish the diagnosis of acute MI.",
+              "sourceId": "udmi-2018#52",
+              "source": "Fourth Universal Definition of Myocardial Infarction (2018), p. 17",
+              "passage": "cTnI and cTnT are the preferred biomarkers recommended to both rule-in and rule-out myocardial injury, and thus to define MI and each specific subtype of MI. Detection of a rise and/or fall of cTn values is essential, and a key early component along with other elements of the clinical evaluation to establish the diagnosis of acute MI. Criteria for determining a pathological rise between 2 serial cTn values are assay-dependent and continue to evolve. An idealized view of troponin kinetics in patients with acute MI is shown in Figure 7.\nFigure 7. Illustration of early cardiac troponin kinetics in patients after acute myocardial injury including acute myocardial infarction.\n\n![The chart plots Cardiac Troponin (cTn) levels against Time from onset of symptoms (hours). The x-axis ranges from \"Very early sampling\" to \"Very late sampling\". The y-axis represents cTn values, with a green shaded region indicating the \"99th percentile URL\" (upper reference limit). A solid purple line shows the trajectory of cTn values, starting low, rising sharply during the \"Early sampling\" phase, peaking in the \"Later sampling\" phase, and declining again. Annotations indicate that \"Rising cTn values from below to >99th percentile Delta is detectable\" during early sampling, while \"cTn values >99th percentile Delta may not be seen over a short period\" later. A dashed blue line represents \"Low cTn values Hard to detect delta\". The chart distinguishes between \"Acute myocardial infarction\" and \"Chronic myocardial injury\" regions.](img-0)"
+            }
+          ]
+        }
+      ],
+      "generatedAt": "2026-12-11T14:56:11.208Z"
+    },
+    "treatmentPlan": [
+      {
+        "treatment": {
+          "text": "Suggest ticagrelor over clopidogrel as part of a DAPT regimen for patients with medically managed ACS without coronary revascularization.",
+          "citations": [
+            {
+              "text": "6. We suggest ticagrelor over clopidogrel (in addition to ASA) as part of a DAPT regimen for patients with medically managed ACS without coronary revascularization (Weak Recommendation; Low-Quality Evidence).",
+              "sourceId": "antiplatelet-2023#26",
+              "source": "2023 CCS/CAIC Focused Update: Antiplatelet Therapy, p. 9",
+              "passage": "5. We recommend clopidogrel over prasugrel (in addition to ASA) as part of a DAPT regimen for patients with medically managed ACS **without** coronary revascularization (Strong Recommendation; Moderate-Quality Evidence).\n\n6. We suggest ticagrelor over clopidogrel (in addition to ASA) as part of a DAPT regimen for patients with medically managed ACS **without** coronary revascularization (Weak Recommendation; Low-Quality Evidence).\n\n**Values and preferences:** We value a patient-centric shared-decision making approach weighing the risks of bleeding vs ischemic events in deciding on type and duration of P2Y$_{12}$ inhibitor-based DAPT.\n\n**Practical tips:**\n\n*   These recommendations should apply to medically-managed patients with type 1 MI, because there are insufficient data to determine the optimal therapy for type 2 MI patients (Fig. 5).\n*   There is no direct evidence from RCTs to guide DAPT after a MI with nonobstructive CAD or spontaneous coronary artery dissection.\n*   In selected patients with low bleeding risk, high ischemic risk, and previous MI treated without revascularization and severe coronary disease, extending ticagrelor-based DAPT to 3 years can be considered in clinical practice (because of recurrent ischemic events in this population); however, the panel believes that there was insufficient evidence to make a definitive recommendation on this clinical question."
+            }
+          ]
+        },
+        "benefit": {
+          "text": "Ticagrelor reduced the primary composite of CV death, MI, or stroke compared with clopidogrel in a secondary analysis of the PLATO trial.",
+          "citations": [
+            {
+              "text": "a secondary analysis of the Platelet Inhibition and Patient Outcomes (PLATO) trial including patients who were intended for a noninvasive management showed a consistent reduction in the primary composite of CV death, MI, or stroke with ticagrelor compared with clopidogrel in this key subgroup.",
+              "sourceId": "antiplatelet-2023#25",
+              "source": "2023 CCS/CAIC Focused Update: Antiplatelet Therapy, p. 9",
+              "passage": "including in patients aged 75 years or older who received 5 mg daily of prasugrel (HR, 2.1% vs 1.7%; HR, 1.28; 95% CI, 0.95-1.73)$^{42}$ (Fig. 5). As such, we maintain our recommendations in favour of clopidogrel over prasugrel in this patient population with support from the results of our systematic review (Supplemental Appendix S6). In Canada, prasugrel is not recommended in patients with ACS treated without PCI and in patients 75 years of age or older or in patients with a body weight < 60 kg (because of the increased risk of major bleeding). Prasugrel is contraindicated in patients with a known history of transient ischemic attack or stroke.\n\nWith respect to a ticagrelor-based DAPT strategy in this population, a secondary analysis of the Platelet Inhibition and Patient Outcomes (PLATO) trial including patients who were intended for a noninvasive management showed a consistent reduction in the primary composite of CV death, MI, or stroke with ticagrelor compared with clopidogrel in this key subgroup.$^{43}$ As well, participants from PLATO showed a consistent treatment effect with ticagrelor compared with clopidogrel in an analysis focused on the treatment actually received (medical therapy alone or PCI) in non-ST-elevation ACS (NSTEACS).$^{44}$ Although the benefit appeared consistent when ticagrelor was used over clopidogrel in non-revascularized ACS patients (Fig. 5), the certainty of evidence of these results is low because of the post hoc, exploratory nature of these subgroup analyses on the basis of a post-randomization variable (Supplemental Appendix S6). This consideration is now reflected as a change in the strength of our current recommendations compared with previous recommendations. Treatment decisions regarding the choice of APT in medically managed ACS patients need to be guided by clinical evidence (Fig. 5).\n\n**RECOMMENDATION**"
+            }
+          ]
+        },
+        "caution": null
+      }
+    ]
+  }
+}

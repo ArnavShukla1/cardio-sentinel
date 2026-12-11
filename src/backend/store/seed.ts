@@ -1,3 +1,4 @@
+import panels from "../../../data/seed-panels.json";
 import type { Patient } from "@/shared/types";
 import type { PatientFeatures } from "@/shared/features";
 
@@ -14,7 +15,9 @@ const NAMES: Record<string, string> = {
 const seed = (id: string, bed: string, admissionReason: string, note: string, features: PatientFeatures): Patient => ({
   id, bed, name: NAMES[id], admissionReason, note, features,
   age: features.age, sex: features.sex,
-  events: [], reports: [], riskHistory: [], model: null, analysis: null, alerts: [],
+  events: [], reports: [], riskHistory: [], model: null, alerts: [],
+  // Panels generated once by scripts/seed-panels.ts and pruned by hand: no Cohere calls for seeded patients.
+  ...(panels as unknown as Record<string, Pick<Patient, "analysis" | "treatmentPlan">>)[id],
 });
 
 const lab = (test: PatientFeatures["labs"][number]["test"], value: number, collected_h = 0, available_h = 1) => ({ test, value, collected_h, available_h });
@@ -59,22 +62,6 @@ WCC 12.1, CRP 64. No ECG changes. Plan: IV cefazolin, elevate.`,
       vitals: vitals(82, 134, 80, 16, 37.4),
       ecg: null,
       imaging: [{ modality: "Ultrasound", ordered_h: 2 }],
-    }),
-
-  seed("p3", "4C", "Shortness of breath",
-    `64M, type 2 diabetes, CKD stage 3, hypertension, ex-smoker. Father died of MI.
-Acute shortness of breath and profuse sweating while walking, with nausea and lightheadedness. No chest pain.
-HR 98, BP 148/92, RR 24. ECG: sinus tachycardia, T-wave inversion laterally.
-Troponin 185 ng/L at presentation, creatinine 172. Repeat troponin pending.`,
-    {
-      age: 64, sex: "M",
-      complaint_text: "acute shortness of breath and profuse sweating while walking, with nausea and lightheadedness. history of type 2 diabetes, chronic kidney disease, hypertension, dyslipidemia. former smoker. family history: father died of myocardial infarction.",
-      admission_reasons: ["Shortness of breath", "Sweating"],
-      comorbidities: ["Diabetes", "Chronic kidney disease"],
-      labs: [lab("troponin", 185, 0, 1), lab("creatinine", 172, 0, 1), lab("glucose", 11.2, 0, 1)],
-      vitals: vitals(98, 148, 92, 24, 36.9),
-      ecg: ecg("Sinus tachycardia", { t_wave: "Inverted", affected_region: "Lateral" }),
-      imaging: [{ modality: "X-ray", ordered_h: 1 }],
     }),
 
   seed("p4", "4D", "Fractured neck of femur",
@@ -137,8 +124,5 @@ Troponin 410 ng/L. Aspirin given, cardiology review requested.`,
       imaging: [{ modality: "X-ray", ordered_h: 1 }, { modality: "Echocardiography", ordered_h: 2 }],
     }),
 ];
-
-/** Demo patients whose analysis and treatment plan are hand-checked below: live runs never overwrite them. */
-export const FIXED_ANALYSIS = new Set<string>([]);
 
 export const beds = ["4A", "4B", "4C", "4D", "5A", "5B", "5C", "5D"];

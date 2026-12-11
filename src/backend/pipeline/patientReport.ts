@@ -3,7 +3,8 @@ import type { Patient, PatientReport, TimelineEvent } from "@/shared/types";
 import { bodyMapToNote, isBodyRegion } from "@/shared/bodyMap";
 import { getPatient, savePatient } from "@/backend/store/store";
 import { patientWords } from "@/backend/voice/voice";
-import { alertsFor, raise } from "@/backend/alerts/alert";
+import { alertsFor, createAlert, raise } from "@/backend/alerts/alert";
+import { judgeReport } from "@/backend/alerts/judge";
 import { co, responseText, withBackoff } from "@/backend/cohere/client";
 import { config } from "@/backend/config";
 import { rescore } from "./run";
@@ -93,8 +94,26 @@ export async function processPatientReport(patientId: string, reportId: string, 
     note: `${current.note.trimEnd()}\n\n${reportNoteLine(report)}`,
   });
   // Red flags come from the patient's own words, so they alert now, before any re-scoring
-  raise(patientId, alertsFor(null, { ...current, model: null }, englishText).filter((a) => a.reason === "red_flag"));
+  const redFlags = alertsFor(null, { ...current, model: null }, englishText).filter((a) => a.reason === "red_flag");
+  raise(patientId, redFlags);
   if (before.features) await rescoreAfterReport(patientId, report, before);
+  if (!redFlags.length) await judgeAfterReport(patientId, report);
+}
+
+/**
+ * After the fixed rules (red-flag words, risk threshold) have run: the LLM judge reads the report with the risk and the
+ * reasoning and may add a clinical_concern alert. Skipped when the patient already has an unacknowledged alert, so
+ * the team isn't paged twice for one report. Never throws.
+ */
+async function judgeAfterReport(patientId: string, report: PatientReport): Promise<void> {
+  const p = getPatient(patientId);
+  if (!p || p.alerts.some((a) => !a.acknowledgedAt)) return;
+  try {
+    const reason = await judgeReport(p, report);
+    if (reason) raise(patientId, [createAlert(getPatient(patientId) ?? p, "clinical_concern", reason)]);
+  } catch (e) {
+    console.error(`alert judge for ${patientId} failed (fixed alert rules still ran):`, (e as Error).message);
+  }
 }
 
 const SYMPTOMS = `A hospital patient sent this message from their bedside tablet. Write one short English sentence

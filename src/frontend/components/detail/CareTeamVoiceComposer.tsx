@@ -114,11 +114,11 @@ export function CareTeamVoiceComposer({
     <form
       onSubmit={handleSend}
       aria-label={`Note about Bed ${bed}`}
-      className="rounded-lg border border-stone-200 bg-stone-50 p-2.5"
+      className="rounded-lg border border-[#e8d6cf] bg-[#fdf5f1] p-2.5"
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex h-8 items-center rounded-lg border border-stone-300 bg-stone-100 p-0.5 text-xs" role="group" aria-label="Send to">
-          <span className="px-2 text-stone-500">To</span>
+        <div className="inline-flex h-8 items-center rounded-lg border border-[#dfcac2] bg-[#f5e5df] p-0.5 text-[11px]" role="group" aria-label="Send to">
+          <span className="px-2 text-[#6b5852]">To</span>
           {(["patient", "nurse"] as const).map((v) => (
             <button
               key={v}
@@ -128,7 +128,7 @@ export function CareTeamVoiceComposer({
                 setTo(v);
                 setSent(null);
               }}
-              className={`h-full rounded-md px-3 font-semibold ${to === v ? "bg-white text-stone-900 shadow-xs" : "text-stone-500"}`}
+              className={`h-full rounded-md px-3 font-semibold ${to === v ? "bg-[#fffbf9] text-[#241a17] shadow-xs" : "text-[#6b5852]"}`}
             >
               {v === "patient" ? "Patient" : "Nurse"}
             </button>
@@ -140,7 +140,7 @@ export function CareTeamVoiceComposer({
               aria-label="Patient's language"
               value={language}
               onChange={(e) => setLanguage(e.target.value as Lang)}
-              className="h-8 rounded-lg border border-stone-300 bg-white px-2 text-xs font-medium text-stone-800"
+              className="h-8 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2 text-[11px] font-medium text-[#3c241c]"
             >
               {VOICE_LANGUAGES.map((l) => (
                 <option key={l} value={l}>
@@ -155,7 +155,7 @@ export function CareTeamVoiceComposer({
               type="button"
               onClick={onClose}
               aria-label="Close voice note"
-              className="rounded-md px-2 py-1 text-xs text-stone-500 hover:bg-stone-100"
+              className="rounded-md px-2 py-1 text-[11px] text-[#6b5852] hover:bg-[#f5e5df]"
             >
               ✕
             </button>
@@ -167,10 +167,10 @@ export function CareTeamVoiceComposer({
         <button
           type="button"
           onClick={() => (rec.state === "recording" ? rec.stop() : rec.start())}
-          className={`h-10 shrink-0 rounded-lg px-3.5 text-xs font-semibold transition ${
+          className={`h-10 shrink-0 rounded-lg px-3.5 text-[11px] font-semibold transition ${
             rec.state === "recording"
-              ? "bg-[#c83322] text-white"
-              : "border border-stone-300 bg-stone-50 text-stone-900 hover:bg-stone-100"
+              ? "bg-[#b42318] text-[#fffbf9]"
+              : "border border-[#dfcac2] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
           }`}
         >
           {rec.state === "recording" ? `Stop (${rec.seconds}s)` : "Record"}
@@ -187,22 +187,22 @@ export function CareTeamVoiceComposer({
                 ? "Record or type a note for the nurse…"
                 : `Record or type in English. The patient gets it in ${LANGUAGE_NAMES[language]}…`
           }
-          className="w-full rounded-lg border border-stone-300 bg-white p-2.5 text-sm text-stone-900 focus:border-blue-600 focus:outline-none"
+          className="w-full rounded-lg border border-[#dfcac2] bg-[#fcf4f0] p-2.5 text-sm text-[#241a17] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
         />
       </div>
 
       {rec.state === "blocked" && (
-        <p className="mt-2 text-xs font-medium text-red-700">Microphone unavailable or blocked. Type the update instead.</p>
+        <p className="mt-2 text-[11px] font-medium text-[#b42318]">Microphone unavailable or blocked. Type the update instead.</p>
       )}
-      {error && <p className="mt-2 text-xs font-medium text-red-700">{error}</p>}
+      {error && <p className="mt-2 text-[11px] font-medium text-[#b42318]">{error}</p>}
 
-      {sent && <div className="mt-2 rounded-lg bg-[#eef5f0] px-3 py-2 text-xs text-[#245c39]">{sent}</div>}
+      {sent && <div className="mt-2 rounded-lg bg-[#edf6f0] px-3 py-2 text-[11px] text-[#2d6344]">{sent}</div>}
 
       <div className="mt-2.5 flex justify-end">
         <button
           type="submit"
           disabled={(to === "nurse" ? !text.trim() : !text.trim() && !wavBase64) || sending || transcribing}
-          className="h-10 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-45"
+          className="h-10 rounded-lg bg-[#8e4a36] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#783c2a] disabled:opacity-45"
         >
           {sending ? "Sending…" : to === "nurse" ? "Send to nurse" : `Send to patient in ${LANGUAGE_NAMES[language]}`}
         </button>

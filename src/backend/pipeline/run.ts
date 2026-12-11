@@ -7,7 +7,7 @@ import { config } from "@/backend/config";
 import { analyze } from "@/backend/rag/analyze";
 import { proposeTreatment } from "@/backend/rag/treatment";
 import { nextTest } from "@/backend/model/nextTest";
-import { FIXED_ANALYSIS } from "@/backend/store/seed";
+import { seedPatients } from "@/backend/store/seed";
 import { withUpdates } from "./updates";
 
 /**
@@ -67,12 +67,14 @@ export async function rescore(patientId: string, prev?: Patient): Promise<Patien
   savePatient(after);
   dispatch(alerts); // phone push, not awaited
 
-  if (shouldRerunLlm(prev ?? before, after) && !FIXED_ANALYSIS.has(patientId)) {
+  // Seeded patients start with hand-checked panels (seed-panels.json): skip their first scoring, re-run on new data.
+  if (!(SEEDED.has(patientId) && !before.model) && shouldRerunLlm(prev ?? before, after)) {
     void refresh(after, "analysis", async () => {
       const [analysis, test] = await Promise.all([analyze(after), nextTest(after)]);
-      return { analysis: { ...analysis, nextTest: test } };
-    });
-    void refresh(after, "treatment plan", async () => ({ treatmentPlan: await proposeTreatment(after) })); // [] when low risk
+      return { analysis: { ...analysis, nextTest: test }, analysisError: null };
+    }, (current, msg) => (current.analysis ? {} : { analysisError: msg }));
+    void refresh(after, "treatment plan", async () => ({ treatmentPlan: await proposeTreatment(after) }), // [] when low risk
+      (current) => (current.treatmentPlan ? {} : { treatmentPlan: [] }));
   }
   return after;
 }
@@ -81,19 +83,30 @@ export async function rescore(patientId: string, prev?: Patient): Promise<Patien
  * Background (not awaited by the request): runs an LLM step and saves its fields only if the scored record is
  * unchanged meanwhile. On failure the previous value stays. Never throws.
  */
-async function refresh(scored: Patient, what: string, run: () => Promise<Partial<Patient>>): Promise<void> {
-  try {
-    const fields = await run();
+async function refresh(
+  scored: Patient,
+  what: string,
+  run: () => Promise<Partial<Patient>>,
+  onFail: (current: Patient, message: string) => Partial<Patient>, // so the UI stops showing "loading" when nothing came
+): Promise<void> {
+  const save = (fields: (current: Patient) => Partial<Patient>) => {
     const current = getPatient(scored.id);
     if (!current || current.features !== scored.features || current.events !== scored.events) return;
-    savePatient({ ...current, ...fields });
+    savePatient({ ...current, ...fields(current) });
+  };
+  try {
+    const fields = await run();
+    save(() => fields);
   } catch (e) {
     console.error(`${what} for ${scored.id} failed, keeping the previous one:`, (e as Error).message);
+    save((current) => onFail(current, (e as Error).message));
   }
 }
 
 /** The scored record: note features plus posted results (patient_report events are not scored). */
 const record = (p: Patient) => JSON.stringify([p.features, p.events.flatMap((e) => e.update ?? [])]);
+
+const SEEDED = new Set(seedPatients.map((p) => p.id));
 
 let scoring: Promise<void> | null = null;
 

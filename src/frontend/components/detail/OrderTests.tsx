@@ -6,9 +6,9 @@ import { ORDERABLE_TESTS, suggestedOrder, type OrderableTest } from "@/shared/te
 import { formatClock, formatPct, orderTestApi, updateOrderApi } from "@/frontend/lib/api";
 
 const STATUS: Record<TestOrder["status"], { label: string; tone: string }> = {
-  ordered: { label: "With nurse", tone: "bg-[#fef7e8] text-[#864f00] border-[#edd095]" },
-  done: { label: "Collected", tone: "bg-[#eef5f0] text-[#245c39] border-[#b9d6c3]" },
-  cancelled: { label: "Cancelled", tone: "bg-stone-100 text-stone-500 border-stone-200" },
+  ordered: { label: "With nurse", tone: "bg-white text-[#9a5b00] border-[#e5ce98]" },
+  done: { label: "Collected", tone: "bg-[#edf6f0] text-[#2d6344] border-[#b9d6c3]" },
+  cancelled: { label: "Cancelled", tone: "bg-[#f5e5df] text-[#6b5852] border-[#e8d6cf]" },
 };
 
 /** Order a test for the nurse from the patient's page. The model's "which test next" suggestion is preselected. */
@@ -53,11 +53,11 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
   }
 
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-3.5">
+    <section className="rounded-xl border border-[#e8d6cf] bg-[#fffbf9] p-3.5">
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold text-stone-900">Order a test</h2>
+        <h2 className="text-sm font-semibold text-[#241a17]">Order a test</h2>
         {suggestion && suggested && (
-          <span className="truncate text-[11px] text-stone-500" title={`If high: ${formatPct(suggestion.ifHigh)} · if normal: ${formatPct(suggestion.ifNormal)}`}>
+          <span className="truncate font-mono text-[#6b5852]" title={`If high: ${formatPct(suggestion.ifHigh)} · if normal: ${formatPct(suggestion.ifNormal)}`}>
             Suggested: <b className="text-[#1d4f8a]">{suggested}</b>
           </span>
         )}
@@ -69,7 +69,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
             aria-label="Test"
             value={test}
             onChange={(e) => setTest(e.target.value as OrderableTest)}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-2 text-sm text-stone-900 focus:border-blue-600 focus:outline-none"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2 text-sm text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
           >
             {ORDERABLE_TESTS.map((t) => (
               <option key={t.name} value={t.name}>
@@ -83,8 +83,8 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
             aria-pressed={priority === "stat"}
             onClick={() => setPriority((v) => (v === "stat" ? "routine" : "stat"))}
             title="Toggle STAT"
-            className={`h-9 shrink-0 rounded-lg px-2.5 text-xs font-bold ${
-              priority === "stat" ? "bg-[#c83322] text-white" : "border border-stone-300 bg-white text-stone-500 hover:bg-stone-50"
+            className={`h-9 shrink-0 rounded-lg px-2.5 text-[11px] font-bold ${
+              priority === "stat" ? "bg-[#b42318] text-[#fffbf9]" : "border border-[#dfcac2] bg-[#fffbf9] text-[#6b5852] hover:bg-[#f5e5df]"
             }`}
           >
             STAT
@@ -92,7 +92,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
           <button
             type="submit"
             disabled={busy || !orderedBy.trim()}
-            className="h-9 shrink-0 rounded-lg bg-stone-900 px-3 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50"
+            className="h-9 shrink-0 rounded-lg bg-[#3c241c] px-3 text-[11px] font-semibold text-[#fffbf9] hover:bg-[#2a1812] disabled:opacity-50"
           >
             {busy ? "Ordering…" : "Order"}
           </button>
@@ -104,40 +104,40 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
               onChange={(e) => setNote(e.target.value)}
               maxLength={300}
               placeholder="Note for the nurse"
-              className="h-8 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-900 focus:border-blue-600 focus:outline-none"
+              className="h-8 min-w-0 flex-1 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
             />
             <input
               aria-label="Ordered by"
               value={orderedBy}
               onChange={(e) => setOrderedBy(e.target.value)}
               maxLength={60}
-              className="h-8 w-28 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-900 focus:border-blue-600 focus:outline-none"
+              className="h-8 w-28 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-2.5 text-[11px] text-[#241a17] focus:border-[#8e4a36] focus:outline-none"
             />
           </div>
         ) : (
-          <button type="button" onClick={() => setShowNote(true)} className="text-xs font-medium text-blue-700 hover:underline">
+          <button type="button" onClick={() => setShowNote(true)} className="text-[11px] font-medium text-[#8e4a36] hover:underline">
             + note for the nurse
           </button>
         )}
       </form>
 
-      {justOrdered && <p className="mt-1.5 text-xs font-medium text-[#245c39]">{justOrdered}</p>}
-      {error && <p className="mt-2 text-xs font-medium text-red-700">{error}</p>}
+      {justOrdered && <p className="mt-1.5 text-[11px] font-medium text-[#2d6344]">{justOrdered}</p>}
+      {error && <p className="mt-2 text-[11px] font-medium text-[#b42318]">{error}</p>}
 
       {orders.length > 0 && (
-        <ul className="mt-2.5 divide-y divide-stone-100 border-t border-stone-100">
+        <ul className="mt-2.5 divide-y divide-[#f0e2dc] border-t border-[#f0e2dc]">
           {orders.map((o) => (
-            <li key={o.id} className="flex items-center gap-2 py-1.5 text-xs">
+            <li key={o.id} className="flex items-center gap-2 py-1.5 text-[11px]">
               {o.priority === "stat" && (
-                <span className="rounded bg-[#c83322] px-1.5 py-0.5 text-[10px] font-bold text-white">STAT</span>
+                <span className="rounded bg-[#b42318] px-1.5 py-0.5 text-[10px] font-bold text-[#fffbf9]">STAT</span>
               )}
               <span className="min-w-0 flex-1">
-                <b className="text-stone-900">{o.test}</b>
-                <span className="text-stone-500"> · {formatClock(o.orderedAt)}</span>
+                <b className="text-[#241a17]">{o.test}</b>
+                <span className="text-[#6b5852]"> · {formatClock(o.orderedAt)}</span>
               </span>
               <span
                 title={`${o.orderedBy}${o.note ? ` · "${o.note}"` : ""}`}
-                className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${STATUS[o.status].tone}`}
+                className={`shrink-0 rounded-full border px-2 py-0.5 font-mono font-semibold ${STATUS[o.status].tone}`}
               >
                 {STATUS[o.status].label}
               </span>
@@ -147,7 +147,7 @@ export function OrderTests({ patient: p }: { patient: Patient }) {
                   onClick={() => void update(o, "cancelled")}
                   aria-label={`Cancel ${o.test}`}
                   title="Cancel order"
-                  className="shrink-0 rounded px-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                  className="shrink-0 rounded px-1.5 text-[#9b847c] hover:bg-[#f5e5df] hover:text-[#4a322a]"
                 >
                   ✕
                 </button>

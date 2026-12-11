@@ -31,15 +31,15 @@ export function NurseStation() {
     void markNurseNoteSeenApi(p.id, n.id).catch((e) => console.warn("could not mark the note seen", e));
 
   return (
-    <div className="min-h-screen bg-[#f5f4f0]">
-      <header className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-3.5">
+    <div className="min-h-screen bg-[#f6f5f2]">
+      <header className="flex items-center justify-between border-b border-[#e8d6cf] bg-[#fffbf9] px-6 py-3.5">
         <div className="flex items-center gap-3">
-          <span className="text-[15px] font-semibold text-stone-900">OneWard</span>
-          <span className="text-sm text-stone-500">Nurse station · Ward 4/5</span>
+          <span className="text-[15px] font-semibold text-[#241a17]">OneWard</span>
+          <span className="text-sm text-[#6b5852]">Nurse station · Ward 4/5</span>
         </div>
         <div className="flex items-center gap-3">
-          {error && <span className="text-xs font-medium text-red-700">{error}</span>}
-          <Link href="/" className="text-sm font-medium text-stone-500 hover:text-stone-900">
+          {error && <span className="text-[11px] font-medium text-[#b42318]">{error}</span>}
+          <Link href="/" className="text-sm font-medium text-[#6b5852] hover:text-[#241a17]">
             Clinician view →
           </Link>
         </div>
@@ -47,21 +47,21 @@ export function NurseStation() {
 
       <main className="mx-auto max-w-3xl space-y-5 px-6 py-6">
         <section>
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Tests to collect ({tests.length})</h2>
+          <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#6b5852]">Tests to collect ({tests.length})</h2>
           {tests.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-stone-300 bg-white px-4 py-6 text-center text-sm text-stone-500">
+            <p className="rounded-xl border border-dashed border-[#dfcac2] bg-[#fffbf9] px-4 py-6 text-center text-sm text-[#6b5852]">
               No tests waiting.
             </p>
           ) : (
-            <ul className="divide-y divide-stone-100 overflow-hidden rounded-xl border border-stone-200 bg-white">
+            <ul className="divide-y divide-[#f0e2dc] overflow-hidden rounded-xl border border-[#e8d6cf] bg-[#fffbf9]">
               {tests.map(({ p, o }) => (
                 <li key={o.id} className="flex items-center gap-3 px-4 py-3">
-                  {o.priority === "stat" && <span className="rounded bg-[#c83322] px-1.5 py-0.5 text-[11px] font-bold text-white">STAT</span>}
+                  {o.priority === "stat" && <span className="rounded bg-[#b42318] px-1.5 py-0.5 font-mono font-bold text-[#fffbf9]">STAT</span>}
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] text-stone-900">
+                    <p className="text-[15px] text-[#241a17]">
                       <b>Bed {p.bed}</b> · {o.test}
                     </p>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-[11px] text-[#6b5852]">
                       {o.orderedBy} · {formatClock(o.orderedAt)}
                       {o.note && ` · "${o.note}"`}
                     </p>
@@ -69,7 +69,7 @@ export function NurseStation() {
                   <button
                     type="button"
                     onClick={() => collect(p, o)}
-                    className="h-10 shrink-0 rounded-lg bg-stone-900 px-4 text-sm font-semibold text-white hover:bg-stone-800"
+                    className="h-10 shrink-0 rounded-lg bg-[#3c241c] px-4 text-sm font-semibold text-[#fffbf9] hover:bg-[#2a1812]"
                   >
                     Collected
                   </button>
@@ -80,27 +80,27 @@ export function NurseStation() {
         </section>
 
         <section>
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Notes from clinicians ({notes.length})</h2>
+          <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#6b5852]">Notes from clinicians ({notes.length})</h2>
           {notes.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-stone-300 bg-white px-4 py-6 text-center text-sm text-stone-500">
+            <p className="rounded-xl border border-dashed border-[#dfcac2] bg-[#fffbf9] px-4 py-6 text-center text-sm text-[#6b5852]">
               No new notes.
             </p>
           ) : (
-            <ul className="divide-y divide-stone-100 overflow-hidden rounded-xl border border-stone-200 bg-white">
+            <ul className="divide-y divide-[#f0e2dc] overflow-hidden rounded-xl border border-[#e8d6cf] bg-[#fffbf9]">
               {notes.map(({ p, n }) => (
                 <li key={n.id} className="flex items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] text-stone-900">
+                    <p className="text-[15px] text-[#241a17]">
                       <b>Bed {p.bed}</b> · {n.text}
                     </p>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-[11px] text-[#6b5852]">
                       {n.from} · {formatClock(n.sentAt)}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => seen(p, n)}
-                    className="h-10 shrink-0 rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-900 hover:bg-stone-50"
+                    className="h-10 shrink-0 rounded-lg border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#241a17] hover:bg-[#f5e5df]"
                   >
                     Seen
                   </button>
@@ -112,11 +112,11 @@ export function NurseStation() {
 
         {done.length > 0 && (
           <section>
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Done recently</h2>
-            <ul className="space-y-1 text-sm text-stone-500">
+            <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#6b5852]">Done recently</h2>
+            <ul className="space-y-1 text-sm text-[#6b5852]">
               {done.map((d, i) => (
                 <li key={i}>
-                  ✓ <b className="text-stone-700">Bed {d.p.bed}</b> · {d.text} · {formatClock(d.at)}
+                  ✓ <b className="text-[#4a322a]">Bed {d.p.bed}</b> · {d.text} · {formatClock(d.at)}
                 </li>
               ))}
             </ul>
