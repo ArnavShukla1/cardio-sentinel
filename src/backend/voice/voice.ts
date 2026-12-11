@@ -19,9 +19,14 @@ const EXTENSIONS: Record<string, string> = {
  * `mimeType` is what the browser recorded (Chrome: audio/webm;codecs=opus, Safari: audio/mp4).
  * Returns the transcript in the spoken language.
  */
-export async function transcribe(audioBase64: string, language: string, mimeType = "audio/wav"): Promise<string> {
+export async function transcribe(
+  audioBase64: string,
+  language: string,
+  mimeType = "audio/wav",
+  opts: { anyLanguage?: boolean } = {}, // only the dev test page (/dev/voice) sets this, to try other languages
+): Promise<string> {
   // Other languages come back as confident nonsense (see shared/voice.ts), so refuse rather than guess.
-  if (!canSpeak(language)) throw new Error(`transcribe: ${language} is not supported (voice works in ${VOICE_LANGUAGES.join(", ")})`);
+  if (!opts.anyLanguage && !canSpeak(language)) throw new Error(`transcribe: ${language} is not supported (voice works in ${VOICE_LANGUAGES.join(", ")})`);
   const type = mimeType.split(";")[0].trim().toLowerCase();
   const ext = EXTENSIONS[type];
   if (!ext) throw new Error(`transcribe: ${type} is not supported (send wav, flac, mp3 or ogg; the tablet sends wav)`);
