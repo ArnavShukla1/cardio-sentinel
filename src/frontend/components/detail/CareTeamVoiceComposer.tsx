@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { CareTeamMessage, MessageRequest } from "@/shared/types";
-import { REPORT_AUDIO_MIME, type TranscribeResponse } from "@/shared/voice";
+import { REPORT_AUDIO_MIME, VOICE_LANGUAGES, type TranscribeResponse } from "@/shared/voice";
 import { blobToBase64 } from "@/frontend/components/tablet/report";
 import { useRecorder } from "@/frontend/components/tablet/useRecorder";
 import { toWav } from "@/frontend/components/tablet/wav";
@@ -10,20 +10,28 @@ import { toWav } from "@/frontend/components/tablet/wav";
 /**
  * C10: Clinician voice-note composer.
  * Records English audio (16 kHz mono WAV) -> /api/transcribe so the clinician can check the transcript,
- * then sends { from, text, audioBase64, audioMimeType } to POST /api/patients/[id]/messages (PR #17).
+ * then sends { from, text, audioBase64, audioMimeType, language } to POST /api/patients/[id]/messages.
+ * The clinician picks the language; it starts on the one the patient last checked in with.
  */
+const LANGUAGE_NAMES: Record<(typeof VOICE_LANGUAGES)[number], string> = { en: "English", fr: "French", hi: "Hindi", pa: "Punjabi" };
+type Lang = (typeof VOICE_LANGUAGES)[number];
+const asLang = (code: string | undefined): Lang => (VOICE_LANGUAGES as readonly string[]).includes(code ?? "") ? (code as Lang) : "en";
+
 export function CareTeamVoiceComposer({
   patientId,
   bed,
+  patientLanguage,
   onSent,
   onClose,
 }: {
   patientId: string;
   bed: string;
+  patientLanguage?: string;
   onSent?: (msg: CareTeamMessage) => void;
   onClose?: () => void;
 }) {
   const [from, setFrom] = useState("Your doctor");
+  const [language, setLanguage] = useState<Lang>(asLang(patientLanguage));
   const [text, setText] = useState("");
   const [wavBase64, setWavBase64] = useState<string | null>(null);
   const [transcribing, setTranscribing] = useState(false);
@@ -71,6 +79,7 @@ export function CareTeamVoiceComposer({
           text: text.trim() || undefined,
           audioBase64: wavBase64 ?? undefined,
           audioMimeType: wavBase64 ? REPORT_AUDIO_MIME : undefined,
+          language,
         } satisfies MessageRequest),
       });
       const data = await res.json().catch(() => null);
@@ -93,11 +102,27 @@ export function CareTeamVoiceComposer({
   return (
     <form
       onSubmit={handleSend}
-      className="border-t-2 border-stone-900 bg-white px-6 py-4 shadow-[0_-8px_24px_rgba(0,0,0,0.06)]"
+      className="rounded-lg border border-stone-200 bg-stone-50 p-3.5"
     >
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-stone-900">Voice note to Bed {bed}</span>
+        <span className="text-sm font-semibold text-stone-900">Send a note to Bed {bed}</span>
         <div className="flex items-center gap-2">
+          <label className="flex items-center gap-1.5 text-xs text-stone-600">
+            In
+            <select
+              aria-label="Patient's language"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as Lang)}
+              className="h-8 rounded-lg border border-stone-300 bg-white px-2 text-xs font-medium text-stone-800"
+            >
+              {VOICE_LANGUAGES.map((l) => (
+                <option key={l} value={l}>
+                  {LANGUAGE_NAMES[l]}
+                  {l === asLang(patientLanguage) && patientLanguage ? " (patient's)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
           <select
             aria-label="Sender role"
             value={from}
@@ -141,7 +166,7 @@ export function CareTeamVoiceComposer({
           placeholder={
             transcribing
               ? "Transcribing recording…"
-              : "Record or type a plain-language update (auto-translated to patient's tablet language)…"
+              : `Record or type a plain-language update in English (sent to the tablet in ${LANGUAGE_NAMES[language]})…`
           }
           className="w-full rounded-lg border border-stone-300 bg-white p-2.5 text-sm text-stone-900 focus:border-blue-600 focus:outline-none"
         />
@@ -164,7 +189,7 @@ export function CareTeamVoiceComposer({
           disabled={(!text.trim() && !wavBase64) || sending || transcribing}
           className="h-10 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-45"
         >
-          {sending ? "Translating & sending…" : "Send to patient tablet"}
+          {sending ? "Translating & sending…" : `Send in ${LANGUAGE_NAMES[language]}`}
         </button>
       </div>
     </form>

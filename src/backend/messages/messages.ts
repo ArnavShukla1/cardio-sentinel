@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { CareTeamMessage, Patient } from "@/shared/types";
 import { getPatient, savePatient } from "@/backend/store/store";
 import { transcribe, translate } from "@/backend/voice/voice";
+import { VOICE_LANGUAGES } from "@/shared/voice";
 
 // D4: a clinician's note to the patient's tablet. The clinician speaks or types English; the patient reads it
 // (and can play the original recording) in their own language. Cohere for both steps: clinicians speak English,
@@ -13,6 +14,7 @@ export const MessageRequest = z
     text: z.string().max(2000).optional(),
     audioBase64: z.string().max(8_000_000).optional(),
     audioMimeType: z.string().max(60).optional(),
+    language: z.enum(VOICE_LANGUAGES).optional(), // the clinician's choice; else the patient's check-in language
   })
   .refine((m) => m.text?.trim() || m.audioBase64, "send text or a recording");
 export type MessageRequest = z.infer<typeof MessageRequest>;
@@ -28,7 +30,7 @@ export async function sendMessage(patientId: string, req: MessageRequest): Promi
   if (!patient) throw new MessageError(404, "patient not found");
   const english = req.text?.trim() || (req.audioBase64 ? await transcribe(req.audioBase64, "en", req.audioMimeType ?? "audio/wav") : "");
   if (!english) throw new MessageError(422, "could not make out the recording; type the message instead");
-  const language = patient.language ?? "en";
+  const language = req.language ?? patient.language ?? "en";
   const message: CareTeamMessage = {
     id: crypto.randomUUID(),
     from: req.from ?? "Your care team",

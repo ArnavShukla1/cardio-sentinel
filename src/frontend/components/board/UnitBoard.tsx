@@ -9,6 +9,7 @@ import {
   formatPct,
   latestActivityIso,
   recentDeltaPct,
+  openOrders,
   unackedAlerts,
 } from "@/frontend/lib/api";
 
@@ -261,6 +262,14 @@ export function UnitBoard({
             {p.admissionReason || "Admitted"}
           </span>
           {isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-blue-600" title="New update" />}
+          {openOrders(p).length > 0 && (
+            <span
+              className="shrink-0 rounded-full border border-[#edd095] bg-[#fef7e8] px-1.5 text-[10px] font-bold text-[#864f00]"
+              title="Tests waiting for the nurse"
+            >
+              {openOrders(p).length} test{openOrders(p).length > 1 ? "s" : ""}
+            </span>
+          )}
           {alerts.length > 0 && (
             <span
               className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white ${

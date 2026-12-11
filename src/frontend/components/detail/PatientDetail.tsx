@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Citation, CitedText, Patient } from "@/shared/types";
-import { ALERT_THRESHOLD, riskLevel } from "@/shared/risk";
+import type { Patient } from "@/shared/types";
+import { riskLevel } from "@/shared/risk";
 import { bodyRegionLabel } from "@/shared/bodyMap";
 import {
   TIER_LABEL,
   acknowledgePatientAlerts,
   formatClock,
   formatPct,
-  isNearThreshold,
   isNonCardiacMismatch,
+  openOrders,
   patientTitle,
   recentDeltaPct,
   unackedAlerts,
@@ -19,64 +19,11 @@ import {
 } from "@/frontend/lib/api";
 import { RiskChart } from "./RiskChart";
 import { CareTeamVoiceComposer } from "./CareTeamVoiceComposer";
+import { OrderTests } from "./OrderTests";
 
-type Tab = "plan" | "reports" | "timeline";
-
-function InlineCitations({
-  citations,
-  onOpen,
-}: {
-  citations: Citation[];
-  onOpen: (c: Citation) => void;
-}) {
-  if (!citations.length) return null;
-  const seen = new Set<string>();
-  const unique = citations.filter((c) => {
-    const key = `${c.sourceId}:${c.source}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  return (
-    <span className="ml-1 inline-flex flex-wrap gap-1">
-      {unique.map((c) => (
-        <button
-          key={c.sourceId + c.source}
-          type="button"
-          onClick={() => onOpen(c)}
-          className="text-xs font-medium text-blue-700 hover:underline"
-          title={c.source}
-        >
-          [{c.source}]
-        </button>
-      ))}
-    </span>
-  );
-}
-
-function CitedBulletList({
-  items,
-  empty,
-  onCite,
-}: {
-  items: CitedText[] | undefined;
-  empty: string;
-  onCite: (c: Citation) => void;
-}) {
-  if (!items || items.length === 0) {
-    return <p className="text-sm text-stone-500">{empty}</p>;
-  }
-  return (
-    <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-stone-800">
-      {items.map((item, i) => (
-        <li key={i}>
-          {item.text}
-          <InlineCitations citations={item.citations} onOpen={onCite} />
-        </li>
-      ))}
-    </ul>
-  );
-}
+type Tab = "patient" | "timeline";
+const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", hi: "Hindi", pa: "Punjabi" };
+const languageName = (code: string) => LANGUAGE_NAMES[code] ?? code;
 
 function DetailBody({
   patient: p,
@@ -87,20 +34,22 @@ function DetailBody({
   onBack?: () => void;
   onAckAlert: (alertId: string) => void;
 }) {
-  const [tab, setTab] = useState<Tab>("plan");
-  const [cite, setCite] = useState<Citation | null>(null);
-  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("patient");
 
   const prob = p.model?.probability ?? null;
   const tier = riskLevel(prob);
   const delta = recentDeltaPct(p);
   const mismatch = isNonCardiacMismatch(p);
-  const nearThresh = isNearThreshold(prob);
   const openAlerts = unackedAlerts(p);
   const drivers = p.model?.topDrivers ?? [];
   const maxAbsShap = Math.max(0.01, ...drivers.map((d) => Math.abs(d.shap)));
   const events = [...p.events].sort((a, b) => (a.availableAt < b.availableAt ? 1 : -1));
-  const reports = [...p.reports].reverse();
+  const pendingTests = openOrders(p).length;
+  // The conversation with the patient: their tablet reports and the care team's notes, newest first
+  const conversation = [
+    ...p.reports.map((r) => ({ kind: "from" as const, at: r.submittedAt, r })),
+    ...(p.messages ?? []).map((m) => ({ kind: "to" as const, at: m.sentAt, m })),
+  ].sort((a, b) => (a.at < b.at ? 1 : -1));
 
   const topBorder =
     tier === "high" ? "border-t-[#c83322]" : tier === "elevated" ? "border-t-[#b86e00]" : "border-t-[#4f8c66]";
@@ -176,8 +125,7 @@ function DetailBody({
         <div className="flex gap-5" role="tablist" aria-label="Patient sections">
           {(
             [
-              ["plan", "Assessment & Plan"],
-              ["reports", `Patient Reports (${p.reports.length})`],
+              ["patient", pendingTests ? `Patient · ${pendingTests} test${pendingTests > 1 ? "s" : ""} pending` : "Patient"],
               ["timeline", `Timeline (${p.events.length})`],
             ] as const
           ).map(([id, label]) => (
@@ -223,68 +171,105 @@ function DetailBody({
           </div>
         )}
 
-        {tab === "plan" && (
-          <>
-            {/* Plain Static Guideline-Cited Plan + Counterfactual Next Test */}
-            <section className="rounded-xl border border-stone-200 bg-white p-4">
-              <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Recommended plan</h2>
-              <CitedBulletList
-                items={p.analysis?.actions}
-                empty="Guideline-backed recommendations will appear once the reasoning pipeline runs."
-                onCite={setCite}
-              />
+        {tab === "patient" && (
+          <div className="grid gap-4 2xl:grid-cols-2">
+            <OrderTests patient={p} />
 
-              {p.analysis?.nextTest && (
-                <div className="mt-3 border-t border-dashed border-stone-200 pt-3 text-sm">
-                  <span className="font-semibold text-stone-900">Which test next: </span>
-                  <span className="font-medium text-stone-800">{p.analysis.nextTest.test}</span>
-                  <span className="ml-2 text-xs text-stone-600">
-                    If high → <b className="font-mono text-stone-900">{formatPct(p.analysis.nextTest.ifHigh)}</b> · If
-                    normal → <b className="font-mono text-stone-900">{formatPct(p.analysis.nextTest.ifNormal)}</b>
-                  </span>
-                </div>
+            <section className="rounded-xl border border-stone-200 bg-white p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-stone-900">Patient notes</h2>
+                <Link
+                  href={`/tablet/${encodeURIComponent(p.id)}`}
+                  className="inline-flex h-9 items-center rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+                >
+                  Open bedside tablet →
+                </Link>
+              </div>
+
+              <CareTeamVoiceComposer patientId={p.id} bed={p.bed} patientLanguage={p.language} />
+
+              <div className="mt-4">
+                {conversation.length === 0 ? (
+                  <p className="text-sm text-stone-500">
+                    No notes yet. The patient&apos;s tablet check-ins and your notes to them will show here.
+                  </p>
+                ) : (
+                  <ul className="space-y-2.5">
+                    {conversation.map((c) =>
+                      c.kind === "from" ? (
+                        <li key={c.r.id} className="mr-8 rounded-lg border border-stone-200 bg-stone-50 p-3.5 text-sm">
+                          <div className="mb-1 text-xs text-stone-500">
+                            <b className="text-stone-700">From patient</b> · {languageName(c.r.language)} ·{" "}
+                            {formatClock(c.r.submittedAt)}
+                          </div>
+                          {c.r.englishText ? (
+                            <p className="font-medium text-stone-900">“{c.r.englishText}”</p>
+                          ) : (
+                            c.r.originalText && <p className="font-medium text-stone-900">{c.r.originalText}</p>
+                          )}
+                          {c.r.originalText && c.r.englishText && c.r.originalText !== c.r.englishText && (
+                            <p className="mt-1 text-xs text-stone-500">{c.r.originalText}</p>
+                          )}
+                          {c.r.bodyMap.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {c.r.bodyMap.map((id) => (
+                                <span
+                                  key={id}
+                                  className="rounded-full border border-[#efb8b0] bg-[#fff1ef] px-2.5 py-0.5 text-xs font-semibold text-[#a22417]"
+                                >
+                                  {bodyRegionLabel(id)}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </li>
+                      ) : (
+                        <li key={c.m.id} className="ml-8 rounded-lg border border-[#c9d8ec] bg-[#f1f6fc] p-3.5 text-sm">
+                          <div className="mb-1 text-xs text-[#4a6a90]">
+                            <b className="text-[#1d4f8a]">{c.m.from}</b> · sent in {languageName(c.m.language)} ·{" "}
+                            {formatClock(c.m.sentAt)}
+                            {c.m.readAt ? ` · read ${formatClock(c.m.readAt)}` : " · not read yet"}
+                          </div>
+                          <p className="font-medium text-stone-900">“{c.m.originalText}”</p>
+                          {c.m.translatedText !== c.m.originalText && (
+                            <p className="mt-1 text-xs text-stone-600">{c.m.translatedText}</p>
+                          )}
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {tab === "timeline" && (
+          <>
+            <div className="grid gap-4 lg:grid-cols-2">
+            <section className="rounded-xl border border-stone-200 bg-white p-4">
+              <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Clinical timeline</h2>
+              {events.length === 0 ? (
+                <p className="text-sm text-stone-500">No timeline events recorded yet.</p>
+              ) : (
+                <ol className="divide-y divide-stone-100 text-sm">
+                  {events.map((e) => (
+                    <li key={e.id} className="flex items-start gap-3 py-2">
+                      <span className="w-12 shrink-0 font-mono text-xs text-stone-500">
+                        {formatClock(e.availableAt)}
+                      </span>
+                      <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-stone-600">
+                        {e.kind.replace("_", " ")}
+                      </span>
+                      <span className="flex-1 text-stone-800">
+                        <b>{e.label}</b> {e.value}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               )}
             </section>
 
-            <div className="grid gap-4 lg:grid-cols-2">
-              {/* Clinical Reasoning */}
-              <section
-                className={`rounded-xl border bg-white p-4 ${
-                  nearThresh ? "border-[#edd095] ring-1 ring-[#edd095]" : "border-stone-200"
-                }`}
-              >
-                <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Clinical reasoning</h2>
-                {nearThresh && (
-                  <p className="mb-3 rounded-lg bg-[#fef7e8] px-3 py-1.5 text-xs font-medium text-[#864f00]">
-                    Close to the {formatPct(ALERT_THRESHOLD)} alert threshold — weigh alternative causes.
-                  </p>
-                )}
-
-                <div className="space-y-3">
-                  <div>
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#a22417]">
-                      Why it may be MI
-                    </div>
-                    <CitedBulletList
-                      items={p.analysis?.whyMi}
-                      empty="Awaiting guideline reasoning."
-                      onCite={setCite}
-                    />
-                  </div>
-                  <div className="border-t border-stone-100 pt-3">
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                      Why it may not be MI
-                    </div>
-                    <CitedBulletList
-                      items={p.analysis?.whyNotMi}
-                      empty="Awaiting alternative-cause review."
-                      onCite={setCite}
-                    />
-                  </div>
-                </div>
-              </section>
-
-              {/* Risk Trend & Top Model Drivers */}
               <section className="rounded-xl border border-stone-200 bg-white p-4">
                 <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Risk trend &amp; top drivers</h2>
                 <RiskChart history={p.riskHistory} />
@@ -331,105 +316,14 @@ function DetailBody({
                 </div>
               </section>
             </div>
-          </>
-        )}
 
-        {tab === "reports" && (
-          <div className="grid gap-4 lg:grid-cols-2">
-            <section className="rounded-xl border border-stone-200 bg-white p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-stone-900">From patient</h2>
-                <Link
-                  href={`/tablet/${encodeURIComponent(p.id)}`}
-                  className="inline-flex h-9 items-center rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-                >
-                  Open bedside tablet →
-                </Link>
-              </div>
-              {reports.length === 0 ? (
-                <p className="text-sm text-stone-500">No bedside reports submitted for Bed {p.bed} yet.</p>
-              ) : (
-                <div className="space-y-3">
-                  {reports.map((r) => (
-                    <div key={r.id} className="rounded-lg border border-stone-200 bg-stone-50 p-3.5 text-sm">
-                      <div className="mb-1 text-xs text-stone-500">
-                        Language: <b>{r.language}</b> · {formatClock(r.submittedAt)}
-                      </div>
-                      {r.originalText && <p className="font-medium text-stone-900">{r.originalText}</p>}
-                      {r.englishText && r.englishText !== r.originalText && (
-                        <p className="mt-1 text-stone-700">“{r.englishText}”</p>
-                      )}
-                      {r.bodyMap.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {r.bodyMap.map((id) => (
-                            <span
-                              key={id}
-                              className="rounded-full border border-[#efb8b0] bg-[#fff1ef] px-2.5 py-0.5 text-xs font-semibold text-[#a22417]"
-                            >
-                              {bodyRegionLabel(id)}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            <section className="rounded-xl border border-stone-200 bg-white p-4">
-              <h2 className="mb-3 text-sm font-semibold text-stone-900">
-                Sent to patient ({(p.messages ?? []).length})
-              </h2>
-              {!p.messages?.length ? (
-                <p className="text-sm text-stone-500">
-                  Use “Voice note to patient” below to record a translated bedside update.
+            <div className="grid gap-4 lg:grid-cols-2">
+              <section className="rounded-xl border border-stone-200 bg-white p-4">
+                <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Admission note</h2>
+                <p className="max-h-72 overflow-auto whitespace-pre-wrap text-sm leading-relaxed text-stone-800">
+                  {p.note || "No note recorded."}
                 </p>
-              ) : (
-                <div className="space-y-3">
-                  {[...p.messages].reverse().map((m) => (
-                    <div key={m.id} className="rounded-lg border border-stone-200 bg-stone-50 p-3.5 text-sm">
-                      <div className="mb-1 text-xs text-stone-500">
-                        <b>{m.from}</b> · {m.language} · {formatClock(m.sentAt)}
-                        {m.readAt ? ` · read ${formatClock(m.readAt)}` : " · not read yet"}
-                      </div>
-                      <p className="font-medium text-stone-900">“{m.originalText}”</p>
-                      {m.translatedText !== m.originalText && (
-                        <p className="mt-1 text-xs text-stone-600">{m.translatedText}</p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </div>
-        )}
-
-        {tab === "timeline" && (
-          <div className="grid gap-4 lg:grid-cols-2">
-            <section className="rounded-xl border border-stone-200 bg-white p-4">
-              <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Clinical timeline</h2>
-              {events.length === 0 ? (
-                <p className="text-sm text-stone-500">No timeline events recorded yet.</p>
-              ) : (
-                <ol className="divide-y divide-stone-100 text-sm">
-                  {events.map((e) => (
-                    <li key={e.id} className="flex items-start gap-3 py-2">
-                      <span className="w-12 shrink-0 font-mono text-xs text-stone-500">
-                        {formatClock(e.availableAt)}
-                      </span>
-                      <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-stone-600">
-                        {e.kind.replace("_", " ")}
-                      </span>
-                      <span className="flex-1 text-stone-800">
-                        <b>{e.label}</b> {e.value}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
-
+              </section>
             <section className="rounded-xl border border-stone-200 bg-white p-4">
               <h2 className="mb-2.5 text-sm font-semibold text-stone-900">Missing / imputed fields</h2>
               {p.model?.imputedFields.length ? (
@@ -444,62 +338,11 @@ function DetailBody({
                 <p className="text-sm text-stone-500">No imputed fields listed.</p>
               )}
             </section>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
-      {voiceOpen && (
-        <CareTeamVoiceComposer
-          patientId={p.id}
-          bed={p.bed}
-          onClose={() => setVoiceOpen(false)}
-        />
-      )}
-
-      {/* Calm Unified Bottom Bar */}
-      <footer className="flex items-center justify-between border-t border-stone-200 bg-white px-6 py-2.5">
-        <button
-          type="button"
-          onClick={() => setVoiceOpen(!voiceOpen)}
-          className={`h-10 rounded-lg px-4 text-sm font-semibold transition ${
-            voiceOpen
-              ? "bg-stone-900 text-white"
-              : "border border-stone-300 bg-white text-stone-900 hover:bg-stone-50"
-          }`}
-        >
-          Voice note to patient
-        </button>
-        <Link
-          href={`/tablet/${encodeURIComponent(p.id)}`}
-          className="inline-flex h-10 items-center rounded-lg border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50"
-        >
-          Open bedside tablet
-        </Link>
-      </footer>
-
-      {/* Citation Passage Drawer */}
-      {cite && (
-        <aside
-          aria-label="Guideline passage"
-          className="absolute bottom-0 right-0 top-0 z-20 w-full max-w-sm overflow-auto border-l border-stone-200 bg-white p-5 shadow-xl"
-        >
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-stone-900">{cite.source}</h3>
-            <button
-              type="button"
-              onClick={() => setCite(null)}
-              aria-label="Close passage"
-              className="rounded-md px-2 py-1 text-stone-500 hover:bg-stone-100"
-            >
-              ✕
-            </button>
-          </div>
-          <blockquote className="my-3 border-l-2 border-blue-600 bg-stone-50 px-3.5 py-3 text-sm leading-relaxed text-stone-800">
-            {cite.passage}
-          </blockquote>
-          <p className="font-mono text-xs text-stone-500">Source ID: {cite.sourceId}</p>
-        </aside>
-      )}
     </div>
   );
 }

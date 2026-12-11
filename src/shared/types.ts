@@ -128,6 +128,32 @@ export interface Patient {
   alerts: Alert[];
   language?: string; // the patient's language, from their latest tablet check-in; messages are translated into it
   messages?: CareTeamMessage[]; // care team -> patient, newest last
+  orders?: TestOrder[]; // tests the clinician ordered for the nurse to collect, newest last
+}
+
+/** A test the clinician ordered from the patient's page; the nurse sees it on the board and gets a phone push. */
+export interface TestOrder {
+  id: string;
+  test: string; // a name from ORDERABLE_TESTS (shared/tests.ts)
+  priority: "stat" | "routine";
+  note: string; // instructions for the nurse, may be ""
+  orderedBy: string;
+  orderedAt: string;
+  status: "ordered" | "done" | "cancelled";
+  updatedAt: string;
+}
+
+// POST /api/patients/[id]/orders -> 201 TestOrder
+export interface OrderRequest {
+  test: string;
+  priority?: "stat" | "routine"; // default routine
+  note?: string;
+  orderedBy?: string;
+}
+
+// POST /api/patients/[id]/orders/[orderId] -> 200 TestOrder
+export interface OrderUpdate {
+  status: "done" | "cancelled";
 }
 
 // POST /api/patients
@@ -154,6 +180,7 @@ export interface MessageRequest {
   text?: string; // English
   audioBase64?: string; // REPORT_AUDIO_MIME (16 kHz WAV), base64 without the data: prefix
   audioMimeType?: string;
+  language?: string; // VOICE_LANGUAGES code to translate into; defaults to the patient's language from check-in
 }
 
 // POST /api/patients/[id]/chat

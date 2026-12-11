@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { AdmitRequest, Alert, Patient, RiskLevel } from "@/shared/types";
+import type { AdmitRequest, Alert, OrderRequest, OrderUpdate, Patient, RiskLevel, TestOrder } from "@/shared/types";
 import { ALERT_THRESHOLD, riskLevel } from "@/shared/risk";
 
 /** Matches src/backend/store/seed.ts without importing backend code on the client. */
@@ -52,6 +52,37 @@ export async function acknowledgePatientAlerts(patients: Patient[], alertId: str
   const ids = [...new Set([alertId, ...(owner ? unackedAlerts(owner).map((a) => a.id) : [])])];
   await Promise.all(ids.map((id) => acknowledgeAlertApi(id).catch((e) => console.warn("acknowledge failed", id, e))));
   return ids;
+}
+
+/** Order a test for the nurse. Throws with the server's message on failure. */
+export async function orderTestApi(patientId: string, req: OrderRequest): Promise<TestOrder> {
+  const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error ?? `Order failed (${res.status})`);
+  return data as TestOrder;
+}
+
+/** The nurse collected the test, or the clinician cancelled it. */
+export async function updateOrderApi(patientId: string, orderId: string, status: OrderUpdate["status"]): Promise<TestOrder> {
+  const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/orders/${encodeURIComponent(orderId)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status } satisfies OrderUpdate),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error ?? `Update failed (${res.status})`);
+  return data as TestOrder;
+}
+
+/** Tests still waiting for the nurse, STAT first, then oldest first. */
+export function openOrders(p: Patient): TestOrder[] {
+  return (p.orders ?? [])
+    .filter((o) => o.status === "ordered")
+    .sort((a, b) => (a.priority === b.priority ? (a.orderedAt < b.orderedAt ? -1 : 1) : a.priority === "stat" ? -1 : 1));
 }
 
 export function usePatients(onLoaded?: (patients: Patient[]) => void) {
