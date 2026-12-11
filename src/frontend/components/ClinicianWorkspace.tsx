@@ -139,10 +139,7 @@ export function ClinicianWorkspace() {
         <PasteNoteModal
           openBeds={openBeds}
           initialBed={pasteBed}
-          onAdmitted={(p) => {
-            void refresh();
-            selectPatient(p.id);
-          }}
+          onAdmitted={() => void refresh()}
           onClose={() => setPasteBed(null)}
         />
       )}
