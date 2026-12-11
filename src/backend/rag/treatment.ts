@@ -81,7 +81,11 @@ export function verify(raw: unknown[], docs: GuidelineChunk[]): TreatmentItem[] 
     const { span, doc } = found;
     return { text: c.summary.trim(), citations: [{ text: span, sourceId: doc.id, source: `${doc.source}, p. ${doc.page}`, passage: doc.text }] };
   };
-  const names = (c: CitedText, drug: string) => findSpan(c.text, drug) && findSpan(c.citations[0].text, drug);
+  // ponytail: comparator wording is a word list. A drug named only as the comparator ("bivalirudin over UFH",
+  // "ticagrelor compared with clopidogrel") is not the one recommended or the one with the benefit.
+  const asComparator = /\b(?:compared (?:with|to)|versus|vs|over|than|instead of|in addition to|on top of)\b\.?[^;,.)]*/gi;
+  const strip = (s: string) => s.replace(asComparator, "");
+  const names = (c: CitedText, drug: string) => findSpan(strip(c.text), drug) && findSpan(strip(c.citations[0].text), drug);
   return raw.flatMap((r) => {
     const p = Item.safeParse(r);
     if (!p.success) return [];
@@ -91,9 +95,7 @@ export function verify(raw: unknown[], docs: GuidelineChunk[]): TreatmentItem[] 
     const caution = p.data.caution && cite(p.data.caution);
     if (p.data.caution && !caution) return [];
     const benefit = p.data.benefit && cite(p.data.benefit);
-    // ponytail: comparator wording is a word list ("ticagrelor compared with clopidogrel" is not clopidogrel's benefit).
-    const asComparator = /\b(?:compared (?:with|to)|versus|vs\.?|over|than|instead of) [\w-]+/gi;
-    const named = benefit && findSpan(benefit.citations[0].text.replace(asComparator, ""), drug);
+    const named = benefit && findSpan(strip(benefit.citations[0].text), drug);
     return [{ treatment, benefit: named ? benefit : null, caution }];
   });
 }

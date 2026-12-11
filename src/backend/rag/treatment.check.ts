@@ -57,6 +57,16 @@ assert.equal(one(item("clopidogrel", CLOP, PLATO)).benefit, null, "clopidogrel i
 assert.equal(one(item("ticagrelor", TICA, c(PLATO.summary, "In PLATO, ticagrelor reduced CV death (HR 0.8"))).benefit, null, "truncated 0.80 in quote");
 assert.equal(one(item("ticagrelor", TICA, c(PLATO.summary.replace("0.80", "0.8"), PLATO.quote))).benefit, null, "truncated 0.80 in summary");
 
+// A drug named only as the comparator is not the option or the benefit (stemi-2019#50).
+const BIV_Q = "We recommend the preferential use of bivalirudin over UFH or LMWH for procedural anticoagulation in patients with STEMI undergoing primary PCI who have a history of heparin-induced thrombocytopenia or a very high risk of bleeding (Strong Recommendation, Low-Quality Evidence).";
+const bivDocs = [doc("s#50", BIV_Q), doc("t#1", "Ticagrelor reduced death compared with clopidogrel in addition to ASA and UFH.")];
+const BIV = c("Prefer bivalirudin over UFH or LMWH in STEMI undergoing primary PCI with prior HIT or very high bleeding risk.", BIV_Q, "s#50");
+assert.equal(verify([item("bivalirudin", BIV)], bivDocs).length, 1);
+assert.deepEqual(verify([item("UFH", BIV)], bivDocs), [], "UFH is only the comparator");
+assert.deepEqual(verify([item("LMWH", BIV)], bivDocs), [], "LMWH is only the comparator, two words past 'over'");
+const ufh = c("UFH is the comparator here.", "Ticagrelor reduced death compared with clopidogrel in addition to ASA and UFH.", "t#1");
+assert.equal(verify([item("bivalirudin", BIV, ufh)], bivDocs)[0].benefit, null, "benefit names bivalirudin nowhere");
+
 // One bad item never loses the others.
 assert.equal(verify([{ nonsense: true }, item("ticagrelor", TICA), item("x", c("x", "ticagrelor"))], docs).length, 1);
 console.log("treatment.check ok");
