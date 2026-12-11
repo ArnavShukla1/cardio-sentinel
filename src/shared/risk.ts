@@ -5,12 +5,12 @@ import type { RiskLevel } from "./types";
  * They come from the model's own out-of-fold scores on the 12,000 labelled encounters:
  *   elevatedFrom = median score  -> below it, MI rate ~0.6% (half the ward, safely quiet)
  *   highFrom     = 90th percentile -> at or above it, MI rate ~32%, holding ~60% of all MIs
- * PLACEHOLDER values until the model export: replace with mi_model.joblib["tiers"]
+ * DEV values from the made-up dev model until the export: replace with mi_model.joblib["tiers"]
  * (low_below -> elevatedFrom, high_from -> highFrom). The model service warns at startup if they differ.
  */
 export const RISK_TIERS = {
-  elevatedFrom: 0.03,
-  highFrom: 0.15,
+  elevatedFrom: 0.013,
+  highFrom: 0.082,
 } as const;
 
 /** A nurse alert fires when risk crosses this upward. */
