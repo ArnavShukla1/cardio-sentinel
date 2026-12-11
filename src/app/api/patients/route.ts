@@ -2,9 +2,11 @@ import { z } from "zod";
 import type { Patient } from "@/shared/types";
 import { deletePatient, emptyBeds, listPatients, savePatient } from "@/backend/store/store";
 import { beds } from "@/backend/store/seed";
-import { runPipeline } from "@/backend/pipeline/run";
+import { runPipeline, scoreUnscored } from "@/backend/pipeline/run";
 
-export function GET() {
+// Scores seeded (or otherwise unscored) patients first; if the model service is down they are listed unscored.
+export async function GET() {
+  await scoreUnscored();
   return Response.json(listPatients());
 }
 

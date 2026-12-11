@@ -15,6 +15,7 @@ const p = (probability: number | null, over: Partial<Patient> = {}): Patient => 
 });
 
 // Nothing to explain yet
+assert.ok(!shouldRerunLlm(p(0.3), p(0.3)), "nothing changed");
 assert.ok(!shouldRerunLlm(p(0.3), p(null)), "nothing scored after");
 assert.ok(!shouldRerunLlm(p(null), p(null)), "never scored");
 

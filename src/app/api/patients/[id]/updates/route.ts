@@ -2,10 +2,9 @@ import { z } from "zod";
 import { Ecg, ImagingOrder, LabResult, Vital } from "@/shared/features";
 import type { TimelineEvent } from "@/shared/types";
 import { getPatient, savePatient } from "@/backend/store/store";
-import { requestAnalysis, rescore } from "@/backend/pipeline/run";
+import { rescore } from "@/backend/pipeline/run";
 import { describeUpdate } from "@/backend/pipeline/updates";
 import { acceptPatientReport, PatientReportUpdate, processPatientReport } from "@/backend/pipeline/patientReport";
-import { alertsFor, raise } from "@/backend/alerts/alert";
 import { after } from "next/server";
 
 const EventUpdate = z.object({
@@ -21,9 +20,7 @@ const EventUpdate = z.object({
 /**
  * A new lab, vital, ECG or imaging order for an admitted patient. Body: UpdateRequest. Returns the
  * re-scored Patient. Adds the result to the timeline (saved before scoring, so two updates at once
- * both land), then re-scores. No Cohere call: the result is already structured. A threshold alert
- * goes up when risk crossed upward (mirroring the patient-report path), and the LLM sections are
- * re-run in the background when shouldRerunLlm says they are stale (patient.analysis, debounced).
+ * both land), then re-scores. No Cohere call: the result is already structured.
  */
 export async function POST(req: Request, ctx: RouteContext<"/api/patients/[id]/updates">) {
   const { id } = await ctx.params;
@@ -41,10 +38,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/patients/[id]/u
   savePatient({ ...patient, events: [...patient.events, event] });
 
   try {
-    const after = await rescore(id);
-    raise(id, alertsFor(patient, after).filter((a) => a.reason === "threshold"));
-    requestAnalysis(id, patient, after);
-    return Response.json(after);
+    return Response.json(await rescore(id, patient));
   } catch (e) {
     console.error("rescore failed", e);
     return Response.json({ error: "result saved, but scoring failed; is the model service running?" }, { status: 502 });
