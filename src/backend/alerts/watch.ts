@@ -3,8 +3,10 @@ import { riskLevel } from "@/shared/risk";
 import { getPatient } from "@/backend/store/store";
 import { holdIMessages, sendIMessage, who } from "./notify";
 
-// One iMessage per new piece of information (a patient's tablet message, a lab or vital), sent only when it
-// matters: the MI risk went up, or it raised an alert. Alerts raised while it runs go into that one message.
+// One iMessage per new piece of information (a patient's tablet message, a lab or vital), sent only after the model
+// has re-scored the patient, and only when the new prediction says so: the MI risk went up, or the Cohere alert
+// judge (alerts/judge.ts, which reads the message with the new risk) raised a clinical_concern. A red-flag keyword
+// match alone does not text; it is listed when a text goes out. Alerts raised meanwhile go into that one message.
 
 const RISE = 0.01; // at least 1 percentage point, so re-scoring noise (3.4% -> 3.5%) stays quiet
 const TIER_RANK = { low: 0, elevated: 1, high: 2 } as const;
@@ -25,11 +27,12 @@ export function riskChangeText(p: Patient, cause: string, before: number | null,
 }
 
 /**
- * Runs an update that may re-score the patient (fn), holding the patient's per-alert iMessages, then sends one
- * summary iMessage if the risk rose (by RISE or into a higher tier) or the update raised any alert.
+ * Runs an update that re-scores the patient (fn), holding the patient's per-alert iMessages, then, once it is done,
+ * sends one summary iMessage if the risk rose (by RISE or into a higher tier) or the alert judge raised a concern.
  * cause describes the update once it has run, e.g. the translated words of a voice message.
  */
 export async function watchRisk<T>(patientId: string, cause: (p: Patient) => string, fn: () => Promise<T>): Promise<T> {
+  const t0 = Date.now();
   const start = getPatient(patientId);
   const before = start?.model?.probability ?? null;
   const known = new Set(start?.alerts.map((a) => a.id));
@@ -46,7 +49,14 @@ export async function watchRisk<T>(patientId: string, cause: (p: Patient) => str
         before != null &&
         after != null &&
         (after - before >= RISE || TIER_RANK[riskLevel(after) ?? "low"] > TIER_RANK[riskLevel(before) ?? "low"]);
-      if (rose || raised.length) void sendIMessage(riskChangeText(p, cause(p), before, after, raised));
+      const judged = raised.some((a) => a.reason === "clinical_concern");
+      const send = rose || judged;
+      console.log(
+        `iMessage check for Bed ${p.bed} after re-scoring (${((Date.now() - t0) / 1000).toFixed(1)} s): risk ` +
+          `${before != null ? pct(before) : "-"} -> ${after != null ? pct(after) : "-"}, ` +
+          `${send ? `texting (${rose ? "risk rose" : "alert judge"})` : "no text (risk did not rise)"}`,
+      );
+      if (send) void sendIMessage(riskChangeText(p, cause(p), before, after, raised));
     }
   }
 }
