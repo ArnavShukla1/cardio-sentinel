@@ -37,12 +37,13 @@ export async function extractFeatures(note: string): Promise<ExtractionResult> {
   const res = await withBackoff(() =>
     co.chat({
       model: config.chatModel,
+      temperature: 0, // same note -> same features on every run
       messages: [
         { role: "system", content: SYSTEM },
         { role: "user", content: note },
       ],
       responseFormat: { type: "json_object", jsonSchema: JSON_SCHEMA },
-    }),
+    }, { timeoutInSeconds: 30 }), // a hung call must not hold a bed for the SDK's default 5 minutes
   );
   const { admission_reason, ...features } = validate(JSON.parse(responseText(res.message.content)));
   return { features, admissionReason: admission_reason };
