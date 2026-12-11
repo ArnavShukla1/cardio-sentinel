@@ -1,5 +1,6 @@
 import type { UpdateRequest } from "@/shared/types";
 import { isBodyRegion } from "@/shared/bodyMap";
+import { canSpeak } from "@/shared/voice";
 
 export type PatientReportRequest = Extract<UpdateRequest, { type: "patient_report" }>;
 
@@ -11,13 +12,14 @@ export function buildReport(input: {
   bodyMap: string[];
 }): PatientReportRequest | null {
   const text = input.text?.trim() || undefined;
+  const audio = input.audio && canSpeak(input.language) ? input.audio : null; // never send voice the transcriber can't read
   const bodyMap = [...new Set(input.bodyMap.filter(isBodyRegion))];
-  if (!text && !input.audio && bodyMap.length === 0) return null;
+  if (!text && !audio && bodyMap.length === 0) return null;
   return {
     type: "patient_report",
     language: input.language,
     ...(text ? { text } : {}),
-    ...(input.audio ? { audioBase64: input.audio.base64, audioMimeType: input.audio.mimeType } : {}),
+    ...(audio ? { audioBase64: audio.base64, audioMimeType: audio.mimeType } : {}),
     bodyMap,
   };
 }

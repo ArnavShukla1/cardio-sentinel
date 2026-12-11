@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import type { BodyRegionId } from "@/shared/bodyMap";
 import { BodyMap, type Side } from "./BodyMap";
 import { COPY, LANGUAGES, type Lang } from "./i18n";
+import { canSpeak, REPORT_AUDIO_MIME } from "@/shared/voice";
 import { blobToBase64, buildReport } from "./report";
 import { useRecorder } from "./useRecorder";
+import { toWav } from "./wav";
 
 type Step = "language" | "feel" | "where" | "review" | "sent";
 const STEPS: Step[] = ["feel", "where", "review"];
@@ -28,7 +30,8 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
   const [error, setError] = useState<string | null>(null);
   const rec = useRecorder(60);
   const t = COPY[lang];
-  const typing = typingChosen || rec.state === "blocked"; // no microphone: typing is the only way
+  const voice = canSpeak(lang); // the transcriber only handles some languages (shared/voice.ts); the rest type
+  const typing = typingChosen || !voice || rec.state === "blocked"; // or no microphone
 
   useEffect(() => {
     fetch(`/api/patients/${encodeURIComponent(patientId)}`)
@@ -54,12 +57,13 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
   };
 
   async function send() {
-    const audio = !typing && rec.recording ? { base64: await blobToBase64(rec.recording.blob), mimeType: rec.recording.mimeType } : null;
-    const body = buildReport({ language: lang, text: typing ? text : undefined, audio, bodyMap: regions });
-    if (!body) return setError(t.emptyReport);
     setSending(true);
     setError(null);
     try {
+      const recording = !typing && rec.recording ? rec.recording.blob : null;
+      const audio = recording ? { base64: await blobToBase64(await toWav(recording)), mimeType: REPORT_AUDIO_MIME } : null;
+      const body = buildReport({ language: lang, text: typing ? text : undefined, audio, bodyMap: regions });
+      if (!body) return setError(t.emptyReport);
       const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/updates`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -189,7 +193,7 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
                         )}
                       </div>
                     )}
-                    {!(typing && rec.state === "blocked") && (
+                    {voice && rec.state !== "blocked" && (
                       <div className="mt-2 flex justify-center">
                         <button
                           onClick={() => {
