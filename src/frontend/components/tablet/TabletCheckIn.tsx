@@ -33,8 +33,8 @@ type AuditEntry =
 /**
  * Accessible Bedside Patient View:
  * - Top bar: Bed badge + large 4-language buttons (no wizard wall)
- * - Top spotlight: Latest note/voice message from the care team (large type, read-aloud, audio player)
- * - Middle: Large voice/text symptom check-in + clean clinical front/back body map
+ * - Body map first: clean clinical front/back map ("where does it hurt" is the patient's main task)
+ * - One compact check-in row: microphone button | text box | send
  * - Bottom: Chronological two-way Care Communication Log (audit trail of care team notes & patient check-ins)
  * - Never displays MI risk score or queue position.
  */
@@ -55,7 +55,6 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
   const wav = useRef<string | null>(null);
   const check = useRef(0);
   const langInitialized = useRef(false);
-  const logRef = useRef<HTMLElement | null>(null);
 
   const inbox = useInbox(patientId);
   const readAloudIn = useReadAloud();
@@ -212,7 +211,6 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
   }
 
   const latestMessage = inbox.messages.length > 0 ? inbox.messages[inbox.messages.length - 1] : null;
-  const latestSpeak = latestMessage ? readAloudIn(latestMessage.language) : null;
 
   const auditEntries = useMemo<AuditEntry[]>(() => {
     const items: AuditEntry[] = [
@@ -280,239 +278,138 @@ export function TabletCheckIn({ patientId, fontClass = "" }: { patientId: string
           </div>
         ) : (
           <>
-            {/* 1. Spotlight: Latest Note / Voice Update from Care Team */}
-            <section
-              aria-label={t.latestUpdateTitle}
-              className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#fbdad0] text-[#3e1d13]">
-                    <SpeakerIcon />
-                  </span>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-semibold text-[#241a17] sm:text-xl">
-                        {t.latestUpdateTitle}
-                      </h2>
-                      {latestMessage && (
-                        <span className="rounded-md bg-[#fbdad0] px-2.5 py-0.5 text-xs font-semibold text-[#3e1d13]">
-                          {t.latestBadge}
-                        </span>
-                      )}
-                    </div>
-                    {latestMessage && (
-                      <p className="text-sm text-[#6b5852]">
-                        <span className="font-semibold text-[#241a17]">{latestMessage.from}</span>
-                        <span className="mx-1.5 text-[#baa49c]">·</span>
-                        <span className="font-mono">{fmtClock(latestMessage.sentAt, lang)}</span>
-                        {latestMessage.readAt && (
-                          <>
-                            <span className="mx-1.5 text-[#baa49c]">·</span>
-                            <span>{t.seenAt.replace("{time}", fmtClock(latestMessage.readAt, lang))}</span>
-                          </>
-                        )}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {latestMessage && latestSpeak && (
-                    <button
-                      type="button"
-                      onClick={() => latestSpeak(latestMessage.translatedText)}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#8e4a36] px-5 text-base font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36]"
-                    >
-                      <SpeakerIcon />
-                      <span>{t.readAloud}</span>
-                    </button>
-                  )}
-                  {auditEntries.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => logRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#dfcac2] bg-[#fffbf9] px-4 text-base font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
-                    >
-                      <span>{t.viewHistory}</span>
-                      <span className="rounded-md bg-[#f5e5df] px-2 py-0.5 font-mono text-sm text-[#4a322a]">
-                        {auditEntries.length}
-                      </span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {latestMessage ? (
-                <div lang={latestMessage.language} className="mt-4 space-y-4">
-                  <p className="rounded-xl border border-[#eddcd6] bg-[#fcf4f0] px-5 py-4 text-xl leading-relaxed font-medium text-[#241a17] sm:text-[22px]">
-                    {latestMessage.translatedText}
-                  </p>
-
-                  {latestMessage.hasAudio && (
-                    <div className="rounded-xl border border-[#eddcd6] bg-[#f7ebe6] p-3.5">
-                      <div className="mb-2 text-sm font-semibold text-[#4a322a]">{t.playRecording}</div>
-                      <audio
-                        controls
-                        preload="none"
-                        src={`/api/patients/${encodeURIComponent(patientId)}/messages/${encodeURIComponent(
-                          latestMessage.id,
-                        )}/audio`}
-                        className="h-12 w-full"
-                      />
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <p className="mt-3 text-base leading-relaxed text-[#6b5852] sm:text-lg">
-                  {t.noMessagesYet}
-                </p>
-              )}
-            </section>
-
-            {/* 2. Primary Check-In Workspace: Voice/Text + Clinical Body Map */}
-            <div className="grid items-start gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-              {/* Left: Large Voice + Text Symptom Input */}
-              <section className="space-y-4 rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6">
+            {/* 1. Clinical Body Map: where does it hurt (the patient's main task, so it leads the page) */}
+            <section className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h1 className="text-xl font-semibold tracking-tight text-[#241a17] sm:text-2xl">
-                    {t.feelTitle}
+                    {t.whereTitle}
                   </h1>
-                  <p className="mt-1 text-base text-[#6b5852]">{t.feelHint}</p>
+                  <p className="mt-1 text-base text-[#6b5852]">{t.whereHint}</p>
                 </div>
-
-                {voiceSupported ? (
+                {regions.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setSent(false);
-                      setError(null);
-                      if (rec.state === "recording") rec.stop();
-                      else rec.start();
-                    }}
-                    className={`flex min-h-[80px] w-full items-center justify-center gap-3.5 rounded-2xl border-2 px-5 text-xl font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
-                      rec.state === "recording"
-                        ? "border-[#b42318] bg-[#b42318] text-white"
-                        : "border-[#d8a797] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
-                    }`}
+                    onClick={() => setRegions([])}
+                    className="min-h-[44px] shrink-0 rounded-xl border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
                   >
-                    {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
-                    <span>
-                      {rec.state === "recording"
-                        ? `${t.listening} · ${fmtDuration(rec.seconds)}`
-                        : t.tapToSpeak}
-                    </span>
+                    {t.clear} ({regions.length})
                   </button>
-                ) : (
-                  rec.state === "blocked" && (
-                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-medium text-amber-900">
-                      {t.micBlocked}
-                    </p>
-                  )
                 )}
+              </div>
 
-                {heard === "checking" && (
-                  <p className="text-base font-medium text-[#8e4a36]" aria-live="polite">
-                    {t.checking}
-                  </p>
-                )}
-                {heard === "unclear" && (
-                  <p
-                    className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base text-amber-900"
-                    aria-live="polite"
+              <BodyMap
+                selected={regions}
+                onToggle={toggleRegion}
+                labels={t.regions}
+                frontLabel={t.sideFront}
+                backLabel={t.sideBack}
+              />
+            </section>
+
+            {/* 2. One compact check-in row: microphone | text box | send */}
+            <section
+              aria-label={t.feelTitle}
+              className="space-y-4 rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6"
+            >
+              {rec.state === "blocked" && (
+                <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-medium text-amber-900">
+                  {t.micBlocked}
+                </p>
+              )}
+
+              {sent ? (
+                <div
+                  role="status"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#b7d9c3] bg-[#edf6f0] px-5 py-4 text-[#1d5230]"
+                >
+                  <div className="space-y-0.5">
+                    <div className="text-lg font-semibold">{t.sentTitle}</div>
+                    <div className="text-base opacity-90">{t.sentBody}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetCheckIn}
+                    className="min-h-[48px] rounded-xl border border-[#9ec8ad] bg-[#fffbf9] px-4 text-base font-semibold text-[#1d5230] transition hover:bg-stone-50"
                   >
-                    {t.unclear}
-                  </p>
-                )}
-
-                <textarea
-                  rows={4}
-                  value={text}
-                  onChange={(e) => {
-                    setSent(false);
-                    setError(null);
-                    setText(e.target.value);
-                  }}
-                  placeholder={t.typePlaceholder}
-                  aria-label={t.feelTitle}
-                  className="w-full resize-y rounded-xl border border-[#dfcac2] bg-[#fcf4f0] p-4 text-lg leading-relaxed text-[#241a17] placeholder:text-[#9a837b] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
-                />
-
-                {error && (
-                  <p
-                    className="rounded-xl border border-[#e5b3ae] bg-[#fef3f2] px-4 py-3 text-base font-medium text-[#b42318]"
-                    role="alert"
-                  >
-                    {error}
-                  </p>
-                )}
-
-                {sent ? (
-                  <div
-                    role="status"
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#b7d9c3] bg-[#edf6f0] px-5 py-4 text-[#1d5230]"
-                  >
-                    <div className="space-y-0.5">
-                      <div className="text-lg font-semibold">{t.sentTitle}</div>
-                      <div className="text-base opacity-90">{t.sentBody}</div>
-                    </div>
+                    {t.another}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-stretch gap-3">
+                  {voiceSupported && (
                     <button
                       type="button"
-                      onClick={resetCheckIn}
-                      className="min-h-[48px] rounded-xl border border-[#9ec8ad] bg-[#fffbf9] px-4 text-base font-semibold text-[#1d5230] transition hover:bg-stone-50"
+                      onClick={() => {
+                        setSent(false);
+                        setError(null);
+                        if (rec.state === "recording") rec.stop();
+                        else rec.start();
+                      }}
+                      aria-label={t.tapToSpeak}
+                      className={`grid min-h-[64px] shrink-0 place-items-center rounded-2xl border-2 px-4 text-base font-semibold transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8e4a36] ${
+                        rec.state === "recording"
+                          ? "w-auto border-[#b42318] bg-[#b42318] text-white"
+                          : "w-[64px] border-[#d8a797] bg-[#fbdad0] text-[#3e1d13] hover:bg-[#f6cbc0]"
+                      }`}
                     >
-                      {t.another}
+                      {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
+                      {rec.state === "recording" && (
+                        <span>{`${t.listening} · ${fmtDuration(rec.seconds)}`}</span>
+                      )}
                     </button>
-                  </div>
-                ) : (
+                  )}
+
+                  <textarea
+                    rows={2}
+                    value={text}
+                    onChange={(e) => {
+                      setSent(false);
+                      setError(null);
+                      setText(e.target.value);
+                    }}
+                    placeholder={t.typePlaceholder}
+                    aria-label={t.feelTitle}
+                    className="min-w-[240px] flex-1 resize-y rounded-xl border border-[#dfcac2] bg-[#fcf4f0] p-4 text-lg leading-relaxed text-[#241a17] placeholder:text-[#9a837b] focus:border-[#8e4a36] focus:bg-[#fffbf9] focus:outline-none"
+                  />
+
                   <button
                     type="button"
                     disabled={!canSend}
                     onClick={() => void handleSend()}
-                    className="flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-[#8e4a36] px-6 text-lg font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] disabled:opacity-45"
+                    className="flex min-h-[64px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#8e4a36] px-6 text-lg font-semibold text-[#fffbf9] transition hover:bg-[#783c2a] disabled:opacity-45"
                   >
                     {sending ? t.sending : t.send}
                   </button>
-                )}
-
-                <p className="rounded-xl bg-[#f5e5df] px-4 py-3 text-center text-sm font-medium text-[#4a322a] sm:text-base">
-                  {t.safety}
-                </p>
-              </section>
-
-              {/* Right: Larger Accessible Clinical Body Map */}
-              <section className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6">
-                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-semibold tracking-tight text-[#241a17] sm:text-2xl">
-                      {t.whereTitle}
-                    </h2>
-                    <p className="mt-1 text-base text-[#6b5852]">{t.whereHint}</p>
-                  </div>
-                  {regions.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setRegions([])}
-                      className="min-h-[44px] shrink-0 rounded-xl border border-[#dfcac2] bg-[#fffbf9] px-4 text-sm font-semibold text-[#3c241c] transition hover:border-[#cbb0a6] hover:bg-[#f5e5df]"
-                    >
-                      {t.clear} ({regions.length})
-                    </button>
-                  )}
                 </div>
+              )}
 
-                <BodyMap
-                  selected={regions}
-                  onToggle={toggleRegion}
-                  labels={t.regions}
-                  frontLabel={t.sideFront}
-                  backLabel={t.sideBack}
-                />
-              </section>
-            </div>
+              {heard === "checking" && (
+                <p className="text-base font-medium text-[#8e4a36]" aria-live="polite">
+                  {t.checking}
+                </p>
+              )}
+              {heard === "unclear" && (
+                <p
+                  className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base text-amber-900"
+                  aria-live="polite"
+                >
+                  {t.unclear}
+                </p>
+              )}
 
-            {/* 3. Two-Way Audit Trail: Care Communication Log */}
+              {error && (
+                <p
+                  className="rounded-xl border border-[#e5b3ae] bg-[#fef3f2] px-4 py-3 text-base font-medium text-[#b42318]"
+                  role="alert"
+                >
+                  {error}
+                </p>
+              )}
+            </section>
+
+            {/* 2. Two-Way Audit Trail: Care Communication Log */}
             <section
-              ref={logRef}
               id="care-log"
               aria-label={t.historyTitle}
               className="rounded-2xl border border-[#e8d6cf] bg-[#fffbf9] p-5 sm:p-6"
