@@ -17,7 +17,6 @@ type Copy = {
   bed: string;
   safety: string;
   feelTitle: string;
-  feelHint: string;
   tapToSpeak: string;
   listening: string;
   recorded: string;
@@ -76,7 +75,6 @@ export const COPY: Record<Lang, Copy> = {
     bed: "Bed {bed}",
     safety: "Feeling worse? Press your call button now.",
     feelTitle: "How are you feeling right now?",
-    feelHint: "Tap the microphone and tell us in your own words.",
     tapToSpeak: "Tap to speak",
     listening: "Listening… tap to stop",
     recorded: "Recording saved",
@@ -149,7 +147,6 @@ export const COPY: Record<Lang, Copy> = {
     bed: "Lit {bed}",
     safety: "Vous vous sentez plus mal ? Appuyez sur la sonnette maintenant.",
     feelTitle: "Comment vous sentez-vous en ce moment ?",
-    feelHint: "Appuyez sur le micro et dites-le avec vos mots.",
     tapToSpeak: "Appuyez pour parler",
     listening: "À l'écoute… appuyez pour arrêter",
     recorded: "Enregistrement sauvegardé",
@@ -222,7 +219,6 @@ export const COPY: Record<Lang, Copy> = {
     bed: "बिस्तर {bed}",
     safety: "तबीयत ज़्यादा खराब लगे? अभी कॉल बटन दबाएँ।",
     feelTitle: "आप अभी कैसा महसूस कर रहे हैं?",
-    feelHint: "माइक्रोफ़ोन दबाएँ और अपने शब्दों में बताएँ।",
     tapToSpeak: "बोलने के लिए दबाएँ",
     listening: "सुन रहे हैं… रोकने के लिए दबाएँ",
     recorded: "रिकॉर्डिंग सेव हो गई",
@@ -295,7 +291,6 @@ export const COPY: Record<Lang, Copy> = {
     bed: "ਬਿਸਤਰਾ {bed}",
     safety: "ਤਬੀਅਤ ਹੋਰ ਖ਼ਰਾਬ ਲੱਗੇ? ਹੁਣੇ ਕਾਲ ਬਟਨ ਦਬਾਓ।",
     feelTitle: "ਤੁਸੀਂ ਹੁਣ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰ ਰਹੇ ਹੋ?",
-    feelHint: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦਬਾਓ ਅਤੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਦੱਸੋ।",
     tapToSpeak: "ਬੋਲਣ ਲਈ ਦਬਾਓ",
     listening: "ਸੁਣ ਰਹੇ ਹਾਂ… ਰੋਕਣ ਲਈ ਦਬਾਓ",
     recorded: "ਰਿਕਾਰਡਿੰਗ ਸੰਭਾਲ ਲਈ ਗਈ",
