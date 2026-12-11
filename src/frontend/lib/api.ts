@@ -42,6 +42,18 @@ export async function acknowledgeAlertApi(alertId: string): Promise<Alert> {
   return (await res.json()) as Alert;
 }
 
+/**
+ * Acknowledge every open alert of the patient who owns alertId, so one click clears that patient's banner, badge
+ * and toasts (a patient can have a red flag and a threshold alert at once). Never throws: a failed acknowledge
+ * (say, after a dev-server restart cleared the store) is logged and the board just refreshes.
+ */
+export async function acknowledgePatientAlerts(patients: Patient[], alertId: string): Promise<string[]> {
+  const owner = patients.find((p) => p.alerts.some((a) => a.id === alertId));
+  const ids = [...new Set([alertId, ...(owner ? unackedAlerts(owner).map((a) => a.id) : [])])];
+  await Promise.all(ids.map((id) => acknowledgeAlertApi(id).catch((e) => console.warn("acknowledge failed", id, e))));
+  return ids;
+}
+
 export function usePatients(onLoaded?: (patients: Patient[]) => void) {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
@@ -199,9 +211,14 @@ export function isNonCardiacMismatch(p: Patient): boolean {
   return !/\b(chest|mi|stemi|nstemi|acs|coronary|cardiac|angina|heart attack|myocardial)\b/i.test(p.admissionReason);
 }
 
+/**
+ * Close to the alert threshold on either side: half to one and a half times it (4.1% to 12.3% with today's 8.2%).
+ * A ratio, not "within 10 points": the threshold is 8.2%, so a fixed 10-point band covered almost the whole ward.
+ */
 export function isNearThreshold(probability: number | null | undefined): boolean {
   if (probability == null) return false;
-  return Math.abs(probability - ALERT_THRESHOLD) <= 0.1;
+  const ratio = probability / ALERT_THRESHOLD;
+  return ratio >= 0.5 && ratio < 1.5;
 }
 
 export const TIER_LABEL: Record<RiskLevel, string> = {
