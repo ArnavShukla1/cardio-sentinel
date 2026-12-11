@@ -13,7 +13,9 @@ import { looksUnclear, transcribe, translate } from "./voice";
   assert.ok(looksUnclear("My head hurts. My head hurts. My head hurts. My head hurts.", "en"));
   assert.ok(looksUnclear("  ...  ", "en"));
   assert.ok(!looksUnclear("मेरे सीने में भारी दबाव है और दर्द बाएँ हाथ तक जा रहा है।", "hi"));
-  assert.ok(!looksUnclear("mere seene mein dard hai", "hi")); // romanized is fine
+  // What the transcriber returned for a real Hindi speaker: English-sounding guesses
+  assert.ok(looksUnclear("Meh, both sick, feel corahou.", "hi"));
+  assert.ok(looksUnclear("My bold sick feel caring here.", "hi"));
   assert.ok(!looksUnclear("ਮੇਰੀ ਛਾਤੀ ਵਿੱਚ ਦਰਦ ਹੈ", "pa"));
   assert.ok(!looksUnclear("J'ai une douleur dans la poitrine et j'ai du mal à respirer.", "fr"));
   assert.ok(!looksUnclear("My chest feels tight and I am sweating.", "en"));

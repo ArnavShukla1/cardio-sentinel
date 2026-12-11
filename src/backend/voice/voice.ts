@@ -81,14 +81,16 @@ const LATIN = /[A-Za-z\u00C0-\u024F]/u;
 
 /**
  * True when a transcript is plainly not what the patient said: mostly letters from another script (Hindi came
- * back as Chinese characters in testing), or one word repeating (the same failure loops). Romanized Hindi or
- * Punjabi counts as fine.
+ * back as Chinese characters in testing, and as English-sounding guesses with a real voice), or one word
+ * repeating (the same failure loops).
  */
 export function looksUnclear(text: string, language: string): boolean {
   const letters = [...text].filter((c) => /\p{L}/u.test(c));
   if (letters.length === 0) return true;
   const script = SCRIPTS[isoLanguage(language)];
-  const expected = letters.filter((c) => LATIN.test(c) || (script?.test(c) ?? false)).length;
+  // Hindi and Punjabi must come back in their own script: with a real voice the transcriber returns
+  // English-sounding guesses ("Meh, both sick, feel corahou."), which look like romanized text but are not
+  const expected = letters.filter((c) => (script ? script.test(c) : LATIN.test(c))).length;
   if (expected / letters.length < 0.6) return true;
   // A loop repeats a word or phrase, so very few of its words are distinct
   const words = text.toLowerCase().replace(/[^\p{L}\p{M}\s]/gu, " ").split(/\s+/).filter(Boolean);
