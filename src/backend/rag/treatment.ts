@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { CitedText, Patient, TreatmentItem } from "@/shared/types";
 import { config } from "@/backend/config";
+import { riskLevel } from "@/shared/risk";
 import { co, responseText, withBackoff } from "@/backend/cohere/client";
 import { retrieve, type GuidelineChunk } from "./retrieve";
 import { findSpan, locateQuote, summaryFits } from "./verify";
@@ -30,11 +31,11 @@ The summary restates its quote: keep every condition from the quote (who, when, 
 Give one option per class the documents recommend (antiplatelet therapy, invasive strategy, lipid lowering, other secondary prevention), up to 6, most important first. Skip recommendations for another setting (e.g. STEMI-only or post-fibrinolysis when there is no ST elevation).`;
 
 /**
- * Guideline options that would apply if MI/ACS is confirmed (show TREATMENT_PLAN_HEADER above them). Empty below the
- * alert threshold or when nothing verified. Throws if the model call fails twice, so callers can keep a previous plan.
+ * Guideline options that would apply if MI/ACS is confirmed (show TREATMENT_PLAN_HEADER above them). Empty for a
+ * low-risk (or unscored) patient, with no Cohere call, or when nothing verified. Throws if the model call fails twice, so callers can keep a previous plan.
  */
 export async function proposeTreatment(patient: Patient): Promise<TreatmentItem[]> {
-  if (!patient.model || patient.model.probability < config.alertThreshold) return [];
+  if (!patient.model || riskLevel(patient.model.probability) === "low") return [];
   const docs = new Map<string, GuidelineChunk>();
   for (const batch of await Promise.all(TOPICS.map((t) => retrieve(t, 3)))) for (const d of batch) docs.set(d.id, d);
   const prompt = `Patient: ${patient.age ?? "unknown age"} ${patient.sex ?? ""}, admitted for ${patient.admissionReason || "unknown reason"}.

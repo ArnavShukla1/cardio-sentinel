@@ -5,6 +5,7 @@ import { getPatient, listPatients, savePatient } from "@/backend/store/store";
 import { alertsFor, dispatch } from "@/backend/alerts/alert";
 import { config } from "@/backend/config";
 import { analyze } from "@/backend/rag/analyze";
+import { proposeTreatment } from "@/backend/rag/treatment";
 import { nextTest } from "@/backend/model/nextTest";
 import { FIXED_ANALYSIS } from "@/backend/store/seed";
 import { withUpdates } from "./updates";
@@ -14,7 +15,8 @@ import { withUpdates } from "./updates";
  *   1. extraction/extract  -> features (the record extracted from the note)
  *   2. rescore()           -> probability + drivers from that record plus posted results
  *   3. alerts (in rescore)     -> in-app alert + phone push when risk crosses the threshold upward
- *   4. rag/analyze + nextTest -> analysis (only when shouldRerunLlm; in the background from rescore)
+ *   4. rag/analyze + nextTest -> analysis, rag/treatment -> treatmentPlan (elevated/high only) (only when
+ *      shouldRerunLlm; in the background from rescore)
  * No debounce: scoring is local and cheap. Add one (config.debounceMs) around the LLM step if it gets expensive.
  * Writes results back to the store and returns the updated patient.
  */
@@ -65,22 +67,28 @@ export async function rescore(patientId: string, prev?: Patient): Promise<Patien
   savePatient(after);
   dispatch(alerts); // phone push, not awaited
 
-  if (shouldRerunLlm(prev ?? before, after) && !FIXED_ANALYSIS.has(patientId)) void refreshAnalysis(after);
+  if (shouldRerunLlm(prev ?? before, after) && !FIXED_ANALYSIS.has(patientId)) {
+    void refresh(after, "analysis", async () => {
+      const [analysis, test] = await Promise.all([analyze(after), nextTest(after)]);
+      return { analysis: { ...analysis, nextTest: test } };
+    });
+    void refresh(after, "treatment plan", async () => ({ treatmentPlan: await proposeTreatment(after) })); // [] when low risk
+  }
   return after;
 }
 
 /**
- * Background (not awaited by the request): analyze + nextTest, saved only if the scored record is unchanged meanwhile.
- * On failure the previous analysis stays. Never throws.
+ * Background (not awaited by the request): runs an LLM step and saves its fields only if the scored record is
+ * unchanged meanwhile. On failure the previous value stays. Never throws.
  */
-async function refreshAnalysis(scored: Patient): Promise<void> {
+async function refresh(scored: Patient, what: string, run: () => Promise<Partial<Patient>>): Promise<void> {
   try {
-    const [analysis, test] = await Promise.all([analyze(scored), nextTest(scored)]);
+    const fields = await run();
     const current = getPatient(scored.id);
     if (!current || current.features !== scored.features || current.events !== scored.events) return;
-    savePatient({ ...current, analysis: { ...analysis, nextTest: test } });
+    savePatient({ ...current, ...fields });
   } catch (e) {
-    console.error(`analysis for ${scored.id} failed, keeping the previous one:`, (e as Error).message);
+    console.error(`${what} for ${scored.id} failed, keeping the previous one:`, (e as Error).message);
   }
 }
 
