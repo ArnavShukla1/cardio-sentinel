@@ -255,9 +255,9 @@ export function BedTile({
 
   const surface =
     tier === "high"
-      ? "bg-[#fff8f7] border-[#e5b3ae]"
+      ? "bg-[#f8d3cc] border-[#d77a6d]"
       : tier === "elevated"
-      ? "bg-[#fffbf2] border-[#e5ce98]"
+      ? "bg-[#fbe7bd] border-[#d6ad57]"
       : "bg-[#fffbf9] border-[#e4d2ca]";
   const pctColor =
     tier === "high" ? "text-[#b42318]" : tier === "elevated" ? "text-[#9a5b00]" : "text-[#241a17]";
