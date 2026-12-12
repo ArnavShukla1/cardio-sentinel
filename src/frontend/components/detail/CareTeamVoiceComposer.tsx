@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import type { CareTeamMessage, MessageRequest } from "@/shared/types";
+import { useId, useRef, useState } from "react";
+import type { CareTeamMessage, MessageRequest, NurseNote, NurseNoteRequest } from "@/shared/types";
 import { REPORT_AUDIO_MIME, VOICE_LANGUAGES, type TranscribeResponse } from "@/shared/voice";
 import { blobToBase64 } from "@/frontend/components/tablet/report";
 import { useRecorder } from "@/frontend/components/tablet/useRecorder";
@@ -9,26 +9,45 @@ import { toWav } from "@/frontend/components/tablet/wav";
 import { MicIcon, SendIcon, StopIcon } from "@/frontend/components/tablet/TabletCheckIn";
 
 /**
- * C10: Clinician voice note to the patient: record (or type), check the transcript, send.
- * Records English audio (16 kHz mono WAV) -> /api/transcribe, then sends { from, text, audioBase64, audioMimeType,
- * language } to POST /api/patients/[id]/messages, translated into the language the patient last checked in with.
+ * Quick clinician voice & text note composer.
+ * Always open (no extra modal/toggle step): pick Patient or Nurse, tap Record voice (or type), and send.
+ * - Patient: records 16 kHz mono WAV -> /api/transcribe -> POST /api/patients/[id]/messages (auto-translated).
+ * - Nurse: records 16 kHz mono WAV -> /api/transcribe -> POST /api/patients/[id]/nurse-notes (English).
  */
-const LANGUAGE_NAMES: Record<(typeof VOICE_LANGUAGES)[number], string> = { en: "English", fr: "French", hi: "Hindi", pa: "Punjabi" };
+const LANGUAGE_NAMES: Record<(typeof VOICE_LANGUAGES)[number], string> = {
+  en: "English",
+  fr: "French",
+  hi: "Hindi",
+  pa: "Punjabi",
+};
 type Lang = (typeof VOICE_LANGUAGES)[number];
-const asLang = (code: string | undefined): Lang => (VOICE_LANGUAGES as readonly string[]).includes(code ?? "") ? (code as Lang) : "en";
+type Recipient = "patient" | "nurse";
+
+const asLang = (code: string | undefined): Lang =>
+  (VOICE_LANGUAGES as readonly string[]).includes(code ?? "") ? (code as Lang) : "en";
+
+function formatTimer(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
 
 export function CareTeamVoiceComposer({
   patientId,
   bed,
   patientLanguage,
   onSent,
+  onNurseNoteSent,
 }: {
   patientId: string;
   bed: string;
   patientLanguage?: string;
   onSent?: (msg: CareTeamMessage) => void;
+  onNurseNoteSent?: (note: NurseNote) => void;
 }) {
-  const language = asLang(patientLanguage);
+  const defaultLang = asLang(patientLanguage);
+  const [recipient, setRecipient] = useState<Recipient>("patient");
+  const [language, setLanguage] = useState<Lang>(defaultLang);
   const [text, setText] = useState("");
   const [wavBase64, setWavBase64] = useState<string | null>(null);
   const [transcribing, setTranscribing] = useState(false);
@@ -36,9 +55,14 @@ export function CareTeamVoiceComposer({
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
 
+  const formRef = useRef<HTMLFormElement>(null);
+  const textareaId = useId();
+  const langSelectId = useId();
+
   async function handleRecorded(blob: Blob) {
     setTranscribing(true);
     setError(null);
+    setSent(null);
     try {
       const audioBase64 = await blobToBase64(await toWav(blob));
       setWavBase64(audioBase64);
@@ -49,25 +73,49 @@ export function CareTeamVoiceComposer({
       });
       const data = res.ok ? ((await res.json()) as TranscribeResponse) : null;
       if (data && !data.unclear && data.text) {
-        setText((typed) => typed.trim() || data.text); // never overwrite what the clinician typed meanwhile
+        setText((prev) => (prev.trim() ? `${prev.trim()} ${data.text}` : data.text));
       } else {
-        setError("Could not clearly transcribe recording — edit below or record again.");
+        setError("Could not clearly transcribe the recording. Edit the note below or record again.");
       }
     } catch {
-      setError("Transcription unavailable — you can still type your update below.");
+      setError("Transcription unavailable. You can still type your note below.");
     } finally {
       setTranscribing(false);
     }
   }
 
   const rec = useRecorder(60, (r) => void handleRecorded(r.blob));
+  const isRecording = rec.state === "recording";
+
+  function clearRecording() {
+    setWavBase64(null);
+    rec.reset();
+  }
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
-    if ((!text.trim() && !wavBase64) || sending || transcribing) return;
+    if (sending || transcribing || isRecording) return;
+    if (recipient === "nurse" && !text.trim()) return;
+    if (recipient === "patient" && !text.trim() && !wavBase64) return;
+
     setSending(true);
     setError(null);
+    setSent(null);
     try {
+      if (recipient === "nurse") {
+        const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/nurse-notes`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: text.trim(),
+            from: "Clinician",
+          } satisfies NurseNoteRequest),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.error ?? `Send failed (${res.status})`);
+        setSent("Sent to the nurse station.");
+        onNurseNoteSent?.(data as NurseNote);
+      } else {
         const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -82,55 +130,219 @@ export function CareTeamVoiceComposer({
         const data = await res.json().catch(() => null);
         if (!res.ok) throw new Error(data?.error ?? `Send failed (${res.status})`);
         const msg = data as CareTeamMessage;
-        setSent(`Delivered in ${LANGUAGE_NAMES[asLang(msg.language)]}: ${msg.translatedText}`);
+        setSent(
+          msg.language !== "en"
+            ? `Delivered to patient in ${LANGUAGE_NAMES[asLang(msg.language)]}: “${msg.translatedText}”`
+            : "Delivered to the patient’s bedside tablet.",
+        );
         onSent?.(msg);
+      }
       setText("");
       setWavBase64(null);
       rec.reset();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send message");
+      setError(err instanceof Error ? err.message : "Could not send note.");
     } finally {
       setSending(false);
     }
   }
 
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      // IME-safe check (including Safari's keyCode 229 fallback)
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+      formRef.current?.requestSubmit();
+    }
+  }
+
+  const canSend =
+    !sending &&
+    !transcribing &&
+    !isRecording &&
+    (recipient === "nurse" ? Boolean(text.trim()) : Boolean(text.trim() || wavBase64));
+
+  const sendLabel = sending
+    ? "Sending…"
+    : recipient === "nurse"
+      ? "Send to nurse"
+      : language === "en"
+        ? "Send to patient"
+        : `Send in ${LANGUAGE_NAMES[language]}`;
+
   return (
-    <form onSubmit={handleSend} aria-label={`Voice note to Bed ${bed}`}>
-      {/* One-line field that grows with the text: Record stays top-left, Send bottom-right */}
-      <div className="flex items-end gap-1.5 rounded-lg border border-[#d8d1c5] bg-[#f8f5ef] p-1.5 focus-within:border-[#3c241c] focus-within:bg-[#fffefb]">
-        <button
-          type="button"
-          onClick={() => (rec.state === "recording" ? rec.stop() : rec.start())}
-          aria-label={rec.state === "recording" ? `Stop recording (${rec.seconds}s)` : "Record"}
-          title={rec.state === "recording" ? `Stop (${rec.seconds}s)` : "Record"}
-          className={`grid h-8 w-8 shrink-0 self-start place-items-center rounded-md transition [&_svg]:h-4 [&_svg]:w-4 ${
-            rec.state === "recording"
-              ? "bg-[#3c241c] text-[#fffefb]"
-              : "border border-[#d8d1c5] bg-[#fffefb] text-[#241a17] shadow-sm hover:bg-[#efe3dd]"
-          }`}
+    <form
+      ref={formRef}
+      onSubmit={handleSend}
+      aria-label={`Quick voice or text note for Bed ${bed}`}
+      className="space-y-3"
+    >
+      {/* Recipient toggle + language selector */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div
+          className="inline-grid flex-1 grid-cols-2 rounded-xl border border-[#e3ddd3] bg-[#f3efe8] p-1"
+          role="group"
+          aria-label="Send note to"
         >
-          {rec.state === "recording" ? <StopIcon /> : <MicIcon />}
-        </button>
+          {(
+            [
+              ["patient", "To Patient"],
+              ["nurse", "To Nurse"],
+            ] as const
+          ).map(([value, label]) => {
+            const active = recipient === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setRecipient(value);
+                  setError(null);
+                  setSent(null);
+                }}
+                className={`min-h-[42px] rounded-lg px-3.5 text-[15px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] ${
+                  active
+                    ? "bg-[#fffefb] text-[#241a17] shadow-xs"
+                    : "text-[#5c4b45] hover:text-[#241a17]"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {recipient === "patient" ? (
+          <div className="flex items-center">
+            <label htmlFor={langSelectId} className="sr-only">
+              Patient language
+            </label>
+            <select
+              id={langSelectId}
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as Lang)}
+              className="rounded-xl border border-[#d8d1c5] bg-[#fffefb] px-3.5 py-3 text-[15px] font-semibold leading-normal text-[#241a17] transition hover:border-[#b8a99e] focus-visible:border-[#3c241c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c]/20"
+            >
+              {VOICE_LANGUAGES.map((l) => (
+                <option key={l} value={l}>
+                  {LANGUAGE_NAMES[l]}
+                  {l === defaultLang && patientLanguage ? " (patient)" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <span className="px-1 text-sm font-medium text-[#5c4b45]">Nurse station · English</span>
+        )}
+      </div>
+
+      {/* Prominent one-tap voice record control */}
+      <button
+        type="button"
+        onClick={() => (isRecording ? rec.stop() : rec.start())}
+        disabled={transcribing || sending}
+        aria-pressed={isRecording}
+        className={`flex min-h-[54px] w-full items-center justify-center gap-3 rounded-xl px-5 text-base font-semibold transition active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] focus-visible:ring-offset-2 disabled:opacity-55 [&_svg]:h-5 [&_svg]:w-5 ${
+          isRecording
+            ? "bg-[#b42318] text-[#fffefb] hover:bg-[#991b12]"
+            : "border-2 border-[#3c241c]/25 bg-[#f7f2ea] text-[#241a17] hover:border-[#3c241c] hover:bg-[#efe7dc]"
+        }`}
+      >
+        {isRecording ? (
+          <>
+            <span className="h-3 w-3 animate-pulse rounded-full bg-[#fffefb]" aria-hidden />
+            <StopIcon />
+            <span>Stop recording · {formatTimer(rec.seconds)}</span>
+          </>
+        ) : transcribing ? (
+          <>
+            <span
+              className="h-5 w-5 animate-spin rounded-full border-2 border-[#cfc5ba] border-t-[#3c241c]"
+              aria-hidden
+            />
+            <span>Transcribing voice note…</span>
+          </>
+        ) : (
+          <>
+            <MicIcon />
+            <span>{wavBase64 ? "Record voice again" : "Record voice note"}</span>
+          </>
+        )}
+      </button>
+
+      {/* Voice clip ready chip */}
+      {wavBase64 && !isRecording && !transcribing && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#b9d6c3] bg-[#edf6f0] px-4 py-2.5 text-sm font-medium text-[#194d30]">
+          <span>
+            Voice recorded{recipient === "patient" ? " · Audio + transcript ready" : " · Transcribed below"}
+          </span>
+          <button
+            type="button"
+            onClick={clearRecording}
+            className="rounded-lg px-2.5 py-1 text-sm font-semibold text-[#194d30] hover:bg-[#dceee2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#194d30]"
+          >
+            Remove
+          </button>
+        </div>
+      )}
+
+      {/* Editable auto-growing note textarea */}
+      <div>
+        <label htmlFor={textareaId} className="sr-only">
+          {recipient === "nurse" ? "Note for the nurse" : `Note for the patient in ${LANGUAGE_NAMES[language]}`}
+        </label>
         <textarea
-          rows={1}
+          id={textareaId}
+          name="note"
+          rows={2}
           value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={transcribing ? "Transcribing…" : `Record or type. The patient gets it in ${LANGUAGE_NAMES[language]}.`}
-          className="field-sizing-content max-h-48 min-h-8 flex-1 resize-none bg-transparent px-1 py-1.5 text-sm leading-5 text-[#241a17] focus:outline-none"
+          onChange={(e) => {
+            setText(e.target.value);
+            if (error) setError(null);
+          }}
+          onKeyDown={handleKeyDown}
+          enterKeyHint="send"
+          placeholder={
+            transcribing
+              ? "Transcribing your voice note…"
+              : recipient === "nurse"
+                ? "Or type instructions for the nurse…"
+                : `Or type a note — patient gets it in ${LANGUAGE_NAMES[language]}…`
+          }
+          className="field-sizing-content min-h-[68px] max-h-60 w-full resize-none rounded-xl border border-[#d8d1c5] bg-[#fffefb] px-4 py-2.5 text-base leading-relaxed text-[#241a17] placeholder:text-[#7c6a63] focus:border-[#3c241c] focus:outline-none focus:ring-2 focus:ring-[#3c241c]/15"
         />
+      </div>
+
+      {/* Primary action */}
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[13px] text-[#6b5852]">Press Enter to send</span>
         <button
           type="submit"
-          disabled={(!text.trim() && !wavBase64) || sending || transcribing}
-          aria-label={sending ? "Sending" : "Send"}
-          title="Send"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#3c241c] text-[#fffefb] hover:bg-[#24140f] disabled:opacity-45 [&_svg]:h-4 [&_svg]:w-4"
+          disabled={!canSend}
+          className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#3c241c] px-5 text-base font-semibold text-[#fffefb] transition hover:bg-[#2a1812] active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c] focus-visible:ring-offset-2 disabled:opacity-45 [&_svg]:h-4 [&_svg]:w-4"
         >
           <SendIcon />
+          <span>{sendLabel}</span>
         </button>
       </div>
-      {rec.state === "blocked" && <p className="mt-2 text-[11px] font-medium text-[#9a5b00]">Microphone unavailable. Type instead.</p>}
-      {error && <p className="mt-2 text-[11px] font-medium text-[#9a5b00]">{error}</p>}
-      {sent && <p className="mt-2 text-[11px] text-[#2d6344]">{sent}</p>}
+
+      {/* Live status feedback */}
+      {rec.state === "blocked" && (
+        <p role="status" className="rounded-xl border border-[#e2c683] bg-[#fdf6e3] px-4 py-3 text-sm font-medium text-[#7a4600]">
+          Microphone access is blocked. Type your note above instead.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="rounded-xl border border-[#e2c683] bg-[#fdf6e3] px-4 py-3 text-sm font-medium text-[#7a4600]">
+          {error}
+        </p>
+      )}
+      {sent && (
+        <p role="status" className="rounded-xl border border-[#a8d1b8] bg-[#edf6f0] px-4 py-3 text-sm font-medium text-[#194d30]">
+          {sent}
+        </p>
+      )}
     </form>
   );
 }

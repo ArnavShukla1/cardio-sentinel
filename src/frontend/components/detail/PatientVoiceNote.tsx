@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { PatientReport, TranslateRequest } from "@/shared/types";
 import { VOICE_LANGUAGES } from "@/shared/voice";
 import { bodyRegionLabel } from "@/shared/bodyMap";
@@ -14,12 +14,21 @@ const name = (code: string) => NAMES[code] ?? code;
  * the clinician picks (English by default; their original words; or translated by Cohere on demand), plus how the
  * report moved the MI risk.
  */
-export function PatientVoiceNote({ patientId, report: r, featured = false }: { patientId: string; report: PatientReport; featured?: boolean }) {
+export function PatientVoiceNote({
+  patientId,
+  report: r,
+  featured = false,
+}: {
+  patientId: string;
+  report: PatientReport;
+  featured?: boolean;
+}) {
   const [lang, setLang] = useState("en");
   const [translations, setTranslations] = useState<Record<string, string>>({});
   const [translating, setTranslating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
+  const selectId = useId();
 
   const processing = !r.englishText && Boolean(r.originalText || r.hasAudio);
   const text = lang === "en" ? r.englishText : lang === r.language ? r.originalText : translations[lang];
@@ -36,10 +45,10 @@ export function PatientVoiceNote({ patientId, report: r, featured = false }: { p
         body: JSON.stringify({ text: r.englishText, to: next } satisfies TranslateRequest),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok || typeof data?.text !== "string") throw new Error(data?.error ?? "translation unavailable");
+      if (!res.ok || typeof data?.text !== "string") throw new Error(data?.error ?? "Translation unavailable");
       setTranslations((t) => ({ ...t, [next]: data.text }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "translation unavailable");
+      setError(e instanceof Error ? e.message : "Translation unavailable");
     } finally {
       setTranslating(false);
     }
@@ -49,40 +58,57 @@ export function PatientVoiceNote({ patientId, report: r, featured = false }: { p
   const risk =
     r.riskAfter != null ? (
       <span
-        className={`font-mono font-semibold ${delta != null && delta > 0.005 ? "text-[#9a5b00]" : delta != null && delta < -0.005 ? "text-[#275e3e]" : "text-[#6b5852]"}`}
+        className={`inline-flex items-center rounded-full px-3 py-0.5 font-mono text-[13px] font-semibold tabular-nums ${
+          delta != null && delta > 0.005
+            ? "bg-[#fdf3e0] text-[#7a4600]"
+            : delta != null && delta < -0.005
+              ? "bg-[#edf6f0] text-[#194d30]"
+              : "bg-[#efebe3] text-[#5c4b45]"
+        }`}
       >
         Risk {r.riskBefore != null ? `${formatPct(r.riskBefore)} → ` : ""}
         {formatPct(r.riskAfter)}
         {delta != null && delta > 0.005 ? " ↑" : delta != null && delta < -0.005 ? " ↓" : ""}
       </span>
     ) : r.riskBefore != null && !processing ? (
-      <span className="text-[#6b5852]">Re-scoring…</span>
+      <span className="text-[13px] text-[#5c4b45]">Re-scoring…</span>
     ) : null;
 
   return (
-    <div className={featured ? "rounded-xl border border-[#c9d8ec] bg-[#f6f9fd] p-3.5" : "rounded-lg bg-[#faf8f4] px-3 py-2"}>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#6b5852]">
-        <b className={featured ? "text-sm text-[#241a17]" : "text-[#4a322a]"}>{featured ? "Patient's latest message" : "Patient"}</b>
+    <div
+      className={
+        featured
+          ? "rounded-2xl border border-[#c6dbf2] bg-[#f4f8fd] p-6 sm:p-7"
+          : "rounded-xl border border-[#ece6dc] bg-[#faf8f4] px-4 py-3.5"
+      }
+    >
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-[#5c4b45]">
+        <strong className={featured ? "text-lg font-semibold text-[#163d6b]" : "text-sm font-semibold text-[#241a17]"}>
+          {featured ? "Latest message from patient" : "From patient"}
+        </strong>
         <span>
-          · spoke {name(r.language)} · {formatClock(r.submittedAt)}
+          Spoke {name(r.language)} · {formatClock(r.submittedAt)}
         </span>
-        {risk && <span>· {risk}</span>}
-        <span className="ml-auto flex items-center gap-1.5">
+        {risk}
+        <span className="ml-auto flex items-center gap-2">
           {r.hasAudio && (
             <button
               type="button"
               onClick={() => setListening((v) => !v)}
-              className="h-7 rounded-md border border-[#d8d1c5] bg-[#fffefb] px-2 font-semibold text-[#3c241c] hover:bg-[#efebe3]"
+              className="min-h-[40px] rounded-xl border border-[#c6d6ea] bg-[#fffefb] px-3.5 text-sm font-semibold text-[#241a17] transition hover:bg-[#eaf2fc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#163d6b]"
             >
               {listening ? "Hide audio" : "▶ Listen"}
             </button>
           )}
+          <label htmlFor={selectId} className="sr-only">
+            Read patient message in language
+          </label>
           <select
-            aria-label="Read in"
+            id={selectId}
             value={lang}
             onChange={(e) => void pick(e.target.value)}
             disabled={processing}
-            className="h-7 rounded-md border border-[#d8d1c5] bg-[#fffefb] px-1.5 font-medium text-[#3c241c]"
+            className="rounded-xl border border-[#c6d6ea] bg-[#fffefb] px-3 py-2 text-sm font-semibold leading-normal text-[#241a17] focus-visible:border-[#3c241c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3c241c]/20"
           >
             {VOICE_LANGUAGES.map((l) => (
               <option key={l} value={l}>
@@ -99,25 +125,30 @@ export function PatientVoiceNote({ patientId, report: r, featured = false }: { p
           controls
           autoPlay
           src={`/api/patients/${encodeURIComponent(patientId)}/reports/${encodeURIComponent(r.id)}/audio`}
-          className="mt-2 h-9 w-full"
+          className="mt-3.5 h-10 w-full"
         />
       )}
 
-      <p lang={lang} className={`mt-1.5 text-[#241a17] ${featured ? "text-[15px] leading-snug" : "text-sm"}`}>
+      <p
+        lang={lang}
+        className={`mt-3 leading-relaxed text-[#241a17] ${featured ? "text-[17px] font-medium" : "text-base"}`}
+      >
         {processing ? (
-          <span className="text-[#6b5852]">Transcribing and translating…</span>
+          <span className="text-[#5c4b45]">Transcribing and translating…</span>
         ) : translating ? (
-          <span className="text-[#6b5852]">Translating…</span>
+          <span className="text-[#5c4b45]">Translating…</span>
         ) : text ? (
           `“${text}”`
         ) : (
-          !r.bodyMap.length && <span className="text-[#6b5852]">(no words)</span>
+          !r.bodyMap.length && <span className="text-[#5c4b45]">(no words recorded)</span>
         )}
       </p>
       {r.bodyMap.length > 0 && (
-        <p className="mt-1 text-[11px] font-semibold text-[#3c241c]">Points to: {r.bodyMap.map(bodyRegionLabel).join(", ")}</p>
+        <p className="mt-2.5 text-sm font-semibold text-[#3c241c]">
+          Points to: {r.bodyMap.map(bodyRegionLabel).join(", ")}
+        </p>
       )}
-      {error && <p className="mt-1 text-[11px] text-[#9a5b00]">{error}</p>}
+      {error && <p className="mt-2 text-sm font-medium text-[#7a4600]">{error}</p>}
     </div>
   );
 }

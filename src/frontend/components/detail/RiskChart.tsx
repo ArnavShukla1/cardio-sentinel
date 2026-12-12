@@ -3,26 +3,25 @@
 import { useState } from "react";
 import type { RiskPoint } from "@/shared/types";
 import { ALERT_THRESHOLD } from "@/shared/risk";
-import { bandLevel } from "@/frontend/lib/api";
-import { formatClock, formatPct } from "@/frontend/lib/api";
+import { bandLevel, formatClock, formatPct } from "@/frontend/lib/api";
 
 export function RiskChart({ history }: { history: RiskPoint[] }) {
   const [hover, setHover] = useState<number | null>(null);
 
   if (!history.length) {
     return (
-      <div className="rounded-lg border border-dashed border-stone-300 bg-stone-50 px-4 py-6 text-center text-sm text-stone-500">
+      <div className="rounded-xl border border-dashed border-[#d8d1c5] bg-[#faf8f4] px-5 py-8 text-center text-base text-[#5c4b45]">
         No risk scores recorded yet.
       </div>
     );
   }
 
-  const W = 420;
-  const H = 136;
-  const L = 38;
-  const R = 26;
-  const T = 14;
-  const B = 24;
+  const W = 460;
+  const H = 176;
+  const L = 46;
+  const R = 28;
+  const T = 18;
+  const B = 28;
   const plotW = W - L - R;
   const plotH = H - T - B;
 
@@ -58,8 +57,8 @@ export function RiskChart({ history }: { history: RiskPoint[] }) {
           const y = yOf(val);
           return (
             <g key={val}>
-              <line x1={L} x2={L + plotW} y1={y} y2={y} stroke="rgba(30,31,33,0.1)" />
-              <text x={L - 6} y={y + 3.5} textAnchor="end" className="fill-stone-500 font-mono text-[10px]">
+              <line x1={L} x2={L + plotW} y1={y} y2={y} stroke="rgba(36,26,23,0.10)" />
+              <text x={L - 8} y={y + 4} textAnchor="end" className="fill-[#5c4b45] font-mono text-[11px]">
                 {formatPct(val)}
               </text>
             </g>
@@ -67,12 +66,12 @@ export function RiskChart({ history }: { history: RiskPoint[] }) {
         })}
 
         <line x1={L} x2={L + plotW} y1={threshY} y2={threshY} stroke="#9b847c" strokeDasharray="4 4" />
-        <text x={L + 5} y={Math.max(T + 9, threshY - 4)} className="fill-[#6b5852] font-mono text-[10px]">
-          Alert {formatPct(ALERT_THRESHOLD)}
+        <text x={L + 6} y={Math.max(T + 11, threshY - 5)} className="fill-[#5c4b45] font-mono text-[11px]">
+          Alert threshold {formatPct(ALERT_THRESHOLD)}
         </text>
 
         {history.length > 1 && (
-          <path d={path} fill="none" stroke="#1e1f21" strokeWidth={2} strokeLinejoin="round" />
+          <path d={path} fill="none" stroke="#241a17" strokeWidth={2.5} strokeLinejoin="round" />
         )}
 
         {pts.map(([x, y], i) => {
@@ -83,16 +82,16 @@ export function RiskChart({ history }: { history: RiskPoint[] }) {
               <circle
                 cx={x}
                 cy={y}
-                r={hover === i ? 6 : 4.5}
+                r={hover === i ? 7 : 5.5}
                 fill={fill}
-                stroke="#ffffff"
-                strokeWidth={2}
+                stroke="#fffefb"
+                strokeWidth={2.5}
                 className="cursor-pointer"
                 onMouseEnter={() => setHover(i)}
                 onMouseLeave={() => setHover(null)}
               />
               {(i === 0 || i === history.length - 1) && (
-                <text x={x} y={H - 5} textAnchor="middle" className="fill-stone-500 font-mono text-[10px]">
+                <text x={x} y={H - 6} textAnchor="middle" className="fill-[#5c4b45] font-mono text-[11px]">
                   {formatClock(history[i].at)}
                 </text>
               )}
@@ -102,9 +101,9 @@ export function RiskChart({ history }: { history: RiskPoint[] }) {
       </svg>
 
       {active && (
-        <div className="pointer-events-none absolute right-2 top-1 rounded-md bg-stone-900 px-2.5 py-1 text-xs text-white shadow">
-          <span className="font-mono font-semibold">{formatPct(active.probability)}</span>{" "}
-          <span className="text-stone-300">at {formatClock(active.at)}</span>
+        <div className="pointer-events-none absolute right-2 top-1 rounded-lg bg-[#241a17] px-3 py-1.5 text-sm text-[#fffefb] shadow-sm">
+          <span className="font-mono font-semibold tabular-nums">{formatPct(active.probability)}</span>{" "}
+          <span className="text-[#d8cdc7]">at {formatClock(active.at)}</span>
         </div>
       )}
     </div>
